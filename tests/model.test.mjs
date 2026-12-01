@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {describe,groupSolutions,range} from "../web/model.mjs";
+import {describe,groupSolutions,range,planetQuery} from "../web/model.mjs";
 test("missing, one-sided bounds and asymmetric uncertainty remain distinct", () => {
   assert.equal(describe(null),"Not reported");
   assert.equal(describe([2,null,null,1]),"< 2 (upper limit)");
@@ -16,4 +16,12 @@ test("identical same-paper estimates group, alternate solutions and other papers
   assert.equal(result.length,3);assert.equal(result[0].count,2);assert.ok(result[0].preferred);
   assert.ok(range(result)[1] > 3.2);
   assert.equal(range([{measure:null}]),null);
+});
+
+test("Kepler spellings share one name while other catalogue designations retain punctuation", () => {
+  for (const input of ["kepler 1869b", "Kepler-1869b", "KEPLER‑1869 b"]) {
+    assert.equal(planetQuery(input), "kepler-1869 b");
+  }
+  assert.equal(planetQuery("kepler 344"), "kepler-344");
+  assert.notEqual(planetQuery("TOI-123.01"), planetQuery("TOI-12301"));
 });

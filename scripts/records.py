@@ -58,6 +58,23 @@ def number(n):
     return str(n).replace('e-0', 'e−').replace('e-', 'e−')
 
 
+def short_measurement(n):
+    # The source table below keeps the published precision and errors.
+    if n < 1:
+        return format(n, '.3g')
+    return format(n, ',.2f' if n < 100 else ',.1f').rstrip('0').rstrip('.')
+
+
+def default_orbit_and_radius(rows):
+    defaults = [row for row in rows if row[2]]
+    if len(defaults) != 1:
+        return None
+    ref, _, _, _, radius, period, _ = defaults[0]
+    if not all(m and m[3] == 0 and m[0] > 0 for m in (radius, period)):
+        return None
+    return ref, short_measurement(period[0]), short_measurement(radius[0])
+
+
 def uncertainty(measure):
     _, plus, minus, _ = measure
     if plus is None and minus is None:
@@ -108,7 +125,7 @@ def explorer(name, field):
     return '?' + urlencode({'planet': name, 'metric': METRICS[field][0]})
 
 
-def related_planets(name, ref_ids, by_ref, refs):
+def related_planets(name, ref_ids, by_ref, refs, siblings):
     found = {}
     for ref in sorted(ref_ids, key=lambda ref: (len(by_ref.get(ref, ())), refs[ref][1])):
         candidates = by_ref.get(ref, [])
@@ -120,7 +137,7 @@ def related_planets(name, ref_ids, by_ref, refs):
         adjacent = range(max(0, position - 4), min(len(candidates), position + 5))
         for index in sorted(adjacent, key=lambda i: (abs(i - position), candidates[i])):
             other = candidates[index]
-            if other != name and other not in found:
+            if other != name and other not in found and other not in siblings:
                 found[other] = ref
             if len(found) == 3:
                 return found
@@ -139,15 +156,33 @@ def html_page(path, title, description, heading, body):
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
 
 
-def profile(name, slug_map, record, refs, by_ref, retrieved):
-    fields, pairs, ref_ids = record
+def profile(name, slug_map, record, refs, by_ref, retrieved, siblings):
+    fields, pairs, ref_ids, overview = record
     primary = next(iter(pairs))
-    metric, label, unit = METRICS[primary]
-    left, right = pairs[primary]
-    caption = (f'{name} has published {label.lower()} estimates of {value(left[3])} and '
-               f'{value(right[3])} {unit}. Compare the dated sources and their quoted uncertainties.')
-    body = f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
+    _, label, unit = METRICS[primary]
+    title = name+' published exoplanet measurements'
+    heading = name+' measurements'
+    archive_url = 'https://exoplanetarchive.ipac.caltech.edu/overview/'+quote(name, safe='')
+    source_line = ''
+    if overview and primary in (1, 2):
+        ref, period, radius = overview
+        title = name+' orbital period and radius'
+        heading = name
+        day_unit = 'day' if period == '1' else 'days'
+        scale = 'the same as Earth’s' if radius == '1' else radius+' times Earth’s'
+        caption = (f'{name} completes an orbit in about {period} {day_unit}. Its radius is about {scale} '
+                   'in the NASA Exoplanet Archive’s default solution.')
+        source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
+                       +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
+    else:
+        left, right = pairs[primary]
+        caption = (f'{name} has published {label.lower()} estimates of {value(left[3])} and '
+                   f'{value(right[3])} {unit}. Compare the dated sources and their quoted uncertainties.')
+    body = source_line + f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
     body += '<p class="record-topic">' + ' · '.join(link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</p>'
+    if siblings:
+        body += '<p>Also in this planetary system · ' + ', '.join(
+            link('../'+slug_map[other]+'/', other) for other in siblings) + '</p>'
     for field, pair in pairs.items():
         token, label, unit = METRICS[field]
         items = fields[field]
@@ -176,16 +211,16 @@ def profile(name, slug_map, record, refs, by_ref, retrieved):
         if len(shown) < len(items):
             body += f'<p>Showing {len(shown)} of {len(items)} distinct source estimates.</p>'
         body += '<p>'+link('../../../'+explorer(name, field), 'View the '+label.lower()+' chart')+' · '+link('../../measurements/'+token+'/', 'Browse other planets by '+label.lower())+'</p></section>'
-    related = related_planets(name, ref_ids, by_ref, refs)
+    related = related_planets(name, ref_ids, by_ref, refs, siblings)
     if related:
         body += '<section><h2>Other planets in the same papers</h2><ul>'
         for other, ref in related.items():
             body += '<li>'+link('../'+slug_map[other]+'/', other)+' · '+link(refs[ref][1], refs[ref][0])+'</li>'
         body += '</ul></section>'
     body += (f'<p class="source-note">NASA Exoplanet Archive snapshot retrieved {escape(retrieved)}. Dates in the tables refer to publications or catalogue releases. '
-             f'{link("https://exoplanetarchive.ipac.caltech.edu/overview/"+quote(name, safe=""), "Open the archive entry for "+name)}.</p>')
+             f'{link(archive_url, "Open the archive entry for "+name)}.</p>')
     path = 'records/planets/'+slug_map[name]+'/'
-    return path, html_page(path, name+' published exoplanet measurements', caption, name+' measurements', body)
+    return path, html_page(path, title, caption, heading, body)
 
 
 def publish(stage):
@@ -204,7 +239,7 @@ def publish(stage):
     if set(names) - slug_map.keys() or slugs(names, slug_map) != slug_map:
         raise ValueError("Missing or invalid stable planet slugs")
     reservations.unlink()
-    records, by_ref = {}, defaultdict(list)
+    records, by_ref, kepler_systems = {}, defaultdict(list), defaultdict(list)
     for shard in sorted(set(names.values())):
         planets = json.loads((data / f'solutions-{shard}.json').read_text())
         if set(planets) != {name for name in names if names[name] == shard}:
@@ -216,7 +251,9 @@ def publish(stage):
                 continue
             ref_ids = {r[0] for f in pairs for r in fields[f] if r[1] and
                        urlsplit(refs[r[0]][1]).hostname in ('ui.adsabs.harvard.edu', 'adsabs.harvard.edu', 'doi.org', 'dx.doi.org')}
-            records[name] = (fields, pairs, ref_ids)
+            records[name] = (fields, pairs, ref_ids, default_orbit_and_radius(rows))
+            if re.fullmatch(r'Kepler-[0-9]+ [b-z]', name):
+                kepler_systems[name.rsplit(' ', 1)[0]].append(name)
             for ref in ref_ids:
                 by_ref[ref].append(name)
     if 'TRAPPIST-1 e' not in records:
@@ -234,7 +271,9 @@ def publish(stage):
         paths.append(path)
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
     for name in ordered:
-        write(*profile(name, slug_map, records[name], refs, by_ref, info['retrieved']))
+        system = kepler_systems.get(name.rsplit(' ', 1)[0], ())
+        siblings = sorted(other for other in system if other != name)
+        write(*profile(name, slug_map, records[name], refs, by_ref, info['retrieved'], siblings))
     topics = []
     for field, (token, title, unit) in enumerate(METRICS):
         matches = [name for name in ordered if field in records[name][1]]
@@ -263,7 +302,7 @@ def publish(stage):
     for token, label, count in topics:
         body += '<li>'+link('measurements/'+token+'/', label)+f'<span>{count:,} planets</span></li>'
     body += '</ul><h2>Start with a planet</h2><ul>'
-    for name in ['TRAPPIST-1 e','51 Peg b','55 Cnc e','HD 209458 b']:
+    for name in ['TRAPPIST-1 e','Kepler-1869 b','Kepler-362 c','Kepler-344 c','Kepler-367 c','51 Peg b','55 Cnc e','HD 209458 b']:
         if name in records:
             body += '<li>'+link('planets/'+slug_map[name]+'/', name)+'</li>'
     body += (f'</ul><p>Each profile compares at least three dated sources reporting the same measurement, including two different central values. '

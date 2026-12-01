@@ -72,6 +72,15 @@ def main():
                 page.locator(".planet-list li a").first.click()
                 assert page.url.endswith("#orbital-period")
                 assert page.get_by_role("heading", name="Orbital period in days").count() == 1
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?planet=kepler-1869b")
+                page.get_by_role("heading", name="Kepler-1869 b · Orbital period").wait_for()
+                page.locator("#search").fill("kepler 344c")
+                page.get_by_role("heading", name="Kepler-344 c · Orbital period").wait_for()
+                page.get_by_role("link", name="Read the permanent comparison for Kepler-344 c").click()
+                page.get_by_role("heading", name="Kepler-344 c", exact=True).wait_for()
+                assert "/records/planets/kepler-344-c/" in page.url
+                assert "125.6 days" in page.locator("header p").inner_text()
+                assert page.get_by_role("link", name="Kepler-344 b", exact=True).count() == 1
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")

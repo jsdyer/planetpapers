@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from records import comparable, grouped, slugs, uncertainty
+from records import comparable, default_orbit_and_radius, grouped, slugs, uncertainty
 
 
 class RecordRules(unittest.TestCase):
@@ -33,6 +33,15 @@ class RecordRules(unittest.TestCase):
         self.assertTrue(new['A/B'].startswith('a-b--'))
         self.assertEqual(new['TRAPPIST-1 e'], 'trappist-1-e')
         self.assertEqual(slugs(['A B','A/B'], new), new)
+
+    def test_default_summary_uses_one_solution_and_two_point_estimates(self):
+        row = [12, '2022-02', 1, None, [1.11955354, None, None, 0], [8.167360306, None, None, 0], None]
+        self.assertEqual(default_orbit_and_radius([row]), (12, '8.17', '1.12'))
+        self.assertIsNone(default_orbit_and_radius([row, row]))
+        row[4][3] = -1
+        self.assertIsNone(default_orbit_and_radius([row]))
+        row[4] = None
+        self.assertIsNone(default_orbit_and_radius([row]))
 
     def test_missing_and_asymmetric_uncertainty(self):
         self.assertEqual(uncertainty([1,None,None,0]), 'Unreported')

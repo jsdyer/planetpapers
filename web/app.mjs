@@ -1,4 +1,4 @@
-import {describe, formatNumber, groupSolutions, metrics, range} from "./model.mjs";
+import {describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
 
 const el = id => document.getElementById(id);
 function node(tag, text = "", style = "") {
@@ -47,13 +47,16 @@ async function start() {
   const planet = el("planet"), metric = el("metric"), search = el("search");
   const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass"];
   const query = new URLSearchParams(location.search);
-  const selected = query.get("planet");
+  const requested = query.get("planet") || "";
+  const normalized = planetQuery(requested);
+  const selected = Object.hasOwn(catalogue.names, requested) ? requested :
+    names.find(name => name.toLowerCase() === normalized);
   const initialMetric = metricKeys.indexOf(query.get("metric"));
   if (initialMetric >= 0) metric.value = String(initialMetric);
   if (Object.hasOwn(catalogue.names, selected)) el("intro").textContent = "Compare the published values for " + selected + ", or search for another planet.";
   let revision = 0;
 
-  async function render() {
+  async function render(useAvailable = false) {
     const current = ++revision;
     const name = planet.value, field = Number(metric.value);
     el("ranking").replaceChildren(...catalogue.rankings[field].map(([target, factor]) => {
@@ -86,6 +89,13 @@ async function start() {
       if (!loaded.has(shard)) loaded.set(shard, get("solutions-" + shard));
       const rows = (await loaded.get(shard))[name];
       if (current !== revision) return;
+      if (useAvailable && !rows.some(row => row[field+3])) {
+        const available = [2, 1, 0, 3].find(index => rows.some(row => row[index+3]));
+        if (available !== undefined) {
+          metric.value = String(available);
+          return render();
+        }
+      }
       const items = groupSolutions(rows, catalogue.references, field), domain = range(items);
       const papers = new Set(items.map(it => it.url)).size;
       el("summary").textContent = rows.length + " published solutions · " + papers + " sources · " + items.filter(it => it.measure).length + " distinct source estimates in " + metrics[field][1];
@@ -100,20 +110,20 @@ async function start() {
       if (current === revision) el("summary").textContent = "Could not load this group of measurements. Select the planet again to retry.";
     }
   }
-  function populate(preferred) {
-    const q = search.value.trim().toLowerCase();
+  function populate(preferred, useAvailable = true) {
+    const q = planetQuery(search.value);
     const matches = names.filter(n => n.toLowerCase().includes(q));
     const exact = matches.find(n => n.toLowerCase() === q);
     planet.replaceChildren(...matches.map(n => new Option(n,n)));
     if (matches.includes(preferred)) planet.value = preferred;
     else if (exact) planet.value = exact;
     el("matches").textContent = matches.length === 1 ? "1 planet matches" : matches.length.toLocaleString("en") + " planets match";
-    render();
+    render(useAvailable);
   }
   search.addEventListener("input", () => populate(planet.value));
-  planet.addEventListener("change", render);
-  metric.addEventListener("change", render);
+  planet.addEventListener("change", () => render(true));
+  metric.addEventListener("change", () => render());
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
-  populate(Object.hasOwn(catalogue.names, selected) ? selected : "TRAPPIST-1 e");
+  populate(selected || "TRAPPIST-1 e", initialMetric < 0);
 }
 start().catch(() => el("summary").textContent = "The planet catalogue could not be loaded. Reload to try again.");

@@ -44,3 +44,13 @@ export function range(items) {
   const pad = (upper - lower || Math.abs(upper) || 1) * 0.08;
   return [lower - pad, upper + pad];
 }
+
+
+export function planetQuery(text) {
+  const query = text.trim().toLowerCase();
+  // Collapse spacing only in Kepler designations. Signs and decimal points
+  // distinguish unrelated objects in other naming systems.
+  const match = /^kepler[\s\-‐‑–−]*(\d+)(?:[\s\-‐‑–−]*([a-z]))?$/.exec(query);
+  if (!match) return query;
+  return "kepler-" + match[1] + (match[2] ? " " + match[2] : "");
+}

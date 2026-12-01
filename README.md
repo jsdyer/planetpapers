@@ -4,7 +4,7 @@
 
 <!-- coolcode:guide -->
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
-The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper.
+The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Try entering Kepler 1869b to see its orbital period, or open the permanent comparison for its radius and sources.
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
@@ -12,6 +12,8 @@ The permanent measurement records compare exoplanets with at least three dated r
 ## Coverage and sources
 
 The NASA Exoplanet Archive's [Planetary Systems table (PS)](https://exoplanetarchive.ipac.caltech.edu/docs/API_TD_columns.html) retains separate literature solutions for each planet. This tool downloads the public [TAP table](https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+count%28%2A%29+as+n+from+ps&format=json) and indexes planets with two or more distinct reference URLs. Every included solution remains accessible. Some sources are archive catalogues or follow-up records. Links follow the Archive’s original references.
+
+The finder accepts compact Kepler designations such as `kepler 1869b`, `kepler-1869b` and the archive name `Kepler-1869 b`. The archive name is used in shared links. A newly selected planet opens on a reported parameter when the previous parameter is absent. Explicit metric links still open the requested comparison. Same-system Kepler links point to planets with their own permanent comparison.
 
 Choose planet mass, radius, orbital period, or minimum mass. Minimum mass uses the separate M sin i column. A paper’s failure to report a field appears as a missing value. Upper and lower limits keep their direction, and a missing error bar remains unknown. A reference can supply multiple solutions. The table combines identical values and error bounds from that same reference, and shows how many source rows they represent. Different values from the same source remain visible. Published values can depend on different models, observations or assumptions.
 
