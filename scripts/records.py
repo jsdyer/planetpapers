@@ -10,6 +10,9 @@ import unicodedata
 from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
+from citation import citation
+from size_chart import radius_chart
+
 BASE = 'https://coolcode.ca/planetpapers/'
 METRICS = (
     ('mass', 'Mass', 'Earth masses'),
@@ -144,26 +147,40 @@ def related_planets(name, ref_ids, by_ref, refs, siblings):
     return found
 
 
-def html_page(path, title, description, heading, body):
+def html_page(path, title, description, heading, body, image_alt=None, cited=False):
     prefix = '../' * len(path.rstrip('/').split('/'))
+    metadata = (f'<meta property="og:site_name" content="CoolCode.ca"><meta property="og:type" content="website">'
+                f'<meta property="og:title" content="{escape(title, quote=True)}">'
+                f'<meta property="og:description" content="{escape(description, quote=True)}">'
+                f'<meta property="og:url" content="{BASE}{path}">')
+    if image_alt:
+        metadata += (f'<meta property="og:image" content="{BASE}{path}radius-comparison.png">'
+                     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                     f'<meta property="og:image:alt" content="{escape(image_alt, quote=True)}">'
+                     '<meta name="robots" content="max-image-preview:large">'
+                     '<meta name="twitter:card" content="summary_large_image">')
+    if cited:
+        metadata += f'<script defer src="{prefix}citation.js"></script>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{escape(title)} · Planet Papers</title><meta name="description" content="{escape(description, quote=True)}">'
-            f'<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css">'
+            f'<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css">{metadata}'
             f'<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool="planetpapers" class="record">'
-            f'<a class="skip" href="#content">Skip to content</a><header><nav>{link(prefix, "Planet Papers")} {link(prefix+"records/", "Browse measurements")}</nav>'
+            f'<a class="skip" href="#content">Skip to content</a><header><nav aria-label="Site"><span>{link("https://coolcode.ca/", "CoolCode.ca")} <span aria-hidden="true">›</span> {link(prefix, "Planet Papers")}</span> {link(prefix+"records/", "Browse measurements")}</nav>'
             f'<div class="hero"><h1>{escape(heading)}</h1><p>{escape(description)}</p></div></header>'
             f'<main id="content">{body}<footer>{link(SOURCE, "NASA Planetary Systems column definitions")} · '
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
 
 
-def profile(name, slug_map, record, refs, by_ref, retrieved, siblings):
+def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart=False):
     fields, pairs, ref_ids, overview = record
     primary = next(iter(pairs))
     _, label, unit = METRICS[primary]
     title = name+' published exoplanet measurements'
     heading = name+' measurements'
     archive_url = 'https://exoplanetarchive.ipac.caltech.edu/overview/'+quote(name, safe='')
+    path = 'records/planets/'+slug_map[name]+'/'
     source_line = ''
+    image_alt = None
     if overview and primary in (1, 2):
         ref, period, radius = overview
         title = name+' orbital period and radius'
@@ -172,13 +189,26 @@ def profile(name, slug_map, record, refs, by_ref, retrieved, siblings):
         scale = 'the same as Earth’s' if radius == '1' else radius+' times Earth’s'
         caption = (f'{name} completes an orbit in about {period} {day_unit}. Its radius is about {scale} '
                    'in the NASA Exoplanet Archive’s default solution.')
+        references = [ref]
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
     else:
         left, right = pairs[primary]
+        references = [left[0], right[0]]
         caption = (f'{name} has published {label.lower()} estimates of {value(left[3])} and '
                    f'{value(right[3])} {unit}. Compare the dated sources and their quoted uncertainties.')
     body = source_line + f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
+    references_text = " · ".join(f"{refs[r][0]} ({refs[r][1]})" for r in references)
+    quoted = (f"{caption} {references_text}. NASA Exoplanet Archive, Planetary Systems table, "
+              f"snapshot {retrieved}. {archive_url} · Archive DOI 10.26133/NEA12. Planet Papers, CoolCode.ca: {BASE}{path}")
+    body += citation(quoted, "planet measurement")
+    if has_chart:
+        radius_unit = "Earth radius" if radius == "1" else "Earth radii"
+        image_alt = f"Earth and {name} drawn to the same scale. The reported planet radius is {radius} {radius_unit}."
+        body += (f'<figure class="size-figure"><img src="radius-comparison.png" width="1200" height="630" '
+                 f'alt="{escape(image_alt, quote=True)}"><figcaption>Radii drawn to scale using the '
+                 f'{link(archive_url, "NASA Exoplanet Archive")} default solution from '
+                 f'{link(refs[ref][1], refs[ref][0])}.</figcaption></figure>')
     body += '<p class="record-topic">' + ' · '.join(link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</p>'
     if siblings:
         body += '<p>Also in this planetary system · ' + ', '.join(
@@ -219,8 +249,7 @@ def profile(name, slug_map, record, refs, by_ref, retrieved, siblings):
         body += '</ul></section>'
     body += (f'<p class="source-note">NASA Exoplanet Archive snapshot retrieved {escape(retrieved)}. Dates in the tables refer to publications or catalogue releases. '
              f'{link(archive_url, "Open the archive entry for "+name)}.</p>')
-    path = 'records/planets/'+slug_map[name]+'/'
-    return path, html_page(path, title, caption, heading, body)
+    return path, html_page(path, title, caption, heading, body, image_alt, cited=True)
 
 
 def publish(stage):
@@ -270,10 +299,18 @@ def publish(stage):
         target.write_text(content, encoding='utf-8')
         paths.append(path)
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
+    preview_planets = set(json.loads((stage / 'preview-planets.json').read_text()))
     for name in ordered:
+        fields, pairs, _, overview = records[name]
+        has_chart = name in preview_planets and overview is not None and next(iter(pairs)) in (1, 2)
+        if has_chart:
+            # The grouped default retains the original unrounded radius from its PS row.
+            ratio = next(row[3][0] for row in fields[1] if row[2])
+            target = stage / 'records' / 'planets' / slug_map[name] / 'radius-comparison.png'
+            radius_chart(target, name, ratio, overview[2], info['retrieved'])
         system = kepler_systems.get(name.rsplit(' ', 1)[0], ())
         siblings = sorted(other for other in system if other != name)
-        write(*profile(name, slug_map, records[name], refs, by_ref, info['retrieved'], siblings))
+        write(*profile(name, slug_map, records[name], refs, by_ref, info['retrieved'], siblings, has_chart))
     topics = []
     for field, (token, title, unit) in enumerate(METRICS):
         matches = [name for name in ordered if field in records[name][1]]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
+"""Build Planet Papers from the saved NASA snapshot and render its size comparisons offline."""
 import ctypes
 import gzip
 from html import escape

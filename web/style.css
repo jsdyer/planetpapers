@@ -18,3 +18,16 @@ body>header{background:radial-gradient(ellipse at 92% 180%,transparent 45%,#4655
 .topic-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.85rem;list-style:none;padding:0}.topic-list li{padding:.8rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:.35rem}
 nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem;width:100%;color:var(--ink);border-top:1px solid var(--line)}nav.pagination a,nav.pagination strong{padding:.2rem .45rem}
 @media(max-width:650px){.record th,.record td{padding:.4rem .3rem;font-size:.9rem}.record th:first-child{width:41%}.hero .intro{font-size:.95rem}.record .hero{padding:1.1rem 0}.record section{margin-top:1.2rem}}
+
+.citation { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem; margin: .7rem 0 1rem; font-size: .9rem; }
+.citation button { min-height: 40px; padding: .35rem .75rem; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: .3rem; font: inherit; cursor: pointer; }
+.citation [hidden], .citation [role="status"]:empty { display: none; }
+.citation details { margin: 0; padding: 0; border: 0; background: transparent; }
+.citation details[open] { flex-basis: 100%; }
+.citation summary { cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.citation [data-citation-text] { max-width: 76ch; margin: .5rem 0; overflow-wrap: anywhere; user-select: all; }
+.record header nav { flex-wrap: wrap; gap: .6rem 1.3rem; }
+.record header nav span[aria-hidden] { padding-inline: .22rem; color: #c5d6cf; }
+.size-figure { max-width: 43rem; margin: 1rem 0; }
+.size-figure img { display: block; width: 100%; height: auto; border-radius: .35rem; }
+.size-figure figcaption { margin: .4rem 0; font-size: .9rem; color: var(--muted); }

@@ -38,6 +38,7 @@ class BuildTests(unittest.TestCase):
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
     def test_permanent_records_are_reachable_from_browse_and_match_the_sitemap(self):
+        (self.root / "web/preview-planets.json").write_text('["Kepler-1868 b"]')
         build(self.root)
         site = self.root / "dist"
         base = "https://coolcode.ca/planetpapers/"
@@ -71,6 +72,14 @@ class BuildTests(unittest.TestCase):
         self.assertIn('Agol et al. 2021', sample)
         self.assertIn('metric=radius', sample)
         self.assertIn('Other planets in the same papers', sample)
+        self.assertNotIn('property="og:image"', sample)
+        route = 'records/planets/kepler-1868-b/'
+        page = (site / route / 'index.html').read_text()
+        self.assertIn(f'property="og:image" content="{base}{route}radius-comparison.png"', page)
+        self.assertIn('<img src="radius-comparison.png"', page)
+        self.assertTrue((site / route / 'radius-comparison.png').is_file())
+        self.assertIn('Copy planet measurement citation', page)
+        self.assertIn('Archive DOI 10.26133/NEA12', page)
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
