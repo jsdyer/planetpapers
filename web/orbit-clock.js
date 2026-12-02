@@ -5,7 +5,6 @@ export function connectClock(clock) {
   const earth = clock.querySelector('[data-clock-earth]');
   const elapsed = clock.querySelector('[data-clock-days]');
   const display = clock.querySelector('.orbit-display');
-  const count = clock.querySelector('[data-clock-count]');
   const buttons = clock.querySelectorAll('[data-days]');
   const play = clock.querySelector('[data-clock-play]');
   const summary = planet.parentElement;
@@ -18,7 +17,6 @@ export function connectClock(clock) {
     const earthTurns = days / 365.25;
     planet.textContent = numbers.format(planetTurns);
     earth.textContent = numbers.format(earthTurns);
-    count.textContent = planet.textContent;
     elapsed.textContent = daysFormat.format(days);
     slider.value = String(days);
     slider.setAttribute('aria-valuetext', elapsed.textContent + ' Earth days, ' + planet.textContent + ' planet orbits');
@@ -60,7 +58,10 @@ export function connectClock(clock) {
   }
   clock.querySelector('.clock-controls').hidden = false;
 
-  return function selectPlanet(name, measurement, paper, formattedPeriod) {
+  return function selectPlanet(name, measurement, paper, formattedPeriod, host) {
+    const [hostName, binary] = host || ['Host unreported', null];
+    clock.querySelector('[data-clock-host]').textContent = host ? (binary === 1 ? 'Host pair · ' : 'Host · ') + hostName : 'Host unreported';
+    clock.querySelector('[data-clock-kind]').dataset.clockKind = binary === 1 ? 'pair' : binary === 0 ? 'star' : 'unknown';
     if (name !== clock.dataset.name || period !== measurement[0]) {
       stop();
       period = measurement[0];

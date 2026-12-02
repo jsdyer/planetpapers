@@ -33,6 +33,9 @@ def main():
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
                 assert page.locator("#plot .dot").count() >= 3
                 clock = page.locator("#orbit-clock")
+                assert clock.locator('[data-clock-host]').inner_text() == 'Host · TRAPPIST-1'
+                left, right = [node.bounding_box() for node in clock.locator('.clock-host').all()]
+                assert left['x'] + left['width'] < right['x']
                 assert clock.is_visible() and clock.bounding_box()["y"] < 250
                 clock.get_by_role("button", name="Play orbit clock").click()
                 page.wait_for_function("document.querySelector('#clock-elapsed').valueAsNumber > 0 && document.querySelector('#clock-elapsed').valueAsNumber < 365.25")
@@ -43,11 +46,15 @@ def main():
                 page.get_by_role("heading", name="Kepler-1869 b · Orbital period").wait_for()
                 clock.get_by_text("Kepler-1869 b", exact=True).first.wait_for()
                 assert clock.locator("[data-clock-count]").inner_text() == "44.72"
+                assert clock.locator('[data-clock-host]').inner_text() == 'Host · Kepler-1869'
                 assert clock.locator("[data-clock-citation] a").get_attribute("href").startswith("https://")
                 page.get_by_role("link", name="HD 181433 c", exact=True).click()
                 page.get_by_role("heading", name="HD 181433 c · Orbital period").wait_for()
                 clock.get_by_text("HD 181433 c", exact=True).first.wait_for()
                 assert float(clock.locator("[data-clock-count]").inner_text()) < 1
+                page.locator("#search").fill("Kepler-16 b")
+                clock.get_by_text("Host pair · Kepler-16", exact=True).wait_for()
+                assert clock.locator('[data-clock-kind]').get_attribute('data-clock-kind') == 'pair'
                 page.locator("#search").fill("HD 106906 b")
                 page.get_by_text("The archive has no unique measured default period for HD 106906 b.", exact=False).wait_for()
                 assert not clock.is_visible()
@@ -129,6 +136,7 @@ def main():
                 plain.goto(hd_url)
                 assert plain.locator('#orbit-clock').is_visible()
                 assert plain.locator('[data-clock-earth]').inner_text() == '1'
+                assert plain.locator('[data-clock-host]').inner_text() == 'Host · HD 181433'
                 assert not plain.locator('#clock-elapsed').is_visible()
                 assert not errors, errors
                 browser.close()

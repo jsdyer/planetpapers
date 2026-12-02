@@ -23,7 +23,7 @@ This research uses the NASA Exoplanet Archive, operated by the California Instit
 
 The homepage opens with an orbit clock for TRAPPIST-1 e. Play it, scrub the elapsed days or choose a planet year. Search by planet or host star, or try Kepler-1869 b and HD 181433 c to see how a shorter or longer year changes the dial. The selector updates both the clock and the chart of published measurements. A planet without a usable default period keeps its available paper measurements.
 
-The orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Each dial tracks elapsed days divided by the period, starting together at zero. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
+The orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Earth and the planet have separate dials labelled with their own hosts from the archive’s default PS rows (hostname and cb_flag). Circumbinary planets have a paired centre. Each marker tracks elapsed days divided by its own period. The rings compare elapsed time with an illustrative starting point and radius. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
 
 ## Build and refresh
 

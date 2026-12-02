@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from refresh import improvement, relative_width
+from refresh import default_hosts, improvement, relative_width
 
 
 class SourceTests(unittest.TestCase):
@@ -17,6 +17,12 @@ class SourceTests(unittest.TestCase):
         rows = [[1,"2015",0,[1,.2,-.2,0]], [2,"2021",0,[1,.05,-.05,0]]]
         self.assertEqual(improvement(rows,0),4)
         self.assertIsNone(improvement(rows+[ [3,"2021",0,[1,.1,-.1,0]] ],0))
+
+    def test_only_unambiguous_default_hosts_are_named(self):
+        single = dict(pl_name="A b", hostname="A", cb_flag="1", default_flag="1")
+        rows = [single, dict(single, default_flag="0", hostname="Other"), dict(single, pl_name="B c", hostname="")]
+        self.assertEqual(default_hosts(rows, {"A b", "B c"}), {"A b": ["A", 1]})
+        self.assertEqual(default_hosts(rows + [single], {"A b"}), {})
 
     def test_snapshot_counts_and_links(self):
         folder = ROOT / "web/data"

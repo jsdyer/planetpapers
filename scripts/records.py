@@ -172,11 +172,13 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
 
 
-def cited_clock(name, row, refs):
+def cited_clock(name, row, catalogue):
+    host = catalogue.get('hosts', {}).get(name)
+    checked = catalogue.get('hosts_retrieved', '')
     if not row:
-        return render_clock(name, None, '', '', 'Unreported')
-    label, url = refs[row[0]]
-    return render_clock(name, row, link(url, label), number(row[5][0]), uncertainty(row[5]))
+        return render_clock(name, None, '', '', 'Unreported', host, checked)
+    label, url = catalogue['references'][row[0]]
+    return render_clock(name, row, link(url, label), number(row[5][0]), uncertainty(row[5]), host, checked)
 
 
 def home_clock(stage):
@@ -186,11 +188,12 @@ def home_clock(stage):
     rows = json.loads((stage / f'data/solutions-{shard}.json').read_text())[name]
     row = default_period(rows)
     message = ' hidden' if row else ''
-    return (cited_clock(name, row, catalogue['references'])
+    return (cited_clock(name, row, catalogue)
             + f'<p id="clock-message" role="status"{message}>The archive has no unique measured default period for {name}.</p>')
 
 
-def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart=False):
+def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False):
+    refs = catalogue['references']
     fields, pairs, ref_ids, overview, period_row = record
     primary = next(iter(pairs))
     _, label, unit = METRICS[primary]
@@ -235,7 +238,7 @@ def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart
     quoted = (f"{caption} {references_text}. NASA Exoplanet Archive, Planetary Systems table, "
               f"snapshot {retrieved}. {archive_url} · Archive DOI 10.26133/NEA12. Planet Papers, CoolCode.ca: {BASE}{path}")
     if period_row:
-        body += cited_clock(name, period_row, refs)
+        body += cited_clock(name, period_row, catalogue)
         body += '<script type="module" src="../../../orbit-clock.js"></script>'
     body += citation(quoted, "planet measurement")
     if has_chart:
@@ -346,7 +349,7 @@ def publish(stage):
             radius_chart(target, name, ratio, overview[2], info['retrieved'])
         system = kepler_systems.get(name.rsplit(' ', 1)[0], ())
         siblings = sorted(other for other in system if other != name)
-        write(*profile(name, slug_map, records[name], refs, by_ref, info['retrieved'], siblings, has_chart))
+        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart))
     topics = []
     for field, (token, title, unit) in enumerate(METRICS):
         matches = [name for name in ordered if field in records[name][1]]

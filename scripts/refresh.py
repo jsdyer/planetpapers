@@ -18,7 +18,7 @@ from records import slugs
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 PARAMETERS = ("pl_masse", "pl_rade", "pl_orbper", "pl_msinie")
-COLUMNS = ["pl_name", "pl_refname", "pl_pubdate", "default_flag", "rowupdate"]
+COLUMNS = ["pl_name", "hostname", "cb_flag", "pl_refname", "pl_pubdate", "default_flag", "rowupdate"]
 for field in PARAMETERS:
     COLUMNS.extend(field + suffix for suffix in ("", "err1", "err2", "lim"))
 
@@ -89,6 +89,20 @@ def compress(path, data):
     path.write_bytes(gzip.compress(encoded, mtime=0))
 
 
+def default_hosts(rows, names):
+    """Keep the identifier and binary-orbit flag from the archive's default row."""
+    by_planet = defaultdict(list)
+    for row in rows:
+        if row["pl_name"] in names and int(row["default_flag"]) == 1:
+            host = (row.get("hostname") or "").strip()
+            flag = (row.get("cb_flag") or "").strip()
+            if flag not in ("0", "1", ""):
+                raise ValueError("Unrecognized circumbinary flag")
+            by_planet[row["pl_name"]].append([host, int(flag) if flag else None])
+    return {name: values[0] for name, values in by_planet.items()
+            if len(values) == 1 and values[0][0]}
+
+
 def prepare(rows, out, previous_slugs=None):
     references, ref_ids, urls, planets = [], {}, {}, defaultdict(list)
     for row in rows:
@@ -115,11 +129,12 @@ def prepare(rows, out, previous_slugs=None):
             factor = improvement(ordered, i)
             if factor:
                 ranking.append([name, round(factor, 4)])
+    retrieved = datetime.now(timezone.utc).date().isoformat()
     compress(out / "planet-slugs.json.gz", slugs(multi, previous_slugs))
-    compress(out / "catalogue.json.gz", dict(names=multi, references=references, rankings=[sorted(r, key=lambda x: -x[1])[:20] for r in summaries]))
+    compress(out / "catalogue.json.gz", dict(names=multi, hosts=default_hosts(rows, multi), hosts_retrieved=retrieved, references=references, rankings=[sorted(r, key=lambda x: -x[1])[:20] for r in summaries]))
     for shard, planets_in_shard in shards.items():
         compress(out / f"solutions-{shard}.json.gz", planets_in_shard)
-    info = dict(retrieved=datetime.now(timezone.utc).date().isoformat(), latest_row_update=max(r["rowupdate"] for r in rows),
+    info = dict(retrieved=retrieved, latest_row_update=max(r["rowupdate"] for r in rows),
                 count=sum(len(planets[n]) for n in multi), planets=len(multi), source_rows=len(rows))
     (out / "index.json").write_text(json.dumps(info, indent=2) + "\n")
     print(info)

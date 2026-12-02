@@ -105,7 +105,7 @@ async function start() {
         const measurement = periodRow[5];
         const periodText = measurement[1] === null && measurement[2] === null
           ? formatNumber(measurement[0]) : describe(measurement);
-        selectOrbit(name, measurement, catalogue.references[periodRow[0]], periodText);
+        selectOrbit(name, measurement, catalogue.references[periodRow[0]], periodText, catalogue.hosts?.[name]);
         clockMessage.hidden = true;
       } else {
         explainClock("The archive has no unique measured default period for " + name + ". You can still explore its published measurements below.");
