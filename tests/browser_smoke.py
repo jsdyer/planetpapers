@@ -81,6 +81,26 @@ def main():
                 assert "/records/planets/kepler-344-c/" in page.url
                 assert "125.6 days" in page.locator("header p").inner_text()
                 assert page.get_by_role("link", name="Kepler-344 b", exact=True).count() == 1
+                clock = page.locator('#orbit-clock')
+                clock.get_by_role('button', name='Planet year').click()
+                assert clock.locator('[data-clock-planet]').inner_text() == '1'
+                clock.get_by_role('button', name='Earth year').click()
+                assert clock.locator('[data-clock-earth]').inner_text() == '1'
+                clock.locator('input').focus()
+                page.keyboard.press('Home')
+                assert clock.locator('[data-clock-planet]').inner_text() == '0'
+                hd_url = f"http://127.0.0.1:{server.server_port}/example-tool/records/planets/hd-181433-c/"
+                page.goto(hd_url)
+                clock.get_by_role('button', name='30 days').click()
+                assert float(clock.locator('[data-clock-planet]').inner_text()) < 1
+                assert 'minimum mass' in page.title()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.screenshot(path=str(screenshots / "mobile-orbit-clock.png"))
+                plain = browser.new_context(java_script_enabled=False).new_page()
+                plain.goto(hd_url)
+                assert plain.locator('#orbit-clock').is_visible()
+                assert plain.locator('[data-clock-earth]').inner_text() == '1'
+                assert not plain.locator('#clock-elapsed').is_visible()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")

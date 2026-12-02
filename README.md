@@ -4,7 +4,7 @@
 
 <!-- coolcode:guide -->
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
-The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Try Kepler 1869b to see its orbital period, compare its radius to Earth at the same scale, and copy the measurement with the paper and snapshot date.
+The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
@@ -20,6 +20,8 @@ Choose planet mass, radius, orbital period, or minimum mass. Minimum mass uses t
 The precision list uses the earliest and latest distinct publication dates with positive values and a reported two-sided, nonzero uncertainty for the same field. Relative half-width is (upper error + absolute lower error) / (2 × value). The factor divides the earlier relative half-width by the later one. Tied endpoint dates with conflicting estimates are excluded. The list shows the 20 largest decreases per parameter. A narrower reported uncertainty does not establish greater accuracy. Papers can use different confidence conventions.
 
 This research uses the NASA Exoplanet Archive, operated by the California Institute of Technology under contract with NASA under the Exoplanet Exploration Program. Cite [the Archive](https://doi.org/10.26133/NEA12) and the linked source papers. Search, selection and plotting run on the device. Source links open the cited provider.
+
+The on-page orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Each dial tracks elapsed days divided by the period, starting together at zero. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
 
 ## Build and refresh
 

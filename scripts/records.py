@@ -11,6 +11,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 from citation import citation
+from orbit_clock import EARTH_DAYS, default_period, orbit_count, render_clock
 from size_chart import radius_chart
 
 BASE = 'https://coolcode.ca/planetpapers/'
@@ -172,7 +173,7 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
 
 
 def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart=False):
-    fields, pairs, ref_ids, overview = record
+    fields, pairs, ref_ids, overview, period_row = record
     primary = next(iter(pairs))
     _, label, unit = METRICS[primary]
     title = name+' published exoplanet measurements'
@@ -186,27 +187,46 @@ def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart
         title = name+' orbital period and radius'
         heading = name
         day_unit = 'day' if period == '1' else 'days'
-        scale = 'the same as Earth’s' if radius == '1' else radius+' times Earth’s'
-        caption = (f'{name} completes an orbit in about {period} {day_unit}. Its radius is about {scale} '
-                   'in the NASA Exoplanet Archive’s default solution.')
+        radius_unit = "Earth radius" if radius == "1" else "Earth radii"
+        turns = orbit_count(EARTH_DAYS, period_row[5][0])
+        caption = (f'{name} orbits its host in about {period} {day_unit}, or {turns} orbits per Earth year. '
+                   f'The NASA archive default gives a radius of {radius} {radius_unit}.')
         references = [ref]
-        source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
-                       +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
+    elif period_row and primary == 2:
+        ref = period_row[0]
+        period = short_measurement(period_row[5][0])
+        title = name+' orbital period'
+        heading = name
+        days = 'day' if period == '1' else 'days'
+        caption = f'{name} orbits its host in about {period} {days} in the NASA archive default.'
+        minimum_mass = period_row[6]
+        if minimum_mass and minimum_mass[3] == 0 and minimum_mass[0] > 0:
+            title += ' and minimum mass'
+            caption += f' Its reported minimum mass (M sin i) is {short_measurement(minimum_mass[0])} Earth masses.'
+        references = [ref]
     else:
         left, right = pairs[primary]
         references = [left[0], right[0]]
         caption = (f'{name} has published {label.lower()} estimates of {value(left[3])} and '
                    f'{value(right[3])} {unit}. Compare the dated sources and their quoted uncertainties.')
+    if overview and primary in (1, 2) or period_row and primary == 2:
+        source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
+                       +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
     body = source_line + f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
     references_text = " · ".join(f"{refs[r][0]} ({refs[r][1]})" for r in references)
     quoted = (f"{caption} {references_text}. NASA Exoplanet Archive, Planetary Systems table, "
               f"snapshot {retrieved}. {archive_url} · Archive DOI 10.26133/NEA12. Planet Papers, CoolCode.ca: {BASE}{path}")
+    if period_row:
+        ref_id = period_row[0]
+        body += render_clock(name, period_row, link(refs[ref_id][1], refs[ref_id][0]),
+                             number(period_row[5][0]), uncertainty(period_row[5]))
+        body += '<script defer src="../../../orbit-clock.js"></script>'
     body += citation(quoted, "planet measurement")
     if has_chart:
         radius_unit = "Earth radius" if radius == "1" else "Earth radii"
         image_alt = f"Earth and {name} drawn to the same scale. The reported planet radius is {radius} {radius_unit}."
         body += (f'<figure class="size-figure"><img src="radius-comparison.png" width="1200" height="630" '
-                 f'alt="{escape(image_alt, quote=True)}"><figcaption>Radii drawn to scale using the '
+                 f'alt="{escape(image_alt, quote=True)}"><figcaption>CoolCode drew both radii to scale using the '
                  f'{link(archive_url, "NASA Exoplanet Archive")} default solution from '
                  f'{link(refs[ref][1], refs[ref][0])}.</figcaption></figure>')
     body += '<p class="record-topic">' + ' · '.join(link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</p>'
@@ -280,7 +300,7 @@ def publish(stage):
                 continue
             ref_ids = {r[0] for f in pairs for r in fields[f] if r[1] and
                        urlsplit(refs[r[0]][1]).hostname in ('ui.adsabs.harvard.edu', 'adsabs.harvard.edu', 'doi.org', 'dx.doi.org')}
-            records[name] = (fields, pairs, ref_ids, default_orbit_and_radius(rows))
+            records[name] = (fields, pairs, ref_ids, default_orbit_and_radius(rows), default_period(rows))
             if re.fullmatch(r'Kepler-[0-9]+ [b-z]', name):
                 kepler_systems[name.rsplit(' ', 1)[0]].append(name)
             for ref in ref_ids:
@@ -301,7 +321,7 @@ def publish(stage):
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
     preview_planets = set(json.loads((stage / 'preview-planets.json').read_text()))
     for name in ordered:
-        fields, pairs, _, overview = records[name]
+        fields, pairs, _, overview, _ = records[name]
         has_chart = name in preview_planets and overview is not None and next(iter(pairs)) in (1, 2)
         if has_chart:
             # The grouped default retains the original unrounded radius from its PS row.
@@ -339,7 +359,7 @@ def publish(stage):
     for token, label, count in topics:
         body += '<li>'+link('measurements/'+token+'/', label)+f'<span>{count:,} planets</span></li>'
     body += '</ul><h2>Start with a planet</h2><ul>'
-    for name in ['TRAPPIST-1 e','Kepler-1869 b','Kepler-362 c','Kepler-344 c','Kepler-367 c','51 Peg b','55 Cnc e','HD 209458 b']:
+    for name in ['TRAPPIST-1 e','Kepler-1869 b','Kepler-542 b','HD 181433 c','Kepler-362 c','Kepler-344 c','Kepler-367 c','51 Peg b','55 Cnc e','HD 209458 b']:
         if name in records:
             body += '<li>'+link('planets/'+slug_map[name]+'/', name)+'</li>'
     body += (f'</ul><p>Each profile compares at least three dated sources reporting the same measurement, including two different central values. '

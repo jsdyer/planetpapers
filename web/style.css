@@ -31,3 +31,50 @@ nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem
 .size-figure { max-width: 43rem; margin: 1rem 0; }
 .size-figure img { display: block; width: 100%; height: auto; border-radius: .35rem; }
 .size-figure figcaption { margin: .4rem 0; font-size: .9rem; color: var(--muted); }
+
+.orbit-clock {
+  display: grid;
+  grid-template-columns: minmax(12rem, .77fr) minmax(0, 1.23fr);
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: .6rem;
+  background: #142f3e;
+  color: #f3f3e6;
+  max-width: 55rem;
+  margin: 1rem 0 1.3rem;
+}
+.orbit-display {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -.3deg, #95aba955 0deg .6deg, transparent .6deg 10deg);
+}
+.orbit-display::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; background: #142f3e; }
+.clock-ring { position: absolute; border-radius: 50%; border: 1px solid var(--track); color: var(--mark); }
+.clock-ring.earth { inset: 8%; --track: #5a9694; --mark: #93dcd1; transform: rotate(var(--earth-angle)); }
+.clock-ring.planet { inset: 21%; --track: #b69057; --mark: #f4c875; transform: rotate(var(--planet-angle)); }
+.clock-ring span { position: absolute; width: .85rem; height: .85rem; left: 50%; top: 0; transform: translate(-50%, -50%); background: var(--mark); border: 2px solid #142f3e; border-radius: 50%; }
+.clock-ring.planet span { border-radius: .18rem; }
+.clock-centre { position: absolute; inset: 30%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+.clock-centre strong { font: 500 clamp(1.45rem, 4vw, 2.5rem)/1 Georgia, serif; color: #f4c875; }
+.clock-centre span { margin-top: .25rem; font-size: .78rem; color: #cfdddd; }
+.clock-readout h2 { color: #fff7de; }
+.clock-readout p { max-width: 44ch; }
+.clock-readout strong { font-variant-numeric: tabular-nums; }
+.clock-controls { margin-block: 1rem .35rem; }
+.clock-controls[hidden] { display: none; }
+.clock-controls input { width: 100%; margin: .4rem 0; min-height: 32px; accent-color: #f4c875; }
+.clock-presets, .clock-key { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
+.clock-presets button { min-height: 36px; padding: .3rem .7rem; background: #203e4c; color: #f3f3e6; border: 1px solid #80969b; }
+.clock-presets button:hover { background: #2f5361; }
+.clock-key { font-size: .9rem; margin-top: .7rem; }
+.planet-key { color: #f4c875; } .earth-key { color: #93dcd1; }
+.clock-source { grid-column: 1/-1; margin: 0; border-top: 1px solid #4a626d; padding-top: .75rem; color: #d4e1e2; font-size: .9rem; }
+.clock-source a { color: #b5e5df; }
+@media (max-width: 650px) {
+  .orbit-clock { grid-template-columns: 1fr; gap: .75rem; }
+  .orbit-display { width: min(100%, 12rem); }
+}

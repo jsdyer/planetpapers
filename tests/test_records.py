@@ -3,6 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from orbit_clock import default_period
 from records import comparable, default_orbit_and_radius, grouped, slugs, uncertainty
 
 
@@ -42,6 +43,14 @@ class RecordRules(unittest.TestCase):
         self.assertIsNone(default_orbit_and_radius([row]))
         row[4] = None
         self.assertIsNone(default_orbit_and_radius([row]))
+
+    def test_clock_requires_one_default_and_a_positive_measured_period(self):
+        row = [2, '2021-01', 1, None, None, [12.5, None, None, 0], None]
+        self.assertIs(default_period([row]), row)
+        self.assertIsNone(default_period([row, row]))
+        for period in ([12.5, None, None, 1], [1, None, None, None], [0, None, None, 0], None):
+            row[5] = period
+            self.assertIsNone(default_period([row]))
 
     def test_missing_and_asymmetric_uncertainty(self):
         self.assertEqual(uncertainty([1,None,None,0]), 'Unreported')
