@@ -32,6 +32,29 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
                 assert page.locator("#plot .dot").count() >= 3
+                clock = page.locator("#orbit-clock")
+                assert clock.is_visible() and clock.bounding_box()["y"] < 250
+                clock.get_by_role("button", name="Play orbit clock").click()
+                page.wait_for_function("document.querySelector('#clock-elapsed').valueAsNumber > 0 && document.querySelector('#clock-elapsed').valueAsNumber < 365.25")
+                clock.get_by_role("button", name="Pause orbit clock").click()
+                clock.get_by_role("button", name="Planet year").click()
+                assert clock.locator("[data-clock-planet]").inner_text() == "1"
+                page.get_by_role("link", name="Kepler-1869 b", exact=True).click()
+                page.get_by_role("heading", name="Kepler-1869 b · Orbital period").wait_for()
+                clock.get_by_text("Kepler-1869 b", exact=True).first.wait_for()
+                assert clock.locator("[data-clock-count]").inner_text() == "44.72"
+                assert clock.locator("[data-clock-citation] a").get_attribute("href").startswith("https://")
+                page.get_by_role("link", name="HD 181433 c", exact=True).click()
+                page.get_by_role("heading", name="HD 181433 c · Orbital period").wait_for()
+                clock.get_by_text("HD 181433 c", exact=True).first.wait_for()
+                assert float(clock.locator("[data-clock-count]").inner_text()) < 1
+                page.locator("#search").fill("HD 106906 b")
+                page.get_by_text("The archive has no unique measured default period for HD 106906 b.", exact=False).wait_for()
+                assert not clock.is_visible()
+                page.locator("#search").fill("TRAPPIST-1 e")
+                page.locator("#metric").select_option("0")
+                page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
+                assert clock.is_visible()
                 assert page.locator("#plot").get_by_text("Not reported").count() >= 2
                 page.locator("#metric").select_option("1")
                 page.get_by_text("Earth radii", exact=True).wait_for()
@@ -49,6 +72,8 @@ def main():
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.evaluate("window.scrollTo(0, 0)")
+                assert clock.locator("input").bounding_box()["y"] < 650
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 page.get_by_role("link", name="Read the permanent comparison for TRAPPIST-1 e").click()
                 page.get_by_role("heading", name="TRAPPIST-1 e measurements").wait_for()
@@ -97,6 +122,10 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile-orbit-clock.png"))
                 plain = browser.new_context(java_script_enabled=False).new_page()
+                plain.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                assert plain.locator("#orbit-clock").is_visible()
+                assert "TRAPPIST-1 e" in plain.locator("[data-clock-citation]").inner_text()
+                assert not plain.locator("#clock-elapsed").is_visible()
                 plain.goto(hd_url)
                 assert plain.locator('#orbit-clock').is_visible()
                 assert plain.locator('[data-clock-earth]').inner_text() == '1'

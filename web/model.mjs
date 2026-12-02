@@ -54,3 +54,11 @@ export function planetQuery(text) {
   if (!match) return query;
   return "kepler-" + match[1] + (match[2] ? " " + match[2] : "");
 }
+
+export function defaultPeriod(rows) {
+  const defaults = rows.filter(row => row[2]);
+  if (defaults.length !== 1) return null;
+  const [row] = defaults;
+  const period = row[5];
+  return period && period[0] > 0 && period[3] === 0 ? row : null;
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {describe,groupSolutions,range,planetQuery} from "../web/model.mjs";
+import {defaultPeriod,describe,groupSolutions,range,planetQuery} from "../web/model.mjs";
 test("missing, one-sided bounds and asymmetric uncertainty remain distinct", () => {
   assert.equal(describe(null),"Not reported");
   assert.equal(describe([2,null,null,1]),"< 2 (upper limit)");
@@ -24,4 +24,14 @@ test("Kepler spellings share one name while other catalogue designations retain 
   }
   assert.equal(planetQuery("kepler 344"), "kepler-344");
   assert.notEqual(planetQuery("TOI-123.01"), planetQuery("TOI-12301"));
+});
+
+test("an orbit clock needs one default solution with a positive, measured period", () => {
+  const row = [0, "2019", 1, null, null, [1.5, null, null, 0], null];
+  assert.equal(defaultPeriod([row]), row);
+  assert.equal(defaultPeriod([row, row]), null);
+  assert.equal(defaultPeriod([]), null);
+  for (const period of [null, [1.5, null, null, 1], [1.5, null, null, null], [0, null, null, 0]]) {
+    assert.equal(defaultPeriod([[...row.slice(0,5), period, null]]), null);
+  }
 });

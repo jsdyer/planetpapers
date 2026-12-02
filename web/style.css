@@ -78,3 +78,48 @@ nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem
   .orbit-clock { grid-template-columns: 1fr; gap: .75rem; }
   .orbit-display { width: min(100%, 12rem); }
 }
+
+.planet-home > header nav { border-bottom: 0; }
+.planet-home main { padding-top: clamp(1rem, 3vw, 2.4rem); }
+.planet-dashboard { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); grid-template-areas: "intro dial" "finder dial"; gap: 1.1rem clamp(1rem, 3vw, 2.4rem); align-items: center; }
+.dashboard-intro { grid-area: intro; align-self: end; }
+.dashboard-intro h1 { margin: 0; font: 500 clamp(3.1rem, 6.4vw, 5.2rem)/1 "STIX Two Text", Georgia, serif; letter-spacing: -.06em; }
+.dashboard-intro p { font-size: clamp(1rem, 1.6vw, 1.15rem); max-width: 36ch; margin: .65rem 0 0; }
+.dashboard-finder { grid-area: finder; align-self: start; }
+.planet-pickers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+.planet-pickers select, .planet-pickers input { width: 100%; }
+.dashboard-finder #matches { font-size: .85rem; color: var(--muted); }
+.orbit-examples { margin: .5rem 0; }
+.dashboard-clock { grid-area: dial; min-width: 0; }
+.dashboard-clock .orbit-clock { max-width: none; margin: 0; gap: .7rem 1rem; padding: clamp(.9rem, 2vw, 1.45rem); grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); }
+.dashboard-clock .clock-readout h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.dashboard-clock .clock-source { font-size: .82rem; }
+.dashboard-clock .clock-key { font-size: .82rem; }
+.dashboard-clock .clock-controls { margin-top: .65rem; }
+.dashboard-clock .clock-presets { gap: .35rem; }
+.dashboard-clock .clock-presets button { padding-inline: .45rem; }
+.dashboard-clock [hidden] { display: none; }
+#clock-message { margin: 0; padding: 1.4rem; background: #142f3e; color: #f3f3e6; border-radius: .6rem; }
+#measurements { scroll-margin-top: .8rem; }
+@media (max-width: 760px) {
+  .planet-dashboard { grid-template-columns: 1fr; grid-template-areas: "intro" "dial" "finder"; gap: .85rem; }
+  .dashboard-intro h1 { font-size: clamp(2.6rem, 9vw, 3.8rem); }
+  .dashboard-intro p { max-width: 52ch; }
+  .dashboard-clock .orbit-display { width: min(100%, 13rem); }
+}
+@media (max-width: 520px) {
+  .dashboard-clock .orbit-clock {
+    grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr);
+    grid-template-areas: "heading heading" "dial controls" "summary summary" "key key" "source source";
+    gap: .5rem .9rem;
+  }
+  .dashboard-clock .clock-readout { display: contents; }
+  .dashboard-clock .clock-readout h2 { grid-area: heading; margin: 0; }
+  .dashboard-clock .orbit-display { grid-area: dial; }
+  .dashboard-clock .clock-controls { grid-area: controls; margin: 0; }
+  .dashboard-clock .clock-readout p[aria-live] { grid-area: summary; margin: .2rem 0 0; }
+  .dashboard-clock .clock-key { grid-area: key; margin: 0; }
+  .dashboard-clock .clock-source { grid-area: source; }
+  .dashboard-clock .clock-centre strong { font-size: 1.35rem; }
+  .dashboard-clock .clock-centre span { font-size: .68rem; }
+}

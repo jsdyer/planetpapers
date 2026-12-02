@@ -126,7 +126,7 @@ def comparable(items, refs):
 
 
 def explorer(name, field):
-    return '?' + urlencode({'planet': name, 'metric': METRICS[field][0]})
+    return '?' + urlencode({'planet': name, 'metric': METRICS[field][0]}) + '#measurements'
 
 
 def related_planets(name, ref_ids, by_ref, refs, siblings):
@@ -170,6 +170,24 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
             f'<div class="hero"><h1>{escape(heading)}</h1><p>{escape(description)}</p></div></header>'
             f'<main id="content">{body}<footer>{link(SOURCE, "NASA Planetary Systems column definitions")} · '
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
+
+
+def cited_clock(name, row, refs):
+    if not row:
+        return render_clock(name, None, '', '', 'Unreported')
+    label, url = refs[row[0]]
+    return render_clock(name, row, link(url, label), number(row[5][0]), uncertainty(row[5]))
+
+
+def home_clock(stage):
+    name = 'TRAPPIST-1 e'
+    catalogue = json.loads((stage / 'data/catalogue.json').read_text())
+    shard = catalogue['names'][name]
+    rows = json.loads((stage / f'data/solutions-{shard}.json').read_text())[name]
+    row = default_period(rows)
+    message = ' hidden' if row else ''
+    return (cited_clock(name, row, catalogue['references'])
+            + f'<p id="clock-message" role="status"{message}>The archive has no unique measured default period for {name}.</p>')
 
 
 def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart=False):
@@ -217,10 +235,8 @@ def profile(name, slug_map, record, refs, by_ref, retrieved, siblings, has_chart
     quoted = (f"{caption} {references_text}. NASA Exoplanet Archive, Planetary Systems table, "
               f"snapshot {retrieved}. {archive_url} · Archive DOI 10.26133/NEA12. Planet Papers, CoolCode.ca: {BASE}{path}")
     if period_row:
-        ref_id = period_row[0]
-        body += render_clock(name, period_row, link(refs[ref_id][1], refs[ref_id][0]),
-                             number(period_row[5][0]), uncertainty(period_row[5]))
-        body += '<script defer src="../../../orbit-clock.js"></script>'
+        body += cited_clock(name, period_row, refs)
+        body += '<script type="module" src="../../../orbit-clock.js"></script>'
     body += citation(quoted, "planet measurement")
     if has_chart:
         radius_unit = "Earth radius" if radius == "1" else "Earth radii"

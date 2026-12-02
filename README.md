@@ -21,7 +21,9 @@ The precision list uses the earliest and latest distinct publication dates with 
 
 This research uses the NASA Exoplanet Archive, operated by the California Institute of Technology under contract with NASA under the Exoplanet Exploration Program. Cite [the Archive](https://doi.org/10.26133/NEA12) and the linked source papers. Search, selection and plotting run on the device. Source links open the cited provider.
 
-The on-page orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Each dial tracks elapsed days divided by the period, starting together at zero. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
+The homepage opens with an orbit clock for TRAPPIST-1 e. Play it, scrub the elapsed days or choose a planet year. Search by planet or host star, or try Kepler-1869 b and HD 181433 c to see how a shorter or longer year changes the dial. The selector updates both the clock and the chart of published measurements. A planet without a usable default period keeps its available paper measurements.
+
+The orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Each dial tracks elapsed days divided by the period, starting together at zero. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
 
 ## Build and refresh
 

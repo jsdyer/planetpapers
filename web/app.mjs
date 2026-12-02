@@ -1,4 +1,5 @@
-import {describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
+import {connectClock} from "./orbit-clock.js";
+import {defaultPeriod, describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
 
 const el = id => document.getElementById(id);
 function node(tag, text = "", style = "") {
@@ -42,6 +43,15 @@ function plotRow(item, limits) {
   return row;
 }
 async function start() {
+  const clock = el("orbit-clock");
+  const selectOrbit = connectClock(clock);
+  const clockMessage = el("clock-message");
+  function explainClock(message) {
+    clock.hidden = true;
+    clockMessage.textContent = message;
+    clockMessage.hidden = false;
+  }
+
   const [catalogue, info] = await Promise.all([get("catalogue"), get("index")]);
   const names = Object.keys(catalogue.names), loaded = new Map();
   const planet = el("planet"), metric = el("metric"), search = el("search");
@@ -53,7 +63,6 @@ async function start() {
     names.find(name => name.toLowerCase() === normalized);
   const initialMetric = metricKeys.indexOf(query.get("metric"));
   if (initialMetric >= 0) metric.value = String(initialMetric);
-  if (Object.hasOwn(catalogue.names, selected)) el("intro").textContent = "Compare the published values for " + selected + ", or search for another planet.";
   let revision = 0;
 
   async function render(useAvailable = false) {
@@ -74,10 +83,12 @@ async function start() {
       el("record").textContent = "Read the permanent comparison for " + name;
     }
     if (!name) {
+      explainClock("Choose a matching planet to compare its orbit with Earth.");
       el("title").textContent = "No matching planet";
       el("summary").textContent = "Try a shorter name or a different host star.";
       return;
     }
+    if (name !== clock.dataset.name) explainClock("Loading the orbital period for " + name + "…");
     const state = new URL(location.href);
     state.searchParams.set("planet", name);
     state.searchParams.set("metric", metricKeys[field]);
@@ -89,6 +100,16 @@ async function start() {
       if (!loaded.has(shard)) loaded.set(shard, get("solutions-" + shard));
       const rows = (await loaded.get(shard))[name];
       if (current !== revision) return;
+      const periodRow = defaultPeriod(rows);
+      if (periodRow) {
+        const measurement = periodRow[5];
+        const periodText = measurement[1] === null && measurement[2] === null
+          ? formatNumber(measurement[0]) : describe(measurement);
+        selectOrbit(name, measurement, catalogue.references[periodRow[0]], periodText);
+        clockMessage.hidden = true;
+      } else {
+        explainClock("The archive has no unique measured default period for " + name + ". You can still explore its published measurements below.");
+      }
       if (useAvailable && !rows.some(row => row[field+3])) {
         const available = [2, 1, 0, 3].find(index => rows.some(row => row[index+3]));
         if (available !== undefined) {
@@ -107,7 +128,10 @@ async function start() {
       el("plot").replaceChildren(...items.map(item => plotRow(item, domain)));
     } catch {
       loaded.delete(shard);
-      if (current === revision) el("summary").textContent = "Could not load this group of measurements. Select the planet again to retry.";
+      if (current === revision) {
+        el("summary").textContent = "Could not load this group of measurements. Select the planet again to retry.";
+        if (name !== clock.dataset.name) explainClock("Could not load the orbital period for " + name + ".");
+      }
     }
   }
   function populate(preferred, useAvailable = true) {
@@ -119,6 +143,17 @@ async function start() {
     else if (exact) planet.value = exact;
     el("matches").textContent = matches.length === 1 ? "1 planet matches" : matches.length.toLocaleString("en") + " planets match";
     render(useAvailable);
+  }
+  for (const example of document.querySelectorAll("[data-example]")) {
+    example.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      search.value = example.dataset.example;
+      populate(example.dataset.example);
+      if (!window.matchMedia("(min-width: 761px)").matches) {
+        document.querySelector(".dashboard-clock").scrollIntoView({block: "nearest"});
+      }
+    });
   }
   search.addEventListener("input", () => populate(planet.value));
   planet.addEventListener("change", () => render(true));
