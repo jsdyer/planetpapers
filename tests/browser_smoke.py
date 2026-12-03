@@ -89,6 +89,9 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile-planet.png"), full_page=True)
                 page.get_by_role("link", name="View the radius chart").click()
+                # Navigation first renders the static Mass default. The URL selection
+                # is applied after the catalogue loads, then the chart fetches its rows.
+                page.locator("#scale").get_by_text("Earth radii", exact=True).wait_for()
                 assert page.locator("#metric").input_value() == "1"
                 assert page.locator("#planet").input_value() == "TRAPPIST-1 e"
                 assert "metric=radius" in page.url
