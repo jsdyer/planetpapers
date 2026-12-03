@@ -1,10 +1,11 @@
 from pathlib import Path
 import sys
 import unittest
+import re
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from orbit_clock import default_period
-from records import comparable, default_orbit_and_radius, grouped, slugs, uncertainty
+from records import comparable, default_orbit_and_radius, grouped, slugs, uncertainty, size_pair
 
 
 class RecordRules(unittest.TestCase):
@@ -51,6 +52,14 @@ class RecordRules(unittest.TestCase):
         for period in ([12.5, None, None, 1], [1, None, None, None], [0, None, None, 0], None):
             row[5] = period
             self.assertIsNone(default_period([row]))
+
+    def test_size_pair_uses_full_precision_on_both_sides_of_earth_size(self):
+        for ratio in (12.733, 0.9207):
+            figure = size_pair('A & B', ratio, str(round(ratio, 2)))
+            self.assertIn('A &amp; B', figure)
+            earth, planet = map(float, re.findall(r' r="([0-9.]+)"', figure))
+            self.assertAlmostEqual(planet / earth, ratio)
+            self.assertAlmostEqual(max(earth, planet), 48)
 
     def test_missing_and_asymmetric_uncertainty(self):
         self.assertEqual(uncertainty([1,None,None,0]), 'Unreported')

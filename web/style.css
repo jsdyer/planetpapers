@@ -117,3 +117,19 @@ nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem
 }
 
 @media(max-width:520px) { .dashboard-clock .clock-face { max-width: 5.75rem; } }
+
+.record .hero:has(.radius-pair) { display:grid; grid-template-columns:minmax(0,1fr) minmax(19rem,38%); gap:1rem; align-items:center }
+.radius-pair { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; text-align:center; overflow-wrap:anywhere }
+.radius-pair svg { display:block; width:min(100%,8rem); height:auto; margin:auto }
+.radius-pair small { display:block; color:#d8e5f0; font-variant-numeric:tabular-nums }
+.radius-pair figcaption { grid-column:1/-1; font-size:.85rem }
+.radius-pair a { color:inherit }
+.size-source summary,.size-print summary { cursor:pointer; color:var(--link); text-decoration:underline; text-underline-offset:3px }
+.size-source { margin-top:0 }
+#size-source { scroll-margin-top:7rem }
+#size-source:target { outline:2px solid var(--link); outline-offset:4px }
+.size-source li { margin-block:.45rem; overflow-wrap:anywhere }
+@media(max-width:760px) {
+  .record .hero:has(.radius-pair) { grid-template-columns:minmax(0,1fr) }
+  .radius-pair svg { width:min(100%,6rem) }
+}

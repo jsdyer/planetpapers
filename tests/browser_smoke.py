@@ -83,7 +83,7 @@ def main():
                 assert clock.locator("input").bounding_box()["y"] < 650
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 page.get_by_role("link", name="Read the permanent comparison for TRAPPIST-1 e").click()
-                page.get_by_role("heading", name="TRAPPIST-1 e measurements").wait_for()
+                page.get_by_role("heading", name="TRAPPIST-1 e", exact=True).wait_for()
                 assert page.get_by_role("table").count() >= 2
                 assert page.get_by_role("link", name="Agol et al. 2021").first.get_attribute("href").startswith("https://")
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -111,6 +111,12 @@ def main():
                 page.get_by_role("link", name="Read the permanent comparison for Kepler-344 c").click()
                 page.get_by_role("heading", name="Kepler-344 c", exact=True).wait_for()
                 assert "/records/planets/kepler-344-c/" in page.url
+                assert "vs Earth" in page.title()
+                assert page.locator(".radius-pair").is_visible()
+                page.locator(".radius-pair a").click()
+                page.locator("#size-source").wait_for(timeout=3000)
+                assert "2.95 Earth radii (± 1.38)" in page.locator("#size-source").inner_text()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert "125.6 days" in page.locator("header p").inner_text()
                 assert page.get_by_role("link", name="Kepler-344 b", exact=True).count() == 1
                 clock = page.locator('#orbit-clock')
