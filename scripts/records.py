@@ -148,7 +148,7 @@ def related_planets(name, ref_ids, by_ref, refs, siblings):
     return found
 
 
-def html_page(path, title, description, heading, body, image_alt=None, cited=False, visual=""):
+def html_page(path, title, description, heading, body, image_alt=None, cited=False, visual="", intro=None):
     prefix = '../' * len(path.rstrip('/').split('/'))
     metadata = (f'<meta property="og:site_name" content="CoolCode.ca"><meta property="og:type" content="website">'
                 f'<meta property="og:title" content="{escape(title, quote=True)}">'
@@ -167,7 +167,7 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
             f'<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css">{metadata}'
             f'<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool="planetpapers" class="record">'
             f'<a class="skip" href="#content">Skip to content</a><header><nav aria-label="Site"><span>{link("https://coolcode.ca/", "CoolCode.ca")} <span aria-hidden="true">›</span> {link(prefix, "Planet Papers")}</span> {link(prefix+"records/", "Browse measurements")}</nav>'
-            f'<div class="hero"><div><h1>{escape(heading)}</h1><p>{escape(description)}</p></div>{visual}</div></header>'
+            f'<div class="hero"><div><h1>{escape(heading)}</h1><p>{escape(intro or description)}</p></div>{visual}</div></header>'
             f'<main id="content">{body}<footer>{link(SOURCE, "NASA Planetary Systems column definitions")} · '
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
 
@@ -242,7 +242,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         heading = name
         day_unit = 'day' if period == '1' else 'days'
         radius_unit = 'Earth radius' if radius == '1' else 'Earth radii'
-        title = f'{name} vs Earth · Size and orbital period ({period} {day_unit})'
+        title = f'{name} vs Earth · {radius} {radius_unit} · {period} {day_unit} per orbit'
         host = catalogue.get('hosts', {}).get(name)
         centre = host[0] if host else 'its host'
         caption = (f'{name} orbits {centre} in about {period} {day_unit}. '
@@ -273,7 +273,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     if not overview and period_row and primary == 2:
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
-    body = source_line
+    body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row else '') + source_line
     body += f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
     if siblings:
         body += '<p>Other planets around the same host · ' + ', '.join(
@@ -330,7 +330,11 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         body += '</ul></section>'
     body += (f'<p class="source-note">NASA Exoplanet Archive snapshot retrieved {escape(retrieved)}. Dates in the tables refer to publications or catalogue releases. '
              f'{link(archive_url, "Open the archive entry for "+name)}.</p>')
-    return path, html_page(path, title, caption, heading, body, image_alt, cited=True, visual=visual)
+    description = caption
+    if overview:
+        description = (f'{name} orbits {centre} in about {period} {day_unit}. '
+                       'See both planets to scale, compare their years on the orbit clock and check the NASA archive measurements.')
+    return path, html_page(path, title, description, heading, body, image_alt, cited=True, visual=visual, intro=caption)
 
 
 def publish(stage):
