@@ -1,24 +1,43 @@
 export function connectClock(clock) {
   let period = Number(clock.dataset.period);
-  const slider = clock.querySelector('input');
+  const slider = clock.querySelector('#clock-elapsed');
+  const entry = clock.querySelector('[data-clock-entry]');
+  const error = clock.querySelector('#day-error');
+  const sentence = clock.querySelector('[data-clock-sentence]');
   const planet = clock.querySelector('[data-clock-planet]');
   const earth = clock.querySelector('[data-clock-earth]');
   const elapsed = clock.querySelector('[data-clock-days]');
   const display = clock.querySelector('.orbit-display');
   const buttons = clock.querySelectorAll('[data-days]');
   const play = clock.querySelector('[data-clock-play]');
-  const summary = planet.parentElement;
+  const summary = clock.querySelector('.clock-total');
   let frame = 0;
   const numbers = new Intl.NumberFormat('en', {maximumSignificantDigits: 4});
   const daysFormat = new Intl.NumberFormat('en', {maximumFractionDigits: 3});
 
-  function show(days) {
+  function show(days, editing = false) {
+    if (!Number.isFinite(days / period) || days > Number.MAX_SAFE_INTEGER) {
+      error.textContent = 'Choose a shorter time span.';
+      error.hidden = false;
+      entry.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    error.hidden = true;
+    entry.removeAttribute('aria-invalid');
+    if (days > Number(slider.max)) slider.max = String(days);
     const planetTurns = days / period;
     const earthTurns = days / 365.25;
     planet.textContent = numbers.format(planetTurns);
     earth.textContent = numbers.format(earthTurns);
     elapsed.textContent = daysFormat.format(days);
+    planet.nextElementSibling.textContent = planet.textContent === '1' ? 'orbit' : 'orbits';
+    earth.nextElementSibling.textContent = earth.textContent === '1' ? 'orbit' : 'orbits';
+    sentence.textContent = ' · Earth ' + earth.textContent + ', ' + clock.dataset.name + ' ' + planet.textContent;
+    if (!editing) entry.value = String(days);
     slider.value = String(days);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.days) === days));
+    }
     slider.setAttribute('aria-valuetext', elapsed.textContent + ' Earth days, ' + planet.textContent + ' planet orbits');
     display.style.setProperty('--planet-angle', (planetTurns % 1) * 360 + 'deg');
     display.style.setProperty('--earth-angle', (earthTurns % 1) * 360 + 'deg');
@@ -52,10 +71,26 @@ export function connectClock(clock) {
   });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && frame) stop(); });
+  entry.addEventListener('input', () => {
+    stop();
+    if (entry.value && entry.validity.valid) {
+      slider.max = String(Math.max(365.25, period, Math.min(entry.valueAsNumber, Number.MAX_SAFE_INTEGER)));
+      show(entry.valueAsNumber, true);
+    } else {
+      error.textContent = 'Enter zero or a positive number of Earth days.';
+      error.hidden = false;
+      entry.setAttribute('aria-invalid', 'true');
+    }
+  });
   slider.addEventListener('input', () => { stop(); show(slider.valueAsNumber); });
   for (const button of buttons) {
-    button.addEventListener('click', () => { stop(); show(Number(button.dataset.days)); });
+    button.addEventListener('click', () => {
+      stop();
+      slider.max = String(Math.max(365.25, period));
+      show(Number(button.dataset.days));
+    });
   }
+  if (period > 0) show(slider.valueAsNumber);
   clock.querySelector('.clock-controls').hidden = false;
 
   return function selectPlanet(name, measurement, paper, formattedPeriod, host) {

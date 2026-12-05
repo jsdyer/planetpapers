@@ -164,7 +164,7 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
         metadata += f'<script defer src="{prefix}citation.js"></script>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{escape(title)} · Planet Papers</title><meta name="description" content="{escape(description, quote=True)}">'
-            f'<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css">{metadata}'
+            f'<link rel="canonical" href="{BASE}{path}"><link rel="icon" type="image/svg+xml" href="{prefix}orbit.svg"><meta name="theme-color" content="#171332"><link rel="stylesheet" href="{prefix}style.css">{metadata}'
             f'<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool="planetpapers" class="record">'
             f'<a class="skip" href="#content">Skip to content</a><header><nav aria-label="Site"><span>{link("https://coolcode.ca/", "CoolCode.ca")} <span aria-hidden="true">›</span> {link(prefix, "Planet Papers")}</span> {link(prefix+"records/", "Browse measurements")}</nav>'
             f'<div class="hero"><div><h1>{escape(heading)}</h1><p>{escape(intro or description)}</p></div>{visual}</div></header>'

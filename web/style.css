@@ -4,8 +4,8 @@ body>header{background:var(--hero);color:var(--pale);border-bottom:5px solid var
 main{padding:1.6rem 0 2rem}h2,h3{line-height:1.23}h2{font:500 clamp(1.65rem,4vw,2.35rem)/1.18 "STIX Two Text",Georgia,serif;letter-spacing:-.025em;margin:.3rem 0}h3{font-size:1.04rem;margin:.3rem 0}section{margin-top:2.1rem}p{margin:.45rem 0 .75rem}button,select,input{font:inherit;color:inherit}button,select,input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:.35rem;padding:.62rem .72rem;max-width:100%;min-width:0}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--link);background:var(--tint)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}label{font-size:.89rem;font-weight:650;display:grid;gap:.35rem;min-width:0}label select,label input{font-weight:400}main .controls{display:grid;grid-template-columns:1fr 2fr;gap:1.1rem;background:var(--card);border:1px solid var(--line);padding:1.1rem;border-radius:.5rem}.section-head{display:flex;align-items:end;justify-content:space-between;gap:1rem}.section-head>*{min-width:0}.section-head p{max-width:66ch}.section-head label{flex-shrink:0}small{font-size:.83rem;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.9rem;color:var(--muted)}footer p{max-width:88ch}.skip{position:absolute;left:-100vw}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem}
 @media(max-width:650px){nav,.hero,main{width:calc(100% - 2rem)}.hero{padding:1.8rem 0 2rem}.section-head{align-items:stretch;flex-direction:column}main .controls{grid-template-columns:1fr}.section-head button{align-self:start}h3,a,p,button,strong{overflow-wrap:anywhere}}
 
-:root{--paper:#f2f3f7;--card:#fff;--hero:#1c2b47;--ink:#1e2e45;--pale:#f9f6ee;--link:#304e83;--accent:#e0a55a;--tint:#edf1fa;--line:#bfc8d8;--muted:#4e5d73}
-body>header{background:radial-gradient(ellipse at 92% 180%,transparent 45%,#465575 45.2%,transparent 45.8%,transparent 52%,#384765 52.15%,transparent 52.7%,transparent 58%,#384765 58.15%,transparent 58.6%),#1c2b47}main .controls{grid-template-columns:1fr 1.25fr 1fr}.measure{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.15rem}.axis,.point-row{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(100px,2fr) minmax(8rem,1fr);gap:1rem;align-items:center}.point-row{padding:.6rem 0;border-top:1px solid #dce1ea;font-size:.9rem}.axis{font-size:.8rem;color:var(--muted);margin:.55rem 0}.scale{display:flex;justify-content:space-between}.plot{height:24px;position:relative;display:block;background:linear-gradient(0deg,transparent 48%,#dce1ea 49%,#dce1ea 52%,transparent 53%)}.bar,.dot{position:absolute;top:50%}.bar{height:2px;background:#365994;transform:translateY(-50%)}.bar:before,.bar:after{content:"";position:absolute;height:8px;top:-3px;border-left:1px solid #365994}.bar:after{right:0}.dot{width:10px;height:10px;background:#213d69;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}.bound{position:absolute;top:50%;transform:translate(-50%,-50%);line-height:1;background:var(--card);font-weight:bold;text-decoration:none}.datum{font-variant-numeric:tabular-nums}.ref em{display:block;font-size:.8rem;color:var(--muted);font-style:normal}.chart-note{font-size:.88rem;color:var(--muted)}details{margin:1.5rem 0;padding:1rem;border:1px solid var(--line);background:var(--card);border-radius:.4rem}summary{font-weight:650;cursor:pointer}#ranking{display:flex;flex-wrap:wrap;gap:.4rem}#ranking button{font-size:.85rem}.measure a{overflow-wrap:anywhere}
+:root{--paper:#f5f3fa;--card:#fff;--hero:#171332;--ink:#241c42;--pale:#fff7e9;--link:#5334a1;--accent:#ffad70;--tint:#ece7fa;--line:#c4bed6;--muted:#554f69}
+main .controls{grid-template-columns:1fr 1.25fr 1fr}.measure{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.15rem}.axis,.point-row{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(100px,2fr) minmax(8rem,1fr);gap:1rem;align-items:center}.point-row{padding:.6rem 0;border-top:1px solid #dce1ea;font-size:.9rem}.axis{font-size:.8rem;color:var(--muted);margin:.55rem 0}.scale{display:flex;justify-content:space-between}.plot{height:24px;position:relative;display:block;background:linear-gradient(0deg,transparent 48%,#dce1ea 49%,#dce1ea 52%,transparent 53%)}.bar,.dot{position:absolute;top:50%}.bar{height:2px;background:#365994;transform:translateY(-50%)}.bar:before,.bar:after{content:"";position:absolute;height:8px;top:-3px;border-left:1px solid #365994}.bar:after{right:0}.dot{width:10px;height:10px;background:#213d69;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}.bound{position:absolute;top:50%;transform:translate(-50%,-50%);line-height:1;background:var(--card);font-weight:bold;text-decoration:none}.datum{font-variant-numeric:tabular-nums}.ref em{display:block;font-size:.8rem;color:var(--muted);font-style:normal}.chart-note{font-size:.88rem;color:var(--muted)}details{margin:1.5rem 0;padding:1rem;border:1px solid var(--line);background:var(--card);border-radius:.4rem}summary{font-weight:650;cursor:pointer}#ranking{display:flex;flex-wrap:wrap;gap:.4rem}#ranking button{font-size:.85rem}.measure a{overflow-wrap:anywhere}
 @media(max-width:650px){main .controls{grid-template-columns:1fr}.axis,.point-row{grid-template-columns:minmax(0,1fr) minmax(75px,.9fr) minmax(0,.85fr);gap:.5rem}.point-row{font-size:.8rem}.axis{font-size:.72rem}.measure{padding:.75rem}.ref{min-width:0}.datum{overflow-wrap:anywhere}}
 
 .hero .intro{font-size:1rem}.browse-records{display:inline-block;color:var(--pale);margin-top:.65rem}
@@ -32,92 +32,6 @@ nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem
 .size-figure img { display: block; width: 100%; height: auto; border-radius: .35rem; }
 .size-figure figcaption { margin: .4rem 0; font-size: .9rem; color: var(--muted); }
 
-.orbit-clock {
-  display: grid;
-  grid-template-columns: minmax(12rem, .77fr) minmax(0, 1.23fr);
-  align-items: center;
-  gap: 1rem 2rem;
-  padding: clamp(1.1rem, 3vw, 2rem);
-  border-radius: .6rem;
-  background: #142f3e;
-  color: #f3f3e6;
-  max-width: 55rem;
-  margin: 1rem 0 1.3rem;
-}
-.orbit-display { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-self: center; align-items: start; gap: .65rem; width: 100%; margin: auto; }
-.clock-system { min-width: 0; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
-.clock-system > span { display: block; margin-top: .45rem; font-size: .9rem; font-weight: 650; }
-.clock-system small { display: block; margin-top: .15rem; color: #d8e2df; font-size: .76rem; }
-.clock-face { position: relative; width: min(100%, 10rem); margin: auto; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from -.3deg, #95aba955 0deg .8deg, transparent .8deg 15deg); }
-.clock-face::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: #142f3e; }
-.clock-ring { position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid var(--track); color: var(--mark); }
-.clock-ring.earth { --track: #5a9694; --mark: #93dcd1; transform: rotate(var(--earth-angle)); }
-.clock-ring.planet { --track: #b69057; --mark: #f4c875; transform: rotate(var(--planet-angle)); }
-.clock-ring span { position: absolute; width: .7rem; height: .7rem; left: 50%; top: 0; transform: translate(-50%, -50%); background: var(--mark); border: 2px solid #142f3e; border-radius: 50%; }
-.clock-ring.planet span { border-radius: .18rem; }
-.clock-host { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: .52rem; height: .52rem; border-radius: 50%; background: #ffe4a4; box-shadow: 0 0 .6rem #ffce8980; }
-.clock-host[data-clock-kind="pair"] { background: transparent; box-shadow: -.27rem 0 #ffe4a4, .27rem 0 #ffbe88; }
-.clock-host[data-clock-kind="unknown"] { background: transparent; border: 1px solid #dddcc7; box-shadow: none; }
-.clock-readout h2 { color: #fff7de; }
-.clock-readout p { max-width: 44ch; }
-.clock-readout strong { font-variant-numeric: tabular-nums; }
-.clock-controls { margin-block: 1rem .35rem; }
-.clock-controls[hidden] { display: none; }
-.clock-controls input { width: 100%; margin: .4rem 0; min-height: 32px; accent-color: #f4c875; }
-.clock-presets { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
-.clock-presets button { min-height: 36px; padding: .3rem .7rem; background: #203e4c; color: #f3f3e6; border: 1px solid #80969b; }
-.clock-presets button:hover { background: #2f5361; }
-.planet-key { color: #f4c875; } .earth-key { color: #93dcd1; }
-.clock-source { grid-column: 1/-1; margin: 0; border-top: 1px solid #4a626d; padding-top: .75rem; color: #d4e1e2; font-size: .9rem; }
-.clock-source a { color: #b5e5df; }
-@media (max-width: 650px) {
-  .orbit-clock { grid-template-columns: 1fr; gap: .75rem; }
-  .orbit-display { width: min(100%, 23rem); }
-}
-
-.planet-home > header nav { border-bottom: 0; }
-.planet-home main { padding-top: clamp(1rem, 3vw, 2.4rem); }
-.planet-dashboard { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); grid-template-areas: "intro dial" "finder dial"; gap: 1.1rem clamp(1rem, 3vw, 2.4rem); align-items: center; }
-.dashboard-intro { grid-area: intro; align-self: end; }
-.dashboard-intro h1 { margin: 0; font: 500 clamp(3.1rem, 6.4vw, 5.2rem)/1 "STIX Two Text", Georgia, serif; letter-spacing: -.06em; }
-.dashboard-intro p { font-size: clamp(1rem, 1.6vw, 1.15rem); max-width: 36ch; margin: .65rem 0 0; }
-.dashboard-finder { grid-area: finder; align-self: start; }
-.planet-pickers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
-.planet-pickers select, .planet-pickers input { width: 100%; }
-.dashboard-finder #matches { font-size: .85rem; color: var(--muted); }
-.orbit-examples { margin: .5rem 0; }
-.dashboard-clock { grid-area: dial; min-width: 0; }
-.dashboard-clock .orbit-clock { max-width: none; margin: 0; gap: .7rem 1rem; padding: clamp(.9rem, 2vw, 1.45rem); grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); }
-.dashboard-clock .clock-readout h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-.dashboard-clock .clock-source { font-size: .82rem; }
-.dashboard-clock .clock-controls { margin-top: .65rem; }
-.dashboard-clock .clock-presets { gap: .35rem; }
-.dashboard-clock .clock-presets button { padding-inline: .45rem; }
-.dashboard-clock [hidden] { display: none; }
-#clock-message { margin: 0; padding: 1.4rem; background: #142f3e; color: #f3f3e6; border-radius: .6rem; }
-#measurements { scroll-margin-top: .8rem; }
-@media (max-width: 760px) {
-  .planet-dashboard { grid-template-columns: 1fr; grid-template-areas: "intro" "dial" "finder"; gap: .85rem; }
-  .dashboard-intro h1 { font-size: clamp(2.6rem, 9vw, 3.8rem); }
-  .dashboard-intro p { max-width: 52ch; }
-  .dashboard-clock .orbit-display { width: min(100%, 23rem); }
-}
-@media (max-width: 520px) {
-  .dashboard-clock .orbit-clock {
-    grid-template-columns: minmax(0,1fr);
-    grid-template-areas: "heading" "dial" "summary" "controls" "source";
-    gap: .5rem .9rem;
-  }
-  .dashboard-clock .clock-readout { display: contents; }
-  .dashboard-clock .clock-readout h2 { grid-area: heading; margin: 0; }
-  .dashboard-clock .orbit-display { grid-area: dial; }
-  .dashboard-clock .clock-controls { grid-area: controls; margin: 0; }
-  .dashboard-clock .clock-readout p[aria-live] { grid-area: summary; margin: .2rem 0 0; }
-  .dashboard-clock .clock-source { grid-area: source; }
-}
-
-@media(max-width:520px) { .dashboard-clock .clock-face { max-width: 5.75rem; } }
-
 .record .hero:has(.radius-pair) { display:grid; grid-template-columns:minmax(0,1fr) minmax(19rem,38%); gap:1rem; align-items:center }
 .radius-pair { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; text-align:center; overflow-wrap:anywhere }
 .radius-pair svg { display:block; width:min(100%,8rem); height:auto; margin:auto }
@@ -132,4 +46,107 @@ nav.pagination{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.55rem
 @media(max-width:760px) {
   .record .hero:has(.radius-pair) { grid-template-columns:minmax(0,1fr) }
   .radius-pair svg { width:min(100%,6rem) }
+}
+
+/* The two clocks use separate hosts and a shared elapsed time. */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+:focus-visible { outline-color:#5734ac !important }
+header :focus-visible,.orbit-clock :focus-visible { outline-color:#ffcb83 !important }
+body>header { border-bottom-width:3px }
+body>header nav { padding-block:.8rem }
+.record header nav>span { background:url(orbit.svg) no-repeat left center/2.2rem; padding:.5rem 0 .5rem 2.8rem }
+.planet-home>header nav { border:0 }
+.planet-dashboard {
+  display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+  grid-template-areas:"intro dial" "finder dial";
+  gap:1.2rem clamp(1.2rem,3vw,2.4rem); align-items:start;
+}
+.dashboard-intro { grid-area:intro; align-self:end }
+.overline { display:block; font-size:.76rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; color:var(--link) }
+.dashboard-intro h1 { margin:.35rem 0 .65rem; padding-left:1.25em; background:url(orbit.svg) no-repeat left center/1.05em; font:600 clamp(2.1rem,4.75vw,3.5rem)/1.15 Georgia,serif; letter-spacing:-.055em }
+.dashboard-intro p { font-size:1.07rem; margin:.5rem 0 }
+.dashboard-finder { grid-area:finder; border-top:2px solid #7560ac; padding-top:.8rem }
+.dashboard-finder h2 { margin:0 0 .65rem; font-size:1.5rem }
+.planet-pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
+.planet-pickers select,.planet-pickers input { width:100%; font-size:1rem; border-color:#827693 }
+.dashboard-finder #matches { font-size:.86rem; color:var(--muted) }
+.orbit-examples { margin:.5rem 0 }
+.dashboard-clock { grid-area:dial; min-width:0 }
+.dashboard-clock .orbit-clock { margin:0 }
+#clock-message { padding:1.4rem; background:var(--hero); color:var(--pale); border-radius:.65rem }
+#measurements { scroll-margin-top:.8rem; border-top:4px solid #7153ad }
+.plot .dot { background:#5734ac; width:13px; height:13px }
+.plot .dot::after { content:""; position:absolute; inset:-12px }
+.plot .bar { background:#5734ac; height:3px }
+.plot .bar::before,.plot .bar::after { border-color:#5734ac }
+.orbit-clock {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.8rem;
+  grid-template-areas:"title" "dial" "controls" "source";
+  max-width:54rem; margin:1rem 0; padding:clamp(1rem,2vw,1.4rem);
+  background:radial-gradient(ellipse at 85% 0%,#402058,transparent 65%),#13132f;
+  color:#f8f6ff; border-radius:.8rem; box-shadow:0 6px 20px #1713321f;
+}
+.orbit-clock[hidden],.clock-controls[hidden] { display:none }
+.clock-readout { display:contents }
+.clock-readout h2 { grid-area:title; margin:0; font-size:1.6rem }
+.clock-total { grid-area:title; margin:0; text-align:right; align-self:center; padding-left:10rem; font-size:.94rem }
+.orbit-display { grid-area:dial; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; padding:.45rem 0;
+  background:radial-gradient(circle at 11% 15%,#f4deff 0 .7px,transparent 1px) 0 0/83px 89px,
+    radial-gradient(circle at 79% 40%,#998bca 0 .8px,transparent 1.3px) 0 0/107px 67px }
+.clock-system { min-width:0; text-align:center; line-height:1.2; overflow-wrap:anywhere; --mark:#83eeed; --sweep:var(--earth-angle) }
+.clock-system+.clock-system { --mark:#ffb27a; --sweep:var(--planet-angle) }
+.clock-system>span { display:block; margin-top:.38rem; font-weight:700 }
+.clock-system small { display:block; margin:.18rem 0; color:#e0dbf4 }
+.clock-face { position:relative; width:min(100%,10rem); margin:auto; aspect-ratio:1; border-radius:50%; background:repeating-conic-gradient(from -.35deg,#bdaee788 0deg .7deg,transparent .7deg 15deg) }
+.clock-face::before { content:""; position:absolute; inset:4%; border-radius:50%; background:radial-gradient(#34244b,#151530 72%) }
+.clock-face::after { content:""; position:absolute; inset:11%; border-radius:50%; background:conic-gradient(var(--mark) var(--sweep),#75688d 0); mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px)); }
+.clock-ring { position:absolute; inset:11%; border-radius:50%; transform:rotate(var(--sweep)); z-index:1 }
+.clock-ring span { position:absolute; width:1.05rem; height:1.05rem; left:50%; top:1.5px; transform:translate(-50%,-50%); background:var(--mark); border:2px solid #12142e; border-radius:50%; box-shadow:0 0 .55rem var(--mark) }
+.clock-ring.planet span { border-radius:.22rem }
+.clock-host { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:.85rem; height:.85rem; border-radius:50%; background:#ffe9b0; box-shadow:0 0 .9rem #ffba55 }
+.clock-host[data-clock-kind="pair"] { background:transparent; box-shadow:-.49rem 0 #ffe4a4,.49rem 0 #ffbe88 }
+.clock-host[data-clock-kind="unknown"] { background:transparent; border:1px solid #dddcc7; box-shadow:none }
+.turns { color:var(--mark); font-size:.96rem; font-weight:650 }
+.turns strong { font-size:clamp(1.35rem,3vw,2rem); font-variant-numeric:tabular-nums; letter-spacing:-.04em }
+.clock-controls { grid-area:controls; display:grid; grid-template-columns:minmax(9rem,auto) minmax(0,1fr); gap:.6rem 1rem; align-items:end }
+.day-entry { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem }
+.day-entry input { min-height:44px; width:8.4rem; font-size:1rem; background:white; color:var(--ink); border:0; border-radius:.35rem; padding:.4rem }
+#clock-elapsed { margin:0; width:100%; min-height:44px; accent-color:#ffb27a; cursor:pointer }
+.clock-presets { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.45rem }
+.clock-presets button { flex:auto; min-height:44px; padding:.3rem .6rem; color:white; background:#292343; border-color:#9989b7 }
+.clock-presets button:hover { background:#493e66 }
+.clock-presets button[aria-pressed=true] { background:#493e66; border-color:#ffce9d; text-decoration:underline; text-underline-offset:4px }
+.clock-presets button[data-clock-play] { background:#ffb27a; color:#171332; border-color:#ffb27a; font-weight:750 }
+.clock-source { grid-area:source; margin:0; border-top:1px solid #675c81; padding-top:.65rem; color:#e0dbf4; font-size:.83rem }
+.clock-source a { color:#b1f4f6 }
+@media(max-width:960px) {
+  .planet-pickers { grid-template-columns:1fr }
+  .clock-total { font-size:.86rem }
+}
+@media(max-width:760px) {
+  .planet-dashboard { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "dial" "finder"; gap:.85rem }
+  .planet-pickers { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .clock-face { max-width:7.5rem }
+  .dashboard-intro h1 { font-size:clamp(1.95rem,8vw,3rem) }
+}
+@media(max-width:520px) {
+  .orbit-clock { grid-template-areas:"title" "total" "dial" "controls" "source"; gap:.3rem; padding:.85rem }
+  .clock-total { grid-area:total; text-align:left; padding:0 }
+  .clock-controls { grid-template-columns:minmax(0,1fr); gap:.2rem }
+  .day-entry { justify-content:space-between }
+  .clock-presets button { font-size:.9rem }
+  .clock-source { margin-top:.5rem }
+  .planet-pickers { grid-template-columns:1fr }
+}
+#day-error { grid-column:1/-1; color:#ffd39f }
+.jump-search { display:none }
+@media(max-width:760px) {
+  .jump-search { display:inline-block; margin:.4rem 0; padding:.25rem 0; font-weight:650 }
+  .planet-dashboard:has(.orbit-clock[hidden]) a[href="#orbit-clock"] { display:none }
+  #search { scroll-margin-top:4rem }
+}
+@media(max-width:520px) {
+  .clock-presets { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .clock-presets button { grid-column:span 2; padding-inline:.18rem }
+  .clock-presets button:nth-last-child(-n+2) { grid-column:span 3 }
 }

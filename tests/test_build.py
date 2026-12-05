@@ -66,6 +66,11 @@ class BuildTests(unittest.TestCase):
                 if url.hostname == 'coolcode.ca' and url.path.startswith('/planetpapers/records/'):
                     queue.append(url.path[len('/planetpapers/'):])
         self.assertEqual(seen, expected)
+        self.assertTrue((site / "orbit.svg").is_file())
+        for html in site.rglob("*.html"):
+            icon = re.search(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)"', html.read_text())
+            self.assertIsNotNone(icon, html)
+            self.assertEqual((html.parent / icon[1]).resolve(), site / "orbit.svg")
         sample = (site / "records/planets/trappist-1-e/index.html").read_text()
         self.assertIn('0.692 ± 0.022 Earth masses', sample)
         self.assertIn('Gillon et al. 2017', sample)

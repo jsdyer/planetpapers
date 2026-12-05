@@ -42,6 +42,16 @@ def main():
                 clock.get_by_role("button", name="Pause orbit clock").click()
                 clock.get_by_role("button", name="Planet year").click()
                 assert clock.locator("[data-clock-planet]").inner_text() == "1"
+                entry = clock.locator("[data-clock-entry]")
+                entry.fill("730.5")
+                assert clock.locator("[data-clock-earth]").inner_text() == "2"
+                assert clock.locator("#clock-elapsed").get_attribute("max") == "730.5"
+                entry.fill("-1")
+                assert clock.locator("#day-error").is_visible()
+                clock.get_by_role("button", name="Reset").click()
+                assert not clock.locator("#day-error").is_visible()
+                assert clock.locator("[data-clock-planet]").inner_text() == "0"
+                assert clock.locator("#clock-elapsed").get_attribute("max") == "365.25"
                 page.get_by_role("link", name="Kepler-1869 b", exact=True).click()
                 page.get_by_role("heading", name="Kepler-1869 b · Orbital period").wait_for()
                 clock.get_by_text("Kepler-1869 b", exact=True).first.wait_for()
@@ -77,10 +87,14 @@ def main():
                 page.locator("#search").fill("TRAPPIST-1 e")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
+                page.set_viewport_size({"width": 320, "height": 844})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.locator(".jump-search[href='#search']").click()
+                assert page.locator("#search").evaluate("e => document.activeElement === e")
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.evaluate("window.scrollTo(0, 0)")
-                assert clock.locator("input").bounding_box()["y"] < 650
+                assert clock.locator("#clock-elapsed").bounding_box()["y"] < 650
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 page.get_by_role("link", name="Read the permanent comparison for TRAPPIST-1 e").click()
                 page.get_by_role("heading", name="TRAPPIST-1 e", exact=True).wait_for()
@@ -127,7 +141,7 @@ def main():
                 assert clock.locator('[data-clock-planet]').inner_text() == '1'
                 clock.get_by_role('button', name='Earth year').click()
                 assert clock.locator('[data-clock-earth]').inner_text() == '1'
-                clock.locator('input').focus()
+                clock.locator('#clock-elapsed').focus()
                 page.keyboard.press('Home')
                 assert clock.locator('[data-clock-planet]').inner_text() == '0'
                 hd_url = f"http://127.0.0.1:{server.server_port}/example-tool/records/planets/hd-181433-c/"
