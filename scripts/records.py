@@ -224,6 +224,23 @@ def solution_details(name, row, refs, archive_url, retrieved):
             + link(archive_url, 'Planet record')+' · Snapshot '+escape(retrieved)+'</p>')
 
 
+def spread(items):
+    """Only central estimates can set the scale. Keep limits in the table."""
+    values = [m[0] for _, _, _, m in items if m[3] == 0]
+    if len(set(values)) < 2:
+        return None
+    return min(values), max(values)
+
+
+def position(measure, bounds, default):
+    if not bounds or measure[3] != 0:
+        return ''
+    low, high = bounds
+    offset = (measure[0] - low) * 100 / (high - low)
+    symbol = 'default-point' if default else 'other-point'
+    return f'<span class="estimate-scale {symbol}" aria-hidden="true" style="--at:{offset:.5f}%"></span>'
+
+
 def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False):
     refs = catalogue['references']
     fields, pairs, ref_ids, overview, period_row = record
@@ -273,6 +290,8 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
     body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row else '') + source_line
+    body += '<nav class="paper-jumps" aria-label="Compare published estimates"><strong>Compare papers</strong>' + ''.join(
+        link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</nav>'
     body += f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
     if siblings:
         body += '<p>Other planets around the same host · ' + ', '.join(
@@ -292,7 +311,6 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
                  f'alt="{escape(image_alt, quote=True)}"><figcaption>CoolCode drew both radii to scale using the '
                  f'{link(archive_url, "NASA Exoplanet Archive")} default solution from '
                  f'{link(refs[ref][1], refs[ref][0])}.</figcaption></figure></details>')
-    body += '<p class="record-topic">' + ' · '.join(link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</p>'
     for field, pair in pairs.items():
         token, label, unit = METRICS[field]
         items = fields[field]
@@ -306,6 +324,12 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         body += (f'<section id="{token}"><h2>{escape(label)} in {escape(unit)}</h2>'
                  f'<p>Reported values include {cited(first)} and {cited(later)}.</p>'
                  f'<p class="chart-note">{total} cited sources. Authors can use different observations, models and uncertainty conventions.</p>')
+        bounds = spread(items)
+        if bounds:
+            low, high = map(number, bounds)
+            body += (f'<p class="scale-note">Each marker places one estimate between the lowest '
+                     f'(<strong>{low}</strong>) and highest (<strong>{high}</strong>) published values here, in {unit}. '
+                     'A diamond marks the archive default when shown. The scale excludes limits and uncertainty. Differences between papers can reflect revised estimates.</p>')
         # Always retain earliest and latest context if an exceptionally long record outgrows this table.
         shown = items if len(items) <= MAX_DISPLAY else items[:MAX_DISPLAY // 2] + items[-MAX_DISPLAY // 2:]
         body += (f'<table><caption>Published {escape(label.lower())} measurements</caption><thead><tr>'
@@ -316,7 +340,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
             label_text, url = refs[ref]
             body += (f'<tr><th scope="row">{link(url, label_text)}<small>{escape(date or "Date unavailable")}'
                      f'{" · archive default" if default else ""}</small></th><td>{escape(value(measure))}'
-                     f'{"<small>"+note+"</small>" if note != "Estimate" else ""}</td><td>{escape(uncertainty(measure))}</td></tr>')
+                     f'{"<small>"+note+"</small>" if note != "Estimate" else ""}{position(measure, bounds, default)}</td><td>{escape(uncertainty(measure))}</td></tr>')
         body += '</tbody></table>'
         if len(shown) < len(items):
             body += f'<p>Showing {len(shown)} of {len(items)} distinct source estimates.</p>'
@@ -332,7 +356,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     description = caption
     if overview:
         description = (f'{name} orbits {centre} in about {period} {day_unit}. '
-                       'See both planets to scale, compare their years on the orbit clock and check the NASA archive measurements.')
+                       f'Its radius is about {radius} {radius_unit}. Compare Earth to scale and check the published estimates.')
+    elif period_row and primary == 2:
+        description = caption + ' Compare orbital periods across papers and check the original sources.'
     return path, html_page(path, title, description, heading, body, image_alt, cited=True, visual=visual, intro=caption)
 
 

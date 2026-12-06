@@ -65,3 +65,13 @@ class RecordRules(unittest.TestCase):
         self.assertEqual(uncertainty([1,None,None,0]), 'Unreported')
         self.assertEqual(uncertainty([1,None,-0.2,0]), '+? / −0.2')
         self.assertEqual(uncertainty([1,0.1,-0.2,0]), '+0.1 / −0.2')
+
+class EstimateScaleTests(unittest.TestCase):
+    def test_limits_do_not_expand_scale_and_exact_values_stay_distinct(self):
+        from records import spread, position
+        items = [(0, '', False, [x, None, None, flag]) for x,flag in [(1,0),(1.002,0),(99,1)]]
+        bounds = spread(items)
+        self.assertEqual(bounds, (1,1.002))
+        self.assertIsNone(spread(items[1:]))
+        self.assertIn('50.00000%', position([1.001,None,None,0], bounds, True))
+        self.assertEqual(position(items[2][3], bounds, False), '')

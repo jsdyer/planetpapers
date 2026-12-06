@@ -150,3 +150,14 @@ body>header nav { padding-block:.8rem }
   .clock-presets button { grid-column:span 2; padding-inline:.18rem }
   .clock-presets button:nth-last-child(-n+2) { grid-column:span 3 }
 }
+
+.record .paper-jumps { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:.45rem .8rem; margin-block:1rem; padding:0 }
+.record .paper-jumps a { padding:.45rem .75rem; border:1px solid currentColor; border-radius:1rem }
+.record .estimate-scale { display:block; position:relative; height:3px; margin:.7rem .35rem .45rem; background:currentColor; opacity:.86 }
+.record .estimate-scale::after { content:""; position:absolute; left:var(--at); top:50%; width:.68rem; height:.68rem; border-radius:50%; background:currentColor; transform:translate(-50%,-50%) }
+.record .default-point::after { border-radius:0; transform:translate(-50%,-50%) rotate(45deg) }
+.record .scale-note { max-width:68ch }
+@media(max-width:400px) {
+  .record thead th { font-size:.8rem }
+  .record th:first-child { width:37% }
+}

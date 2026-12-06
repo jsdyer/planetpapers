@@ -149,6 +149,8 @@ def main():
                 clock.get_by_role('button', name='30 days').click()
                 assert float(clock.locator('[data-clock-planet]').inner_text()) < 1
                 assert 'minimum mass' in page.title()
+                page.locator('.paper-jumps a').first.click()
+                assert page.locator(':target .estimate-scale').count() > 0
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile-orbit-clock.png"))
                 plain = browser.new_context(java_script_enabled=False).new_page()
