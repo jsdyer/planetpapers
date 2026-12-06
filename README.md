@@ -5,7 +5,7 @@
 <!-- coolcode:guide -->
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
-In [Catch a planet](https://coolcode.ca/planetpapers/#play), drag a planet across a comparison star. Change the star’s size, graze its edge or miss it and watch the light curve. Each planet links to the paper behind its radius. The crossing is a simulation.
+In Catch a planet, drag a planet across a comparison star. Change the star’s size, graze its edge or miss it and watch the light curve. Each planet links to the paper behind its radius. The crossing is a simulation.
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
