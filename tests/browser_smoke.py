@@ -196,6 +196,38 @@ def main():
                 assert page.locator("#tr-record").get_attribute("href").endswith("/trappist-1-e/")
                 page.locator("#transit-reset").click()
                 assert page.locator("#transit-offset").input_value() == "18"
+                page.locator("#method-velocity").click()
+                page.locator("#wobble-run").wait_for()
+                assert page.locator("#wb-spectrum").is_visible()
+                page.locator("#wobble-world").select_option("TRAPPIST-1 e")
+                assert page.locator("#wb-record").get_attribute("href").endswith("/trappist-1-e/")
+                page.locator("#wobble-edge").click()
+                page.locator("#wobble-time").press("Home")
+                assert "blueshift" in page.locator("#wb-state").inner_text()
+                page.locator("#wobble-time").fill("500")
+                assert "redshift" in page.locator("#wb-state").inner_text()
+                page.locator("#wobble-face").click()
+                assert page.locator("#wb-peak").inner_text() == "0 m/s"
+                assert page.locator("#wb-state").inner_text() == "No shift"
+                page.locator("#wb-compare").click()
+                assert page.locator("#wobble-angle").input_value() == "0"
+                assert page.locator("#wobble-time").input_value() == "500"
+                assert not page.locator("#wb-spectrum").is_visible()
+                near = float(page.locator("#wb-peak").inner_text().split()[0])
+                page.locator("#wobble-distance").fill("20")
+                far = float(page.locator("#wb-peak").inner_text().split()[0])
+                assert abs(near / far - 2) < .005
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.screenshot(path=str(screenshots / "mobile-astrometry.png"), full_page=True)
+                page.locator("#wobble-run").click()
+                page.wait_for_function("document.querySelector('#wobble-time').valueAsNumber>505")
+                page.locator("#method-transit").click()
+                assert page.locator("#transit-run").is_visible()
+                page.goto(home + "?method=velocity&wobble=TRAPPIST-1+e#play")
+                page.locator("#wobble-run").wait_for()
+                assert page.locator("#wobble-world").input_value() == "TRAPPIST-1 e"
+                assert page.locator("#method-velocity").get_attribute("aria-pressed") == "true"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Planet Papers · Exoplanet transit simulator, orbits and measurements</title>
-  <meta name="description" content="Drag a planet across a star to see its light curve. Compare exoplanet orbits, sizes and published measurements from the NASA Exoplanet Archive.">
+  <title>Planet Papers · Find exoplanets by transit, radial velocity and astrometry</title>
+  <meta name="description" content="Simulate three ways to find an exoplanet. See a transit, Doppler shift or stellar wobble. Explore published measurements from the NASA Exoplanet Archive.">
   <link rel="canonical" href="https://coolcode.ca/planetpapers/">
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./transit.css">
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs"></script>
+  <script type="module" src="./wobble.mjs"></script>
   <script type="module" src="./app.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
@@ -43,10 +44,16 @@
     </div>
     <section id="play" aria-labelledby="transit-title">
       <div class="tr-intro">
-        <span>Planet Papers &nbsp; / &nbsp; Transit simulator</span>
+        <span>Planet Papers &nbsp; / &nbsp; Finding exoplanets</span>
         <h2 id="transit-title">Catch a planet</h2>
-        <p>Drag a planet across a model star. A distant telescope would see one point of light dim and brighten. That dip can reveal a hidden planet.</p>
+        <div class="wb-methods" role="group" aria-label="Choose a detection method">
+          <button id="method-transit" aria-pressed="true" aria-controls="transit-panel">Transit</button>
+          <button id="method-velocity" aria-pressed="false" aria-controls="wobble-panel">Radial velocity</button>
+          <button id="method-astrometry" aria-pressed="false" aria-controls="wobble-panel">Astrometry</button>
+        </div>
+        <p id="method-intro">Drag a planet across a model star. A distant telescope would see one point of light dim and brighten. That dip can reveal a hidden planet.</p>
       </div>
+      <div id="transit-panel">
       <p id="transit-loading" role="status"><span>Loading planet sizes…</span></p>
       <noscript>Turn on JavaScript to move the planet. The published measurements are available in the <a href="./records/">planet directory</a>.</noscript>
       <div id="transit-lab" hidden>
@@ -108,6 +115,99 @@
             <p>The discs are drawn to scale relative to each other. The turquoise brackets help locate tiny planets. The view keeps the star the same width when you resize it. Surface texture is illustrative. The calculation assumes uniform brightness, an opaque planet and constant projected speed. Real observations can include darker stellar edges, spots and noise. Playback time is arbitrary.</p>
             <p>Planet sizes use central radius estimates from the NASA Exoplanet Archive’s default solutions. The picker includes Planet Papers profiles with measured radius and period. Open the record for reported uncertainties and alternative estimates. <a href="https://science.nasa.gov/exoplanets/whats-a-transit/">Read NASA’s introduction to transits</a>.</p>
           </details>
+        </div>
+      </div>
+      </div>
+      <div id="wobble-panel" hidden>
+        <p id="wobble-loading" role="status">Loading planet masses and periods…</p>
+        <div id="wobble-lab" hidden>
+          <div class="tr-window">
+            <div class="wb-scene">
+              <svg viewBox="0 0 600 354" aria-hidden="true">
+                <defs>
+                  <radialGradient id="wb-glow"><stop stop-color="#fff5a5"/><stop offset=".24" stop-color="#ff9d36" stop-opacity=".72"/><stop offset="1" stop-color="#fe5b17" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="wb-fire" cx=".37" cy=".34" r=".7"><stop stop-color="#fff9c3"/><stop offset=".67" stop-color="#ffb739"/><stop offset="1" stop-color="#df5218"/></radialGradient>
+                  <radialGradient id="wb-sea" cx=".7" cy=".32" r=".7"><stop stop-color="#d1fffb"/><stop offset=".48" stop-color="#48ccdf"/><stop offset="1" stop-color="#132c67"/></radialGradient>
+                  <pattern id="wb-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" fill="none" stroke="#495879" stroke-opacity=".65"/></pattern>
+                  <g id="wb-star"><circle r="65" fill="url(#wb-glow)"/><circle r="22" fill="url(#wb-fire)"/></g>
+                </defs>
+                <g id="wb-stars"></g>
+                <g id="wb-top">
+                  <circle cx="300" cy="164" r="129" fill="none" stroke="#5197aa" stroke-width="2"/>
+                  <circle cx="300" cy="164" r="54" fill="none" stroke="#eda251" stroke-dasharray="6 5" stroke-width="2"/>
+                  <path id="wb-pair" stroke="#cbbec1" stroke-opacity=".65"/>
+                  <circle cx="300" cy="164" r="4" fill="#fff"/>
+                  <use href="#wb-star" id="wb-sun"/>
+                  <circle id="wb-planet" r="14" fill="url(#wb-sea)" stroke="#8bded9"/>
+                  <text x="17" y="34">Overhead</text>
+                  <text x="17" y="62" fill="#ffd299">Star</text>
+                  <text x="17" y="90" fill="#80e6f0">Planet</text>
+                  <text x="300" y="332" text-anchor="middle" id="wb-sight"></text>
+                </g>
+                <g id="wb-field" visibility="hidden">
+                  <rect width="600" height="354" fill="url(#wb-grid)"/>
+                  <path d="M300 22V332M125 177H475" stroke="#8190aa" stroke-dasharray="4 5"/>
+                  <g id="wb-trail"></g>
+                  <g id="wb-target"><use href="#wb-star" transform="scale(.47)"/><circle r="18" fill="none" stroke="#ffd887" stroke-width="1.5"/></g>
+                  <text x="16" y="33">Sky view</text>
+                  <text x="16" y="328" id="wb-scale"></text>
+                  <path d="M480 309v9h100v-9" fill="none" stroke="white" stroke-width="2"/>
+                  <text x="530" y="296" text-anchor="middle" id="wb-ruler"></text>
+                </g>
+              </svg>
+            </div>
+            <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
+            <div id="wb-spectrum" aria-hidden="true">
+              <div><span>At rest</span><div class="wb-band"><i></i></div></div>
+              <div><span>Now</span><div class="wb-band"><i id="wb-lines"></i></div></div>
+              <div class="wb-key"><span>← Bluer</span><span>Shift enlarged</span><span>Redder →</span></div>
+            </div>
+            <div class="wb-plot" aria-hidden="true">
+              <svg viewBox="0 0 600 126" preserveAspectRatio="none">
+                <path d="M0 63H600" stroke="#b8c7da" stroke-dasharray="6 5"/>
+                <path id="wb-curve" fill="none" stroke="#78e6d9" stroke-width="3.5"/>
+                <path id="wb-cursor" d="M0 0V126" stroke="#ffcb82" stroke-width="2"/>
+                <circle id="wb-dot" r="7" fill="#ffcb82"/>
+              </svg>
+            </div>
+            <div class="tr-ticks"><span>Start</span><span id="wb-chart-label"></span><span>One orbit</span></div>
+            <div class="tr-playback">
+              <button id="wobble-run">Play orbit</button>
+              <input type="range" min="0" max="1000" value="85" id="wobble-time" aria-label="Position in the orbit">
+            </div>
+            <p class="tr-tip" id="wb-day"></p>
+          </div>
+          <div class="tr-settings">
+            <label>Planet mass and period<select id="wobble-world"></select></label>
+            <p id="wb-inputs"></p>
+            <label>Viewing angle <span id="wb-angle-label"></span>
+              <input id="wobble-angle" type="range" min="0" max="90" value="60">
+            </label>
+            <div class="tr-presets">
+              <button id="wobble-face">Face-on</button>
+              <button id="wobble-edge">Edge-on</button>
+            </div>
+            <label id="wb-distance-label" hidden>Distance <span id="wb-distance"></span>
+              <input id="wobble-distance" type="range" min="10" max="100" value="10">
+            </label>
+            <div class="tr-depth" role="status">
+              <span id="wb-peak-label"></span><strong id="wb-peak"></strong>
+              <p id="wb-lesson"></p>
+            </div>
+            <button id="wb-compare"></button>
+            <button id="wobble-reset">Reset orbit</button>
+          </div>
+          <div class="tr-notes">
+            <p><b>A simulated signal.</b> We use the selected planet mass and orbital period with a star as massive as the Sun. The real system may look different. The animation enlarges the motion and compresses one orbit into 12 seconds.</p>
+            <p id="wb-source"><a id="wb-record"></a> · <a id="wb-paper"></a> · <span id="wb-stamp"></span></p>
+            <p><a href="https://science.nasa.gov/resource/exoplanet-detection-radial-velocity-method/">NASA on radial velocity</a> · <a href="https://science.nasa.gov/resource/astrometry/">NASA on astrometry</a></p>
+            <details><summary>What the two views measure</summary>
+              <p>A planet and its star orbit their common centre of mass. We use a circular orbit, one planet and a stationary centre. Kepler’s third law sets their separation. The star’s orbital radius is that separation times the planet’s share of the total mass. The overhead diagram enlarges the star’s orbit and draws the bodies at illustrative sizes.</p>
+              <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. The dark lines illustrate absorption features. Their exaggerated shifts and the graph use a separate scale for each planet. The numerical wavelength shift uses a sample 550 nm line and the low-speed Doppler approximation.</p>
+              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The faint dots sample the projected orbit at equal time intervals. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
+              <p>The archive choices use mass and period estimates from the same default solution. A minimum mass alone does not qualify. Follow the record for uncertainties. These choices do not indicate how a particular planet was discovered.</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>

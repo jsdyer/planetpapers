@@ -57,7 +57,7 @@ async function start() {
   const planet = el("planet"), metric = el("metric"), search = el("search");
   const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass"];
   const query = new URLSearchParams(location.search);
-  const requested = query.get("planet") || query.get("transit") || "";
+  const requested = query.get("planet") || query.get("transit") || query.get("wobble") || "";
   const normalized = planetQuery(requested);
   const selected = Object.hasOwn(catalogue.names, requested) ? requested :
     names.find(name => name.toLowerCase() === normalized);

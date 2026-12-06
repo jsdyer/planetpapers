@@ -68,6 +68,12 @@ def short_measurement(n):
     return format(n, ',.2f' if n < 100 else ',.1f').rstrip('0').rstrip('.')
 
 
+def measured_mass(period_row):
+    # The period selection already requires one unambiguous default row.
+    mass = period_row[3] if period_row else None
+    return bool(mass and mass[3] == 0 and mass[0] > 0)
+
+
 def default_orbit_and_radius(rows):
     defaults = [row for row in rows if row[2]]
     if len(defaults) != 1:
@@ -293,6 +299,10 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     if overview:
         play = '../../../?' + urlencode({'transit': name}) + '#play'
         body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
+    if measured_mass(period_row):
+        def method_link(method, label):
+            return link('../../../?' + urlencode({'method': method, 'wobble': name}) + '#play', label)
+        body += '<p>Model this planet’s pull on a star · ' + method_link('velocity', 'Radial velocity') + ' · ' + method_link('astrometry', 'Astrometry') + '</p>'
     body += '<nav class="paper-jumps" aria-label="Compare published estimates"><strong>Compare papers</strong>' + ''.join(
         link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</nav>'
     body += f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
@@ -419,6 +429,17 @@ def publish(stage):
     (data / 'transits.json').write_text(json.dumps({
         'retrieved': info['retrieved'], 'worlds': worlds,
         'sources': {ref: refs[ref] for ref in sorted({v[2] for v in worlds.values()})}
+    }, ensure_ascii=False, separators=(',', ':')))
+    # A minimum mass alone cannot set the true reflex orbit. Use only a
+    # measured mass and period from the same unique archive default row.
+    wobble = {}
+    for name in sorted(records, key=str.casefold):
+        row = records[name][4]
+        if measured_mass(row):
+            wobble[name] = [row[3][0], row[5][0], slug_map[name], row[0]]
+    (data / 'wobbles.json').write_text(json.dumps({
+        'retrieved': info['retrieved'], 'worlds': wobble,
+        'sources': {ref: refs[ref] for ref in sorted({v[3] for v in wobble.values()})}
     }, ensure_ascii=False, separators=(',', ':')))
     paths = []
     def write(path, content):

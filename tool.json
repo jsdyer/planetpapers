@@ -1,7 +1,7 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Simulate an exoplanet transit, compare orbits and explore published measurements with uncertainties and links to the original papers.",
+  "description": "Find a planet by a dip in light, a Doppler shift or a wobbling star. Compare orbits and published measurements with links to the original papers.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
@@ -10,7 +10,10 @@
     "uncertainty",
     "research",
     "transit simulator",
-    "light curve"
+    "light curve",
+    "radial velocity",
+    "Doppler shift",
+    "astrometry"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",

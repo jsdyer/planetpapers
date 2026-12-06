@@ -93,6 +93,7 @@ function start({worlds, sources, retrieved}) {
     frame = 0;
     run.textContent = resume ? "Resume" : "Play crossing";
   }
+  id("transit-panel").addEventListener("deactivate", () => pause(Boolean(frame)));
   run.onclick = () => {
     if (frame) return pause(true);
     const from = resume ? position.valueAsNumber/1000 : 0;

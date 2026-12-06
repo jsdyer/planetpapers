@@ -56,4 +56,35 @@
 .tr-top{position:absolute;top:0;left:0;color:#b9c9df;font:11px/1 system-ui}
 @media (scripting:none){#transit-loading{display:none}#play noscript{display:block}}
 /* Reserve room for a direct #play visit while the archive and chart load. */
-#play:target:has(#transit-lab[hidden]){min-height:100vh}
+html:not(.transit-embed) #play:target:has(#transit-panel:not([hidden]) #transit-lab[hidden]){min-height:100vh}
+/* The two wobble methods share one model and keep the same viewing angle. */
+.wb-methods{display:flex;gap:.4rem;flex-wrap:wrap;margin:.65rem 0}
+#play .wb-methods button[aria-pressed=true]{background:#91f0df;color:#0c2430;border-color:#91f0df;box-shadow:inset 0 -4px #35958a}
+#wobble-lab:not([hidden]){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(15rem,1fr)}
+#wobble-panel [hidden]{display:none}
+.wb-scene{background:radial-gradient(ellipse at center,#192543,#080d1e 74%)}
+.wb-scene svg,.wb-plot svg{display:block;width:100%}
+.wb-scene text{font:600 20px system-ui;fill:#dbe8ff;paint-order:stroke;stroke:#091023;stroke-width:5px;stroke-linejoin:round}
+.wb-scene text[fill="#ffd299"]{fill:#ffd299}.wb-scene text[fill="#80e6f0"]{fill:#80e6f0}
+#wb-value{display:block;font:650 clamp(1.3rem,3vw,1.8rem)/1.25 system-ui;font-variant-numeric:tabular-nums;color:#ffd299}
+#wb-state{text-align:right;max-width:44%}
+#wobble-panel .tr-reading{padding-top:.55rem}
+#wobble-panel .tr-settings label{margin:.45rem 0}
+#wobble-panel .tr-settings button{margin-top:.4rem}
+#play #wobble-run{background:#ffca87;color:#171323;min-width:6rem}
+#wb-spectrum,.wb-plot{margin:.8rem var(--pad) .2rem}
+#wb-spectrum>div{display:flex;align-items:center;gap:.5rem;margin:.25rem 0;font-size:.8rem}
+#wb-spectrum>div>span:first-child{min-width:3rem}
+.wb-band{flex:1;height:23px;background:linear-gradient(90deg,#7860ff,#438aff,#56cfed,#7dda79,#fff87f,#ffaf42,#ff515f);border-radius:3px;overflow:hidden}
+.wb-band i{display:block;position:relative;height:100%}
+.wb-band b{position:absolute;height:100%;background:#080b17}
+.wb-key{justify-content:space-between;color:#c5d5ed}
+.wb-plot{touch-action:pan-y;cursor:ew-resize;user-select:none}
+.wb-plot svg{height:clamp(72px,11vw,102px)}
+html:not(.transit-embed) #play:target:has(#wobble-panel:not([hidden]) #wobble-lab[hidden]){min-height:100vh}
+@media(max-width:615px){
+ #wobble-lab:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #play .wb-methods{gap:.25rem}
+ #play .wb-methods button{font-size:.79rem;padding:.38rem .4rem;flex:auto}
+}
+@media(scripting:none){.wb-methods{display:none}}
