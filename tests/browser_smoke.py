@@ -80,10 +80,10 @@ def main():
                 page.locator("#search").fill("TRAPPIST-1 e")
                 page.locator("#metric").select_option("0")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
-                page.locator("details summary").click()
+                page.get_by_text("Find planets with narrower reported uncertainties", exact=True).click()
                 page.locator("#ranking button").first.click()
                 page.locator("#plot .dot").first.wait_for()
-                page.locator("details summary").click()
+                page.get_by_text("Find planets with narrower reported uncertainties", exact=True).click()
                 page.locator("#search").fill("TRAPPIST-1 e")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
@@ -163,6 +163,39 @@ def main():
                 assert plain.locator('[data-clock-earth]').inner_text() == '1'
                 assert plain.locator('[data-clock-host]').inner_text() == 'Host · HD 181433'
                 assert not plain.locator('#clock-elapsed').is_visible()
+                home = f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.goto(home + "?transit=TRAPPIST-1+e#play")
+                page.locator("#transit-run").wait_for()
+                assert page.locator("#transit-world").input_value() == "TRAPPIST-1 e"
+                assert page.locator("#tr-record").get_attribute("href").endswith("/trappist-1-e/")
+                page.goto(home + "?embed=1#play")
+                page.set_viewport_size({"width": 320, "height": 800})
+                page.locator("#transit-run").wait_for()
+                assert not page.locator(".planet-dashboard").is_visible()
+                assert page.locator("#tr-paper").get_attribute("target") == "_blank"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.screenshot(path=str(screenshots / "mobile-transit.png"), full_page=True)
+                page.locator("#transit-miss").click()
+                assert page.locator("#tr-depth").inner_text() == "0%"
+                page.locator("#transit-graze").click()
+                grazing = float(page.locator("#tr-depth").inner_text().rstrip("%"))
+                page.locator("#transit-centre").click()
+                assert 0 < grazing < float(page.locator("#tr-depth").inner_text().rstrip("%"))
+                page.locator("#transit-position").press("Home")
+                assert page.locator("#tr-light").inner_text() == "100%"
+                page.locator("#transit-sky").click()
+                assert page.locator("#tr-light").inner_text() != "100%"
+                page.locator("#transit-run").click()
+                page.wait_for_function("document.querySelector('#transit-position').valueAsNumber > 5")
+                page.locator("#transit-run").click()
+                assert page.locator("#transit-run").inner_text() == "Resume"
+                page.locator("#transit-world").select_option("TRAPPIST-1 e")
+                before = page.locator("#tr-depth").inner_text()
+                page.locator("#transit-star").press("End")
+                assert page.locator("#tr-depth").inner_text() != before
+                assert page.locator("#tr-record").get_attribute("href").endswith("/trappist-1-e/")
+                page.locator("#transit-reset").click()
+                assert page.locator("#transit-offset").input_value() == "18"
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")

@@ -5,6 +5,7 @@
 <!-- coolcode:guide -->
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
+In [Catch a planet](https://coolcode.ca/planetpapers/#play), drag a planet across a comparison star. Change the star’s size, graze its edge or miss it and watch the light curve. Each planet links to the paper behind its radius. The crossing is a simulation.
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
@@ -24,6 +25,14 @@ This research uses the NASA Exoplanet Archive, operated by the California Instit
 The homepage opens with an orbit clock for TRAPPIST-1 e. Play it, scrub the elapsed days or choose a planet year. Typing a span longer than both periods extends the slider. Reset returns to zero and restores the usual range. Search by planet or host star, or try Kepler-1869 b and HD 181433 c to see how a shorter or longer year changes the dial. The selector updates both the clock and the chart of published measurements. A planet without a usable default period keeps its available paper measurements.
 
 The orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Earth and the planet have separate dials labelled with their own hosts from the archive’s default PS rows (hostname and cb_flag). Circumbinary planets have a paired centre. Each marker tracks elapsed days divided by its own period. The rings compare elapsed time with an illustrative starting point and radius. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
+
+## Catch a planet
+
+Open [the transit simulator](https://coolcode.ca/planetpapers/#play) or follow a link from a planet’s size comparison. The compact homepage version uses [embed mode](https://coolcode.ca/planetpapers/?embed=1#play). Add a planet to the URL with a query such as [TRAPPIST-1 e](https://coolcode.ca/planetpapers/?transit=TRAPPIST-1+e#play). The picker updates this parameter. Position, path and comparison-star size stay in the page.
+
+Each offline build creates `data/transits.json` from the same NASA snapshot and stable profile slugs as the comparison pages. Eligible profiles have positive radius and period estimates, both without limit flags in a unique archive default solution. The simulator uses the central planet radius and links to its reference and profile. The short list in `web/transit.mjs` provides examples. Other eligible sizes follow alphabetically. No extra download schedule or service is needed.
+
+The comparison star is hypothetical. Its radius starts at 60 Earth radii for the opening example. The minimum adjusts with planet size so that both discs fit. The stellar image is an illustration generated in the browser. The calculation treats the star as uniformly bright and the planet as opaque. At each position the fraction of light lost is the overlapping area of the discs divided by the star’s area. The plot expands the vertical scale for each size ratio, keeping it fixed when only the path changes. Playback crosses the view at constant projected speed in 10.5 seconds, independent of any real orbit or event date. See [NASA’s transit explanation](https://science.nasa.gov/exoplanets/whats-a-transit/).
 
 ## Build and refresh
 

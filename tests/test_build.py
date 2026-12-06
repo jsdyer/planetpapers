@@ -83,6 +83,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn('id="orbit-clock"', sample)
         self.assertIn('orbits TRAPPIST-1 in about', sample)
         self.assertIn('href="../trappist-1-f/"', sample)
+        self.assertIn('href="../../../?transit=TRAPPIST-1+e#play"', sample)
+        transits = json.loads((site / "data/transits.json").read_text())
+        radius, slug, ref = transits["worlds"]["TRAPPIST-1 e"]
+        shard = catalogue["names"]["TRAPPIST-1 e"]
+        rows = json.loads((site/f"data/solutions-{shard}.json").read_text())["TRAPPIST-1 e"]
+        default = next(row for row in rows if row[2])
+        self.assertEqual(radius, default[4][0])
+        self.assertEqual(transits["sources"][str(ref)], catalogue["references"][default[0]])
+        self.assertEqual(slug, "trappist-1-e")
+        self.assertNotIn("HD 181433 c", transits["worlds"])
         self.assertIn('href="#size-source"', sample)
         self.assertIn('id="size-source"', sample)
         self.assertNotIn('class="radius-pair"', (site/'records/planets/hd-181433-c/index.html').read_text())

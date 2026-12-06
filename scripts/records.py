@@ -290,6 +290,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
     body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row else '') + source_line
+    if overview:
+        play = '../../../?' + urlencode({'transit': name}) + '#play'
+        body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
     body += '<nav class="paper-jumps" aria-label="Compare published estimates"><strong>Compare papers</strong>' + ''.join(
         link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</nav>'
     body += f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
@@ -406,6 +409,17 @@ def publish(stage):
     # The explorer reads this generated lookup from its already requested catalogue.
     catalogue['profiles'] = {name:slug_map[name] for name in sorted(records)}
     (data / 'catalogue.json').write_text(json.dumps(catalogue, ensure_ascii=False, separators=(',', ':')))
+    # Keep the compact player independent of the large research catalogue.
+    # Only use central radius estimates from the unique default row, never limits.
+    worlds = {}
+    for name in sorted(records, key=str.casefold):
+        _, _, _, overview, row = records[name]
+        if overview:
+            worlds[name] = [row[4][0], slug_map[name], row[0]]
+    (data / 'transits.json').write_text(json.dumps({
+        'retrieved': info['retrieved'], 'worlds': worlds,
+        'sources': {ref: refs[ref] for ref in sorted({v[2] for v in worlds.values()})}
+    }, ensure_ascii=False, separators=(',', ':')))
     paths = []
     def write(path, content):
         target = stage / path / 'index.html'

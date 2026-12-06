@@ -57,7 +57,7 @@ async function start() {
   const planet = el("planet"), metric = el("metric"), search = el("search");
   const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass"];
   const query = new URLSearchParams(location.search);
-  const requested = query.get("planet") || "";
+  const requested = query.get("planet") || query.get("transit") || "";
   const normalized = planetQuery(requested);
   const selected = Object.hasOwn(catalogue.names, requested) ? requested :
     names.find(name => name.toLowerCase() === normalized);
@@ -161,4 +161,4 @@ async function start() {
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
   populate(selected || "TRAPPIST-1 e", initialMetric < 0);
 }
-start().catch(() => el("summary").textContent = "The planet catalogue could not be loaded. Reload to try again.");
+if (!document.documentElement.classList.contains("transit-embed")) start().catch(() => el("summary").textContent = "The planet catalogue could not be loaded. Reload to try again.");

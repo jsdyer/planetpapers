@@ -1,14 +1,16 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Compare published measurements of the same exoplanet, with uncertainties and links to the original papers.",
+  "description": "Simulate an exoplanet transit, compare orbits and explore published measurements with uncertainties and links to the original papers.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
     "astronomy",
     "NASA",
     "uncertainty",
-    "research"
+    "research",
+    "transit simulator",
+    "light curve"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",
