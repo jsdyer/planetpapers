@@ -199,6 +199,27 @@ def main():
                 page.locator("#method-velocity").click()
                 page.locator("#wobble-run").wait_for()
                 assert page.locator("#wb-spectrum").is_visible()
+                page.locator("#wb-first").click()
+                assert "coming towards us" in page.locator("#wb-finding-title").inner_text()
+                page.locator("#wb-half").click()
+                assert "moving away" in page.locator("#wb-finding-title").inner_text()
+                assert page.locator("#wobble-time").input_value() == "500"
+                page.locator("#wb-return").click()
+                assert "repeating" in page.locator("#wb-finding").inner_text()
+                page.locator("#wb-face-demo").click()
+                assert page.locator("#wb-peak").inner_text() == "0 m/s"
+                page.locator("#wb-face-demo").click()
+                assert page.locator("#method-astrometry").get_attribute("aria-pressed") == "true"
+                assert "full circle" in page.locator("#wb-finding").inner_text()
+                dots = page.locator('#wb-trail circle[visibility="visible"]')
+                assert dots.count() == 32
+                page.locator("#wb-first").click()
+                assert dots.count() == 0
+                page.locator("#wb-half").click()
+                assert dots.count() == 16
+                assert "switched sides" in page.locator("#wb-finding-title").inner_text()
+                page.locator("#wb-face-demo").click()
+                assert page.locator("#method-velocity").get_attribute("aria-pressed") == "true"
                 page.locator("#wobble-world").select_option("TRAPPIST-1 e")
                 assert page.locator("#wb-record").get_attribute("href").endswith("/trappist-1-e/")
                 page.locator("#wobble-edge").click()

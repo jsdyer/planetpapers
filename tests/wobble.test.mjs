@@ -33,3 +33,14 @@ test("tilt projects velocity and sky position differently, distance only changes
   assert.equal(m.amplitude,far.amplitude);
   assert.equal(sample(m,1).east,sample(m,0).east);
 });
+
+test("the three observations reverse, then repeat, except for the face-on Doppler signal",()=>{
+  for (const tilt of [0,60,90]) {
+    const m=orbit(232,3.525,tilt,10);
+    const start=sample(m,0), half=sample(m,.5), end=sample(m,1);
+    assert.equal(start.east,-half.east);
+    assert.equal(start.east,end.east);
+    assert.equal(start.velocity,end.velocity);
+    assert.ok(tilt ? start.velocity<0 && half.velocity>0 : !start.velocity && !half.velocity);
+  }
+});

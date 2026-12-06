@@ -75,9 +75,8 @@ html:not(.transit-embed) #play:target:has(#transit-panel:not([hidden]) #transit-
 #wb-spectrum,.wb-plot{margin:.8rem var(--pad) .2rem}
 #wb-spectrum>div{display:flex;align-items:center;gap:.5rem;margin:.25rem 0;font-size:.8rem}
 #wb-spectrum>div>span:first-child{min-width:3rem}
-.wb-band{flex:1;height:23px;background:linear-gradient(90deg,#7860ff,#438aff,#56cfed,#7dda79,#fff87f,#ffaf42,#ff515f);border-radius:3px;overflow:hidden}
-.wb-band i{display:block;position:relative;height:100%}
-.wb-band b{position:absolute;height:100%;background:#080b17}
+.wb-band{flex:1;height:42px;background:linear-gradient(90deg,#7860ff,#438aff,#56cfed,#7dda79,#fff87f,#ffaf42,#ff515f);border-radius:3px;position:relative}
+.wb-band i{display:block;height:100%}
 .wb-key{justify-content:space-between;color:#c5d5ed}
 .wb-plot{touch-action:pan-y;cursor:ew-resize;user-select:none}
 .wb-plot svg{height:clamp(72px,11vw,102px)}
@@ -88,3 +87,31 @@ html:not(.transit-embed) #play:target:has(#wobble-panel:not([hidden]) #wobble-la
  #play .wb-methods button{font-size:.79rem;padding:.38rem .4rem;flex:auto}
 }
 @media(scripting:none){.wb-methods{display:none}}
+
+/* Put the measurable clue and the three observations together, including on phones. */
+#wobble-lab .tr-window{padding-top:var(--pad)}
+#wobble-lab h3{font:600 1.2rem/1.22 system-ui;color:#fff4cf}
+#wobble-lab .tr-window h3,#wobble-lab .tr-window .wb-hint{margin-inline:var(--pad)}
+#play .wb-hint,#play .wb-caption{color:#d0daeb;font-size:.94rem}
+#play .wb-caption{font-size:.81rem;margin-bottom:1.2rem}
+.wb-model{border:1px solid #37425a;border-radius:.65rem;margin-top:.7rem}
+.wb-model text{font-size:27px}
+#wobble-lab .tr-settings h3:not(:first-child){margin-top:1.25rem}
+#wb-spectrum{background:#121e34;border-radius:.65rem;padding:.7rem}
+#wb-spectrum>.wb-strip{display:block;margin:.55rem 0}
+.wb-strip span{display:block;margin-bottom:.2rem;color:#edf0ff;font-weight:650}
+.wb-band::before{content:"";position:absolute;top:-3px;bottom:-3px;left:50%;border-left:2px dashed white;filter:drop-shadow(0 0 1px black)}
+.wb-band i{position:absolute;inset:0}
+.wb-band i::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3.5%;transform:translateX(-50%);background:#060915;box-shadow:0 0 0 1px #fff8}
+.wb-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.8rem var(--pad)}
+#play .wb-steps button{padding:.5rem .2rem;font-size:.85rem}
+#play .wb-steps button[aria-pressed=true]{background:#a1eee2;color:#142235}
+#play .wb-steps button.wb-next{border:2px solid #ffcc88;color:#ffda9d}
+.wb-finding{margin:0 var(--pad);border-left:3px solid #ffbf72;padding:.45rem .75rem;background:#182036}
+.wb-finding strong{color:#ffda9d}
+#play .wb-finding p,#play .wb-clue{font-size:.95rem}
+#play .wb-clue{margin:0 var(--pad) .85rem;color:#b8f7ee}
+.wb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:380px){#play .wb-steps button{font-size:.76rem}.wb-steps{gap:.2rem}}
+
+#play #wb-face-demo{margin:0 var(--pad) .8rem;color:#a5f5ea;border-color:#6dbcb7;max-width:calc(100% - 2 * var(--pad))}

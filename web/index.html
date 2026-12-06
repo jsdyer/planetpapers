@@ -122,46 +122,49 @@
         <p id="wobble-loading" role="status">Loading planet masses and periods…</p>
         <div id="wobble-lab" hidden>
           <div class="tr-window">
-            <div class="wb-scene">
+            <h3 id="wb-observation"></h3>
+            <p class="wb-hint" id="wb-hint"></p>
+            <div id="wb-spectrum" aria-hidden="true">
+              <div class="wb-key"><span>← Blue end</span><span>Red end →</span></div>
+              <div class="wb-strip"><span>Reference · star at rest</span><div class="wb-band"><i></i></div></div>
+              <div class="wb-strip"><span id="wb-now"></span><div class="wb-band"><i id="wb-lines"></i></div></div>
+              <div class="wb-key"><span>One dark line shown</span><span>Shift enlarged</span></div>
+            </div>
+            <div class="wb-scene" id="wb-sky">
               <svg viewBox="0 0 600 354" aria-hidden="true">
-                <defs>
-                  <radialGradient id="wb-glow"><stop stop-color="#fff5a5"/><stop offset=".24" stop-color="#ff9d36" stop-opacity=".72"/><stop offset="1" stop-color="#fe5b17" stop-opacity="0"/></radialGradient>
-                  <radialGradient id="wb-fire" cx=".37" cy=".34" r=".7"><stop stop-color="#fff9c3"/><stop offset=".67" stop-color="#ffb739"/><stop offset="1" stop-color="#df5218"/></radialGradient>
-                  <radialGradient id="wb-sea" cx=".7" cy=".32" r=".7"><stop stop-color="#d1fffb"/><stop offset=".48" stop-color="#48ccdf"/><stop offset="1" stop-color="#132c67"/></radialGradient>
-                  <pattern id="wb-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" fill="none" stroke="#495879" stroke-opacity=".65"/></pattern>
-                  <g id="wb-star"><circle r="65" fill="url(#wb-glow)"/><circle r="22" fill="url(#wb-fire)"/></g>
-                </defs>
                 <g id="wb-stars"></g>
-                <g id="wb-top">
-                  <circle cx="300" cy="164" r="129" fill="none" stroke="#5197aa" stroke-width="2"/>
-                  <circle cx="300" cy="164" r="54" fill="none" stroke="#eda251" stroke-dasharray="6 5" stroke-width="2"/>
-                  <path id="wb-pair" stroke="#cbbec1" stroke-opacity=".65"/>
-                  <circle cx="300" cy="164" r="4" fill="#fff"/>
-                  <use href="#wb-star" id="wb-sun"/>
-                  <circle id="wb-planet" r="14" fill="url(#wb-sea)" stroke="#8bded9"/>
-                  <text x="17" y="34">Overhead</text>
-                  <text x="17" y="62" fill="#ffd299">Star</text>
-                  <text x="17" y="90" fill="#80e6f0">Planet</text>
-                  <text x="300" y="332" text-anchor="middle" id="wb-sight"></text>
-                </g>
-                <g id="wb-field" visibility="hidden">
+                <g id="wb-field">
                   <rect width="600" height="354" fill="url(#wb-grid)"/>
                   <path d="M300 22V332M125 177H475" stroke="#8190aa" stroke-dasharray="4 5"/>
+                  <g fill="#fff"><circle cx="84" cy="85" r="8"/><circle cx="527" cy="238" r="8"/></g>
+                  <text x="22" y="53">Reference</text><text x="465" y="280">Reference</text>
                   <g id="wb-trail"></g>
-                  <g id="wb-target"><use href="#wb-star" transform="scale(.47)"/><circle r="18" fill="none" stroke="#ffd887" stroke-width="1.5"/></g>
-                  <text x="16" y="33">Sky view</text>
-                  <text x="16" y="328" id="wb-scale"></text>
-                  <path d="M480 309v9h100v-9" fill="none" stroke="white" stroke-width="2"/>
-                  <text x="530" y="296" text-anchor="middle" id="wb-ruler"></text>
+                  <circle id="wb-start-ring" r="23" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+                  <text id="wb-start-label" y="126" text-anchor="middle">Start</text>
+                  <g id="wb-target"><use href="#wb-star" transform="scale(.55)"/><circle r="18" fill="none" stroke="#ffd887" stroke-width="1.5"/></g>
+                  <text x="16" y="330">Motion enlarged</text>
+                  <path d="M480 321v9h100v-9" fill="none" stroke="white" stroke-width="2"/>
+                  <text x="530" y="313" text-anchor="middle" id="wb-ruler"></text>
                 </g>
               </svg>
             </div>
-            <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
-            <div id="wb-spectrum" aria-hidden="true">
-              <div><span>At rest</span><div class="wb-band"><i></i></div></div>
-              <div><span>Now</span><div class="wb-band"><i id="wb-lines"></i></div></div>
-              <div class="wb-key"><span>← Bluer</span><span>Shift enlarged</span><span>Redder →</span></div>
+            <div id="wb-announcement" class="wb-sr" role="status"></div>
+            <div class="wb-steps" role="group" aria-label="Compare three moments in the same orbit">
+              <button id="wb-first">1 · Start</button>
+              <button id="wb-half">2 · Halfway</button>
+              <button id="wb-return">3 · Return</button>
             </div>
+            <div class="wb-finding">
+              <strong id="wb-finding-title"></strong>
+              <p id="wb-finding"></p>
+            </div>
+            <div class="tr-playback">
+              <button id="wobble-run">Play orbit</button>
+              <input type="range" min="0" max="1000" value="0" id="wobble-time" aria-label="Position in the orbit">
+            </div>
+            <p class="wb-clue" id="wb-clue"></p>
+            <button id="wb-face-demo"></button>
+            <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
             <div class="wb-plot" aria-hidden="true">
               <svg viewBox="0 0 600 126" preserveAspectRatio="none">
                 <path d="M0 63H600" stroke="#b8c7da" stroke-dasharray="6 5"/>
@@ -171,15 +174,38 @@
               </svg>
             </div>
             <div class="tr-ticks"><span>Start</span><span id="wb-chart-label"></span><span>One orbit</span></div>
-            <div class="tr-playback">
-              <button id="wobble-run">Play orbit</button>
-              <input type="range" min="0" max="1000" value="85" id="wobble-time" aria-label="Position in the orbit">
-            </div>
             <p class="tr-tip" id="wb-day"></p>
           </div>
           <div class="tr-settings">
-            <label>Planet mass and period<select id="wobble-world"></select></label>
-            <p id="wb-inputs"></p>
+            <h3>What could cause that?</h3>
+            <p class="wb-hint">A planet’s gravity pulls on the star. Both circle the white dot, their balance point. The arrow shows which way the star moves.</p>
+            <div class="wb-scene wb-model">
+              <svg viewBox="0 0 600 354" aria-hidden="true">
+                <defs>
+                  <radialGradient id="wb-glow"><stop stop-color="#fff5a5"/><stop offset=".24" stop-color="#ff9d36" stop-opacity=".72"/><stop offset="1" stop-color="#fe5b17" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="wb-fire" cx=".37" cy=".34" r=".7"><stop stop-color="#fff9c3"/><stop offset=".67" stop-color="#ffb739"/><stop offset="1" stop-color="#df5218"/></radialGradient>
+                  <radialGradient id="wb-sea" cx=".7" cy=".32" r=".7"><stop stop-color="#d1fffb"/><stop offset=".48" stop-color="#48ccdf"/><stop offset="1" stop-color="#132c67"/></radialGradient>
+                  <pattern id="wb-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" fill="none" stroke="#495879" stroke-opacity=".65"/></pattern>
+                  <g id="wb-star"><circle r="65" fill="url(#wb-glow)"/><circle r="22" fill="url(#wb-fire)"/></g>
+                  <marker id="wb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#ffdf99"/></marker>
+                </defs>
+                <g id="wb-top">
+                  <circle cx="300" cy="164" r="129" fill="none" stroke="#5197aa" stroke-width="2"/>
+                  <circle cx="300" cy="164" r="54" fill="none" stroke="#eda251" stroke-dasharray="6 5" stroke-width="2"/>
+                  <path id="wb-pair" stroke="#cbbec1" stroke-opacity=".65"/>
+                  <circle cx="300" cy="164" r="4" fill="#fff"/>
+                  <use href="#wb-star" id="wb-sun"/>
+                  <circle id="wb-planet" r="14" fill="url(#wb-sea)" stroke="#8bded9"/>
+                  <path id="wb-motion" stroke="#ffdf99" stroke-width="5" fill="none" marker-end="url(#wb-arrow)"/>
+                  <text x="17" y="35" fill="#ffd299">Star</text>
+                  <text x="17" y="68" fill="#80e6f0">Planet</text>
+                  <text x="300" y="332" text-anchor="middle" id="wb-sight"></text>
+                </g>
+              </svg>
+            </div>
+            <p class="wb-caption">Possible orbit seen from above · motion enlarged</p>
+            <h3>Change your viewpoint</h3>
+            <p class="wb-hint">Imagine the orbit as a plate. Look down on it face-on, or across its rim edge-on.</p>
             <label>Viewing angle <span id="wb-angle-label"></span>
               <input id="wobble-angle" type="range" min="0" max="90" value="60">
             </label>
@@ -195,6 +221,9 @@
               <p id="wb-lesson"></p>
             </div>
             <button id="wb-compare"></button>
+            <h3>Try another system</h3>
+            <label>Planet mass and period<select id="wobble-world"></select></label>
+            <p id="wb-inputs"></p>
             <button id="wobble-reset">Reset orbit</button>
           </div>
           <div class="tr-notes">
@@ -203,8 +232,8 @@
             <p><a href="https://science.nasa.gov/resource/exoplanet-detection-radial-velocity-method/">NASA on radial velocity</a> · <a href="https://science.nasa.gov/resource/astrometry/">NASA on astrometry</a></p>
             <details><summary>What the two views measure</summary>
               <p>A planet and its star orbit their common centre of mass. We use a circular orbit, one planet and a stationary centre. Kepler’s third law sets their separation. The star’s orbital radius is that separation times the planet’s share of the total mass. The overhead diagram enlarges the star’s orbit and draws the bodies at illustrative sizes.</p>
-              <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. The dark lines illustrate absorption features. Their exaggerated shifts and the graph use a separate scale for each planet. The numerical wavelength shift uses a sample 550 nm line and the low-speed Doppler approximation.</p>
-              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The faint dots sample the projected orbit at equal time intervals. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
+              <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. A gas in the star’s atmosphere absorbs particular wavelengths of light, leaving dark lines in a spectrum. We show one line and enlarge its shift. The illustration and graph rescale for each planet. Real measurements often combine many lines. The numerical wavelength shift uses a sample 550 nm line and the low-speed Doppler approximation.</p>
+              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The turquoise dots mark earlier positions of the same star at equal time intervals. The dashed ring marks its starting position. East is to the right and north is up. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
               <p>The archive choices use mass and period estimates from the same default solution. A minimum mass alone does not qualify. Follow the record for uncertainties. These choices do not indicate how a particular planet was discovered.</p>
             </details>
           </div>

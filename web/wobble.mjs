@@ -9,8 +9,9 @@ const time=id("wobble-time"), run=id("wobble-run");
 const intro=id("method-intro");
 const messages={
   transit:intro.textContent,
-  velocity:"Play the orbit. As the planet pulls its star towards us, the dark lines slide towards blue. Half an orbit later they slide towards red. This repeating shift can give away an unseen planet.",
-  astrometry:"Can you see the gold star move against the other stars? Play the orbit and follow its trail. Measuring that tiny change in position can reveal an unseen planet."
+  velocity:"An unseen planet can tug its star towards us and away again. Look for that motion in the star’s light. Try Halfway, then Return.",
+  astrometry:"An unseen planet can tug its star from side to side. Look for that motion against two distant stars. Try Halfway, then Return."
+
 };
 const examples={
   "Earth-like example":[1,365.25],
@@ -37,13 +38,54 @@ for (let i=1;i<=177;i++) {
     i%16===0?2.8:.5+i%4*.31,i%3===0?"#b8c3eb":"#fff4da");
 }
 const trail=Array.from({length:32},()=>circle(id("wb-trail"),0,0,3,"#82e6d9"));
-for (const band of document.querySelectorAll(".wb-band i")) {
-  for (const [x,width] of [[13,1],[21,2],[23,.7],[37,1.2],[49,.9],[51,2],[65,.6],[77,1.7],[87,.9]]) {
-    const line=document.createElement("b");
-    line.style.left=x+"%"; line.style.width=width+"%";
-    band.append(line);
+const steps = [["wb-first",0],["wb-half",.5],["wb-return",1]];
+function tell(t,p) {
+  const atStart=t===0, halfway=t===.5, returned=t===1;
+  const rv=method==="velocity";
+  let title, explanation;
+  if (rv) {
+    const towards=p.velocity<0;
+    title=!model.amplitude ? "The two lines stay aligned" : !p.velocity ? "The lines line up for a moment" :
+      towards ? "Left of centre · coming towards us" : "Right of centre · moving away";
+    if (!model.amplitude) {
+      explanation="We are looking straight down on the orbit. The star moves sideways, so this method misses it. Switch to Astrometry and play the same orbit.";
+    } else if (atStart) {
+      explanation="The lower black line is left of the white guide. The light waves reaching us are squeezed closer together. Choose Halfway.";
+    } else if (halfway) {
+      explanation="The line has crossed to the red side. The waves are stretched out. The star is moving away from us now. Choose Return.";
+    } else if (returned) {
+      explanation="Back on the blue side after "+fmt(days)+" days. If this back-and-forth shift keeps repeating, something may be pulling the star around.";
+    } else if (!p.velocity) {
+      explanation="The star is moving sideways right now. For this instant it has no speed towards or away from us.";
+    } else {
+      explanation=towards?"The lower line is on the blue side of its usual position. This shift towards shorter wavelengths is a blueshift.":
+        "The lower line is on the red side of its usual position. This shift towards longer wavelengths is a redshift.";
+    }
+  } else {
+    title=atStart?"Remember the gold star’s position":returned?"Back where it started":halfway?"The gold star has switched sides":"Follow the same gold star";
+    if (atStart) {
+      explanation="The dashed ring marks where the gold star starts. Choose Halfway. Watch the gold star while the two white reference stars stay put.";
+    } else if (halfway) {
+      explanation="The gold star is now left of its starting ring. The turquoise dots mark where it was earlier. Choose Return to see where it goes next.";
+    } else if (returned) {
+      explanation="After "+fmt(days)+" days the star is back in the ring. "+(!model.amplitude ?
+        "Face-on, its positions trace a full circle even though its light never shifts towards blue or red." :
+        "A repeating path like this can reveal the pull of an unseen companion.");
+    } else {
+      explanation="Each turquoise dot marks an earlier position of this one star. Compare its position with the starting ring and the fixed white stars.";
+    }
   }
+  for (const [key,phase] of steps) {
+    id(key).setAttribute("aria-pressed",String(t===phase));
+    id(key).classList.toggle("wb-next",(!rv||model.amplitude>0)&&((atStart&&phase===.5)||(halfway&&phase===1)));
+  }
+  id("wb-finding-title").textContent="Day "+fmt(days*t)+" · "+title;
+  if (id("wb-finding").textContent!==explanation) id("wb-finding").textContent=explanation;
 }
+for (const [key,phase] of steps) id(key).onclick=()=>{
+  stop(); move(phase);
+  id("wb-announcement").textContent=id("wb-finding-title").textContent+". "+id("wb-finding").textContent;
+};
 
 const chartY = p => method==="velocity" ? 63-53*p.velocity/model.speed : 63-53*p.x*10/distance.valueAsNumber;
 function move(t) {
@@ -51,22 +93,26 @@ function move(t) {
   time.value=Math.round(1000*t);
   const p=sample(model,t);
   let value,state;
+  const x=300+54*p.x,y=164+54*p.y,px=300-129*p.x,py=164-129*p.y;
+  id("wb-sun").setAttribute("transform",`translate(${x} ${y})`);
+  id("wb-planet").setAttribute("cx",px);
+  id("wb-planet").setAttribute("cy",py);
+  id("wb-pair").setAttribute("d",`M${x} ${y}L${px} ${py}`);
+  id("wb-motion").setAttribute("d",`M${x-30*p.y} ${y+30*p.x}l${-41*p.y} ${41*p.x}`);
+  tell(t,p);
   if (method==="velocity") {
-    const x=300+54*p.x,y=164+54*p.y,px=300-129*p.x,py=164-129*p.y;
-    id("wb-sun").setAttribute("transform",`translate(${x} ${y})`);
-    id("wb-planet").setAttribute("cx",px);
-    id("wb-planet").setAttribute("cy",py);
-    id("wb-pair").setAttribute("d",`M${x} ${y}L${px} ${py}`);
-    id("wb-lines").style.transform="translateX("+9*p.velocity/model.speed+"%)";
+    id("wb-lines").style.transform="translateX("+29*p.velocity/model.speed+"%)";
+    id("wb-now").textContent="Same line in the star’s light · day "+fmt(days*t);
     value=signed(p.velocity)+" m/s";
     state=Math.abs(p.velocity)<1e-9?"No shift":p.velocity>0?"Away · redshift":"Towards us · blueshift";
     id("wb-day").textContent="Day "+fmt(days*t)+" · A 550 nm line shifts by "+signed(shiftNm(p.velocity)*1000)+" pm (trillionths of a metre).";
   } else {
     const r=125*10/distance.valueAsNumber;
     id("wb-target").setAttribute("transform",`translate(${300+r*p.x} ${177+r*p.y*model.flatten})`);
+    trail.forEach((dot,i)=>dot.setAttribute("visibility",i/trail.length<t?"visible":"hidden"));
     value=signed(p.east)+" µas";
     state="North offset "+signed(p.north)+" µas";
-    id("wb-day").textContent="Day "+fmt(days*t)+" · The teal dots mark the same star at 32 points in its orbit. The graph tracks left and right motion.";
+    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph follows left and right motion. One µas is one millionth of an arcsecond, a tiny angle on the sky.";
   }
   id("wb-value").textContent=value;
   id("wb-state").textContent=state;
@@ -83,8 +129,14 @@ function draw() {
   const tilt=angle.valueAsNumber, pc=distance.valueAsNumber;
   model=orbit(mass,days,tilt,pc);
   const rv=method==="velocity";
-  id("wb-top").setAttribute("visibility",rv?"visible":"hidden");
-  id("wb-field").setAttribute("visibility",rv?"hidden":"visible");
+  id("wb-sky").hidden=rv;
+  id("wb-observation").textContent=rv?"Measure a shift in starlight":"Measure a change in position";
+  id("wb-hint").textContent=rv?
+    "An instrument splits starlight into a rainbow. Gas in the star absorbs some light, leaving dark lines. In this simulation, compare one line with its usual position, marked by a white guide.":
+    "Astronomers measure the position of one star relative to others. In this simulation, follow the gold star. The motion is greatly enlarged.";
+  id("wb-clue").textContent=rv?
+    "The whole star can look the same colour to your eye. Tiny shifts in its dark lines tell us how fast it moves towards or away from us.":
+    "Even if the star never comes closer to us, it can still shift across our sky. That sideways motion is what astrometry measures.";
   id("wb-spectrum").hidden=!rv;
   id("wb-distance-label").hidden=rv;
   id("wb-inputs").textContent=fmt(mass)+" × Earth’s mass · "+fmt(days)+" days per orbit";
@@ -92,25 +144,29 @@ function draw() {
   id("wb-distance").textContent=pc+" parsecs";
   angle.setAttribute("aria-valuetext",id("wb-angle-label").textContent);
   distance.setAttribute("aria-valuetext",id("wb-distance").textContent);
-  id("wb-unit").textContent=rv?"Star’s radial velocity":"East offset";
+  id("wb-unit").textContent=rv?"Radial velocity · negative means towards us":"East (+) or west (−) of centre";
   id("wb-chart-label").textContent=rv?"Velocity · away is up":"Position · east is up";
   id("wb-peak-label").textContent=rv?"Peak radial speed":"Maximum east offset";
   id("wb-peak").textContent=rv?fmt(model.amplitude)+" m/s":fmt(model.angular)+" µas";
   id("wb-compare").textContent=rv?"See this orbit in astrometry":"See this orbit in radial velocity";
   id("wb-source").hidden=synthetic;
+  id("wb-face-demo").textContent=tilt?"Try this orbit face-on":rv?"See the circle in astrometry":"See the still line in radial velocity";
   if (!synthetic) {
     id("wb-record").textContent=name+" measurements";
     id("wb-record").href="./records/planets/"+slug+"/";
     id("wb-paper").textContent=data.sources[ref][0];
     id("wb-paper").href=data.sources[ref][1];
   }
+  id("wb-sight").textContent=tilt?"↓ Our side of the orbit":"We look down from above";
   if (rv) {
-    id("wb-sight").textContent=tilt?"↓ Towards observer · wobble enlarged":"Observer above orbit · wobble enlarged";
     id("wb-lesson").textContent=!tilt?"Face-on, the star moves across our sky. No part of its motion points towards us. Switch to astrometry to see the full circle.":
       tilt===90?"Edge-on gives the strongest Doppler shift. Try Face-on and watch the graph flatten.":
       "Try Face-on. The star keeps moving, but the lines stop shifting because the motion is across our sky.";
   } else {
-    id("wb-scale").textContent="Magnified · µas = microarcseconds";
+    const start=300+125*10/pc;
+    id("wb-start-ring").setAttribute("cx",start);
+    id("wb-start-ring").setAttribute("cy",177);
+    id("wb-start-label").setAttribute("x",start);
     id("wb-ruler").textContent=fmt(model.angular*pc/10*100/125)+" µas";
     id("wb-lesson").textContent=(!tilt?"Face-on, the star traces a circle. The radial velocity signal disappears.":tilt===90?"Edge-on, the path collapses to a line. The radial velocity signal is strongest.":"The tilted circle looks like an ellipse from here.")+" Double the distance to halve the apparent motion.";
     trail.forEach((dot,i)=>{
@@ -155,6 +211,16 @@ plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId)) scrub(e);};
 angle.oninput=distance.oninput=draw;
 id("wobble-face").onclick=()=>{ angle.value=0; draw(); };
 id("wobble-edge").onclick=()=>{ angle.value=90; draw(); };
+id("wb-face-demo").onclick=()=>{
+  stop();
+  const alreadyFaceOn=angle.valueAsNumber===0;
+  angle.value=0;
+  time.value=1000;
+  if (alreadyFaceOn) choose(method==="velocity"?"astrometry":"velocity");
+  else draw();
+  id("wb-announcement").textContent=id("wb-finding-title").textContent+". "+id("wb-finding").textContent;
+  id("play").scrollIntoView({block:"start"});
+};
 id("wb-compare").onclick=()=>{
   choose(method==="velocity"?"astrometry":"velocity");
   id("method-"+method).focus({preventScroll:true});
@@ -165,7 +231,7 @@ function reset() {
   stop();
   const requested=params.get("wobble") || params.get("transit");
   world.value=Object.hasOwn(data.worlds,requested)||Object.hasOwn(examples,requested)?requested:world.options[0].value;
-  time.value=85; angle.value=60; distance.value=10;
+  time.value=0; angle.value=60; distance.value=10;
   draw();
 }
 id("wobble-reset").onclick=()=>{ reset(); setQuery("wobble",world.value); };
