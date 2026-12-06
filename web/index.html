@@ -125,8 +125,8 @@
             <h3 id="wb-observation"></h3>
             <p class="wb-hint" id="wb-hint"></p>
             <div id="wb-spectrum" aria-hidden="true">
-              <div class="wb-key"><span>← Blue end</span><span>Red end →</span></div>
-              <div class="wb-strip"><span>Reference · star at rest</span><div class="wb-band"><i></i></div></div>
+              <div class="wb-key"><span>← Higher frequency</span><span>Lower frequency →</span></div>
+              <div class="wb-strip"><span>Reference · one dark line at 550 nm</span><div class="wb-band"><i></i></div></div>
               <div class="wb-strip"><span id="wb-now"></span><div class="wb-band"><i id="wb-lines"></i></div></div>
               <div class="wb-key"><span>One dark line shown</span><span>Shift enlarged</span></div>
             </div>
@@ -139,6 +139,7 @@
                   <g fill="#fff"><circle cx="84" cy="85" r="8"/><circle cx="527" cy="238" r="8"/></g>
                   <text x="22" y="53">Reference</text><text x="465" y="280">Reference</text>
                   <g id="wb-trail"></g>
+                  <line id="wb-gap" y1="177" stroke="#ffcd76" stroke-width="3" stroke-dasharray="9 4"/>
                   <circle id="wb-start-ring" r="23" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
                   <text id="wb-start-label" y="126" text-anchor="middle">Start</text>
                   <g id="wb-target"><use href="#wb-star" transform="scale(.55)"/><circle r="18" fill="none" stroke="#ffd887" stroke-width="1.5"/></g>
@@ -147,6 +148,11 @@
                   <text x="530" y="313" text-anchor="middle" id="wb-ruler"></text>
                 </g>
               </svg>
+            </div>
+            <div class="wb-meter">
+              <strong id="wb-signal"></strong>
+              <span id="wb-scale"></span>
+              <a id="wb-how"></a>
             </div>
             <div id="wb-announcement" class="wb-sr" role="status"></div>
             <div class="wb-steps" role="group" aria-label="Compare three moments in the same orbit">
@@ -162,7 +168,19 @@
               <button id="wobble-run">Play orbit</button>
               <input type="range" min="0" max="1000" value="0" id="wobble-time" aria-label="Position in the orbit">
             </div>
-            <p class="wb-clue" id="wb-clue"></p>
+            <div class="wb-instrument" id="wb-spectrograph">
+              <h4>Inside a spectrograph</h4>
+              <p>A telescope collects starlight. A grating spreads it by wavelength and a camera records the spectrum. Gas in the star absorbs particular wavelengths, leaving dark lines. Astronomers compare many lines over many nights to measure the Doppler shift.</p>
+              <p>The display magnifies one line’s shift. The star can look the same colour to your eye. A picometre (pm) is a trillionth of a metre. One megahertz (MHz) means a million cycles per second.</p>
+              <a href="https://www.eso.org/sci/facilities/lasilla/instruments/harps.html" target="_blank" rel="noopener">See ESO’s HARPS spectrograph ↗</a>
+            </div>
+            <div class="wb-instrument" id="wb-camera">
+              <h4>How can a camera see such a tiny angle?</h4>
+              <p>Starlight spreads across several pixels. Measuring how much light falls on each lets astronomers estimate the centre of the spot to a fraction of a pixel. ESA’s Gaia spacecraft repeatedly scanned stars with two telescopes and a shared digital camera.</p>
+              <p>Astronomers combine scans, account for the star’s steady drift and the changing view as we orbit the Sun, then look for a repeating wobble. Some simulated shifts here are too small for Gaia to detect.</p>
+              <p>One degree contains 3,600 arcseconds. Divide one arcsecond into a million parts and each is one microarcsecond (µas). At the Moon’s average distance that angle spans about 1.86 mm.</p>
+              <a href="https://www.esa.int/media/gaia-s-observing-techniques" target="_blank" rel="noopener">See how ESA’s Gaia measured stars ↗</a>
+            </div>
             <button id="wb-face-demo"></button>
             <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
             <div class="wb-plot" aria-hidden="true">
@@ -232,8 +250,8 @@
             <p><a href="https://science.nasa.gov/resource/exoplanet-detection-radial-velocity-method/">NASA on radial velocity</a> · <a href="https://science.nasa.gov/resource/astrometry/">NASA on astrometry</a></p>
             <details><summary>What the two views measure</summary>
               <p>A planet and its star orbit their common centre of mass. We use a circular orbit, one planet and a stationary centre. Kepler’s third law sets their separation. The star’s orbital radius is that separation times the planet’s share of the total mass. The overhead diagram enlarges the star’s orbit and draws the bodies at illustrative sizes.</p>
-              <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. A gas in the star’s atmosphere absorbs particular wavelengths of light, leaving dark lines in a spectrum. We show one line and enlarge its shift. The illustration and graph rescale for each planet. Real measurements often combine many lines. The numerical wavelength shift uses a sample 550 nm line and the low-speed Doppler approximation.</p>
-              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The turquoise dots mark earlier positions of the same star at equal time intervals. The dashed ring marks its starting position. East is to the right and north is up. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
+              <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. A gas in the star’s atmosphere absorbs particular wavelengths of light, leaving dark lines in a spectrum. We show one line and enlarge its shift. The illustration and graph rescale for each planet. Real measurements often combine many lines. The numerical shifts in wavelength and frequency use a sample 550 nm line and the low-speed Doppler approximation.</p>
+              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The turquoise dots mark earlier positions of the same star at equal time intervals. The dashed ring marks its starting position. The gold line measures the straight gap from there. The Moon comparison uses a distance of 384,400 km. The graph below the camera explanation tracks only the east-west offset from the centre of the orbit. East is to the right and north is up. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
               <p>The archive choices use mass and period estimates from the same default solution. A minimum mass alone does not qualify. Follow the record for uncertainties. These choices do not indicate how a particular planet was discovered.</p>
             </details>
           </div>

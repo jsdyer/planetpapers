@@ -109,8 +109,15 @@ html:not(.transit-embed) #play:target:has(#wobble-panel:not([hidden]) #wobble-la
 #play .wb-steps button.wb-next{border:2px solid #ffcc88;color:#ffda9d}
 .wb-finding{margin:0 var(--pad);border-left:3px solid #ffbf72;padding:.45rem .75rem;background:#182036}
 .wb-finding strong{color:#ffda9d}
-#play .wb-finding p,#play .wb-clue{font-size:.95rem}
-#play .wb-clue{margin:0 var(--pad) .85rem;color:#b8f7ee}
+#play .wb-finding p{font-size:.95rem}
+.wb-meter{margin:.45rem var(--pad);padding:.55rem .75rem;border-radius:.4rem;background:#16253a;color:#dce8ff;font-size:.9rem;font-variant-numeric:tabular-nums}
+.wb-meter strong{display:block;color:#ffda9d;font-size:1rem}
+.wb-instrument{margin:1rem var(--pad);padding-top:.85rem;border-top:1px solid #37425a}
+#play .wb-instrument h4{margin:0;color:#b8f7ee;font-size:1.05rem}
+#play .wb-instrument p{font-size:.93rem;color:#d0daeb;margin:.4rem 0 .65rem}
+#play .wb-instrument a,#play #wb-how{color:#a1eee2}
+#wb-how{display:block;padding-top:.25rem}
+.wb-instrument{scroll-margin-top:1rem}
 .wb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:380px){#play .wb-steps button{font-size:.76rem}.wb-steps{gap:.2rem}}
 

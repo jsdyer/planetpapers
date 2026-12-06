@@ -25,6 +25,17 @@ export function sample(model,t) {
     north:-model.angular*y*model.flatten};
 }
 
+// First-order Doppler shift. The frequency change has the opposite sign
+// to the wavelength change. With wavelength in metres, v / wavelength is Hz.
+export function shiftMHz(velocity, wavelength=550) {
+  return -velocity*1000/wavelength;
+}
+
+// One microarcsecond in radians, projected at the mean lunar distance.
+export function lunarWidthMm(microarcseconds) {
+  return 384400e6*Math.tan(microarcseconds*Math.PI/(180*3600*1e6));
+}
+
 export function shiftNm(velocity, wavelength=550) {
   return wavelength*velocity/299792458;
 }

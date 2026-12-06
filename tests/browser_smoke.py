@@ -200,8 +200,13 @@ def main():
                 page.locator("#wobble-run").wait_for()
                 assert page.locator("#wb-spectrum").is_visible()
                 page.locator("#wb-first").click()
+                assert "higher frequency" in page.inner_text("#wb-signal")
+                assert "Frequency change +" in page.inner_text("#wb-scale")
+                assert page.locator("#wb-how").get_attribute("href") == "#wb-spectrograph"
                 assert "coming towards us" in page.locator("#wb-finding-title").inner_text()
                 page.locator("#wb-half").click()
+                assert "lower frequency" in page.inner_text("#wb-signal")
+                assert "Frequency change -" in page.inner_text("#wb-scale")
                 assert "moving away" in page.locator("#wb-finding-title").inner_text()
                 assert page.locator("#wobble-time").input_value() == "500"
                 page.locator("#wb-return").click()
@@ -215,8 +220,17 @@ def main():
                 assert dots.count() == 32
                 page.locator("#wb-first").click()
                 assert dots.count() == 0
+                assert page.inner_text("#wb-signal") == "0 µas from Start"
+                assert page.locator("#wb-how").get_attribute("href") == "#wb-camera"
+                assert "microarcsecond" in page.inner_text("#wb-hint")
+                assert "Gaia" in page.inner_text("#wb-camera")
                 page.locator("#wb-half").click()
                 assert dots.count() == 16
+                assert "Moon" in page.inner_text("#wb-scale")
+                gap = float(page.inner_text("#wb-signal").split()[0].replace(",",""))
+                peak = float(page.inner_text("#wb-peak").split()[0].replace(",",""))
+                assert abs(gap / peak - 2) < .002
+                assert page.locator("#wb-gap").get_attribute("x1") != page.locator("#wb-gap").get_attribute("x2")
                 assert "switched sides" in page.locator("#wb-finding-title").inner_text()
                 page.locator("#wb-face-demo").click()
                 assert page.locator("#method-velocity").get_attribute("aria-pressed") == "true"

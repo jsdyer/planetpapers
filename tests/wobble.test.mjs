@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {orbit, sample, shiftNm} from "../web/wobble-model.mjs";
+import {orbit, sample, shiftNm, shiftMHz, lunarWidthMm} from "../web/wobble-model.mjs";
 
 test("an Earth analogue produces about 9 cm/s and 0.3 microarcseconds at 10 pc",()=>{
   const m=orbit(1,365.25,90,10);
@@ -43,4 +43,17 @@ test("the three observations reverse, then repeat, except for the face-on Dopple
     assert.equal(start.velocity,end.velocity);
     assert.ok(tilt ? start.velocity<0 && half.velocity>0 : !start.velocity && !half.velocity);
   }
+});
+
+test("frequency and wavelength shift in opposite directions for the same line",()=>{
+  assert.equal(shiftMHz(-55),100);
+  assert.equal(shiftMHz(55),-100);
+  assert.equal(Math.abs(shiftMHz(0)),0);
+  assert.equal(shiftMHz(55,1100),-50);
+});
+
+test("an angle of one microarcsecond spans about 1.86 mm at lunar distance",()=>{
+  assert.equal(lunarWidthMm(0),0);
+  assert.ok(Math.abs(lunarWidthMm(1)-1.86368)<.0001);
+  assert.ok(Math.abs(lunarWidthMm(10)-18.6368)<.001);
 });

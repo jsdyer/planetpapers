@@ -1,8 +1,9 @@
-import {orbit, sample, shiftNm} from "./wobble-model.mjs";
+import {orbit, sample, shiftNm, shiftMHz, lunarWidthMm} from "./wobble-model.mjs";
 
 const id = key => document.getElementById(key);
 const fmt = n => Math.abs(n)<1e-12 ? "0" : n.toLocaleString("en-CA",{maximumSignificantDigits:4});
 const signed = n => (n>1e-12?"+":"")+fmt(n);
+const width = mm => mm>=1000 ? fmt(mm/1000)+" m" : mm>=10 ? fmt(mm/10)+" cm" : fmt(mm)+" mm";
 const params = new URLSearchParams(location.search);
 const world=id("wobble-world"), angle=id("wobble-angle"), distance=id("wobble-distance");
 const time=id("wobble-time"), run=id("wobble-run");
@@ -82,9 +83,12 @@ function tell(t,p) {
   id("wb-finding-title").textContent="Day "+fmt(days*t)+" · "+title;
   if (id("wb-finding").textContent!==explanation) id("wb-finding").textContent=explanation;
 }
+function announce() {
+  id("wb-announcement").textContent=id("wb-finding-title").textContent+". "+id("wb-finding").textContent+" "+id("wb-signal").textContent+". "+id("wb-scale").textContent;
+}
 for (const [key,phase] of steps) id(key).onclick=()=>{
   stop(); move(phase);
-  id("wb-announcement").textContent=id("wb-finding-title").textContent+". "+id("wb-finding").textContent;
+  announce();
 };
 
 const chartY = p => method==="velocity" ? 63-53*p.velocity/model.speed : 63-53*p.x*10/distance.valueAsNumber;
@@ -105,21 +109,33 @@ function move(t) {
     id("wb-now").textContent="Same line in the star’s light · day "+fmt(days*t);
     value=signed(p.velocity)+" m/s";
     state=Math.abs(p.velocity)<1e-9?"No shift":p.velocity>0?"Away · redshift":"Towards us · blueshift";
-    id("wb-day").textContent="Day "+fmt(days*t)+" · A 550 nm line shifts by "+signed(shiftNm(p.velocity)*1000)+" pm (trillionths of a metre).";
+    id("wb-signal").textContent=!p.velocity?"Same wavelength and frequency":p.velocity<0?
+      "Blue shift · shorter waves, higher frequency":"Red shift · longer waves, lower frequency";
+    id("wb-scale").textContent="Wavelength change "+signed(shiftNm(p.velocity)*1000)+" pm · Frequency change "+signed(shiftMHz(p.velocity))+" MHz";
+    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph converts the shift into speed along our line of sight.";
   } else {
     const r=125*10/distance.valueAsNumber;
-    id("wb-target").setAttribute("transform",`translate(${300+r*p.x} ${177+r*p.y*model.flatten})`);
+    const targetX=300+r*p.x, targetY=177+r*p.y*model.flatten;
+    id("wb-target").setAttribute("transform",`translate(${targetX} ${targetY})`);
+    id("wb-gap").setAttribute("x1",300+r);
+    id("wb-gap").setAttribute("x2",targetX);
+    id("wb-gap").setAttribute("y2",targetY);
+    const gap=Math.hypot(model.angular-p.east,p.north);
+    id("wb-signal").textContent=fmt(gap)+" µas from Start";
+    id("wb-scale").textContent=gap?
+      "The gold line spans the same angle as "+width(lunarWidthMm(gap))+" seen at the Moon’s distance.":
+      "The star is in the starting ring. Choose Halfway to measure the gap.";
     trail.forEach((dot,i)=>dot.setAttribute("visibility",i/trail.length<t?"visible":"hidden"));
     value=signed(p.east)+" µas";
     state="North offset "+signed(p.north)+" µas";
-    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph follows left and right motion. One µas is one millionth of an arcsecond, a tiny angle on the sky.";
+    id("wb-day").textContent="Day "+fmt(days*t)+" · This graph measures left and right from the centre of the orbit. The gold line above measures the gap from Start.";
   }
   id("wb-value").textContent=value;
   id("wb-state").textContent=state;
   id("wb-cursor").setAttribute("transform","translate("+t*600+" 0)");
   id("wb-dot").setAttribute("cx",t*600);
   id("wb-dot").setAttribute("cy",chartY(p));
-  time.setAttribute("aria-valuetext","Day "+fmt(days*t)+". "+value+". "+state);
+  time.setAttribute("aria-valuetext","Day "+fmt(days*t)+". "+value+". "+state+". "+id("wb-signal").textContent);
 }
 
 function draw() {
@@ -130,13 +146,14 @@ function draw() {
   model=orbit(mass,days,tilt,pc);
   const rv=method==="velocity";
   id("wb-sky").hidden=rv;
-  id("wb-observation").textContent=rv?"Measure a shift in starlight":"Measure a change in position";
+  id("wb-observation").textContent=rv?"Read a telescope’s spectrograph":"Measure an angle with a telescope camera";
   id("wb-hint").textContent=rv?
-    "An instrument splits starlight into a rainbow. Gas in the star absorbs some light, leaving dark lines. In this simulation, compare one line with its usual position, marked by a white guide.":
-    "Astronomers measure the position of one star relative to others. In this simulation, follow the gold star. The motion is greatly enlarged.";
-  id("wb-clue").textContent=rv?
-    "The whole star can look the same colour to your eye. Tiny shifts in its dark lines tell us how fast it moves towards or away from us.":
-    "Even if the star never comes closer to us, it can still shift across our sky. That sideways motion is what astrometry measures.";
+    "A spectrograph spreads starlight into a rainbow and records it with a camera. Watch one dark line slide past the white guide as the light’s frequency changes.":
+    "A camera tracks the gold star against distant stars. Its apparent shift is a tiny angle. Imagine a 2 mm dot on the Moon. From Earth, it spans about one microarcsecond (µas).";
+  id("wb-how").href=rv?"#wb-spectrograph":"#wb-camera";
+  id("wb-how").textContent=rv?"How a spectrograph records this ↓":"How a camera measures µas ↓";
+  id("wb-spectrograph").hidden=!rv;
+  id("wb-camera").hidden=rv;
   id("wb-spectrum").hidden=!rv;
   id("wb-distance-label").hidden=rv;
   id("wb-inputs").textContent=fmt(mass)+" × Earth’s mass · "+fmt(days)+" days per orbit";
@@ -218,7 +235,7 @@ id("wb-face-demo").onclick=()=>{
   time.value=1000;
   if (alreadyFaceOn) choose(method==="velocity"?"astrometry":"velocity");
   else draw();
-  id("wb-announcement").textContent=id("wb-finding-title").textContent+". "+id("wb-finding").textContent;
+  announce();
   id("play").scrollIntoView({block:"start"});
 };
 id("wb-compare").onclick=()=>{
