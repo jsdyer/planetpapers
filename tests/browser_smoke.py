@@ -1,5 +1,6 @@
 """Exercise the built explorer at a project subpath in Chromium."""
 from functools import partial
+import json
 import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -174,6 +175,21 @@ def main():
                 assert not page.locator(".planet-dashboard").is_visible()
                 assert page.locator("#tr-paper").get_attribute("target") == "_blank"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                counts = json.loads((ROOT / "dist/data/discoveries.json").read_text())
+                def check_discovery(key, name):
+                    row = next(r for r in counts["methods"] if r["method"] == name)
+                    card = page.locator("[data-discovery]:visible")
+                    assert card.get_attribute("data-discovery") == key
+                    assert f'{row["count"]:,} of {counts["total"]:,}' in card.inner_text()
+                    share = row["count"]/counts["total"]
+                    assert card.locator("strong").inner_text() == (f"{share:.2%}" if share >= .0001 else "<0.01%")
+                    assert card.locator("a").all_text_contents() == [e["name"] for e in row["examples"]]
+                    assert page.locator("tr.current").get_attribute("data-row") == key
+                check_discovery("transit", "Transit")
+                page.locator(".discoveries summary").click()
+                assert page.locator(".discoveries tbody tr").count() == len(counts["methods"])
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator(".discoveries summary").click()
                 page.screenshot(path=str(screenshots / "mobile-transit.png"), full_page=True)
                 page.locator("#transit-miss").click()
                 assert page.locator("#tr-depth").inner_text() == "0%"
@@ -200,6 +216,10 @@ def main():
                 page.locator("#wobble-run").wait_for()
                 assert page.locator("#wb-spectrum").is_visible()
                 page.locator("#wb-first").click()
+                check_discovery("velocity", "Radial Velocity")
+                assert page.locator("#wb-vector").get_attribute("data-direction") == "left"
+                assert "Blueshift" in page.inner_text("#wb-colour")
+                assert page.inner_text("#wb-low") == "Blue"
                 assert "higher frequency" in page.inner_text("#wb-signal")
                 assert "Frequency change +" in page.inner_text("#wb-scale")
                 assert page.locator("#wb-how").get_attribute("href") == "#wb-spectrograph"
@@ -207,6 +227,8 @@ def main():
                 page.wait_for_url("**#wb-spectrograph", timeout=3000)
                 assert "coming towards us" in page.locator("#wb-finding-title").inner_text()
                 page.locator("#wb-half").click()
+                assert page.locator("#wb-vector").get_attribute("data-direction") == "right"
+                assert "Redshift" in page.inner_text("#wb-colour")
                 assert "lower frequency" in page.inner_text("#wb-signal")
                 assert "Frequency change -" in page.inner_text("#wb-scale")
                 assert "moving away" in page.locator("#wb-finding-title").inner_text()
@@ -217,6 +239,10 @@ def main():
                 assert page.locator("#wb-peak").inner_text() == "0 m/s"
                 page.locator("#wb-face-demo").click()
                 assert page.locator("#method-astrometry").get_attribute("aria-pressed") == "true"
+                check_discovery("astrometry", "Astrometry")
+                assert page.inner_text("#wb-high") == "Right"
+                assert "a" in page.locator("#wb-path").get_attribute("d")
+                assert "Right" in page.inner_text("#wb-state")
                 assert "full circle" in page.locator("#wb-finding").inner_text()
                 dots = page.locator('#wb-trail circle[visibility="visible"]')
                 assert dots.count() == 32
@@ -229,6 +255,8 @@ def main():
                 assert "microarcsecond" in page.inner_text("#wb-hint")
                 assert "Gaia" in page.inner_text("#wb-camera")
                 page.locator("#wb-half").click()
+                assert "Left" in page.inner_text("#wb-state")
+                assert float(page.locator("#wb-dot").get_attribute("cy")) > 63
                 assert dots.count() == 16
                 assert "Moon" in page.inner_text("#wb-scale")
                 gap = float(page.inner_text("#wb-signal").split()[0].replace(",",""))
@@ -248,6 +276,7 @@ def main():
                 page.locator("#wobble-face").click()
                 assert page.locator("#wb-peak").inner_text() == "0 m/s"
                 assert page.locator("#wb-state").inner_text() == "No shift"
+                assert page.locator("#wb-vector").get_attribute("data-direction") == "still"
                 page.locator("#wb-compare").click()
                 assert page.locator("#wobble-angle").input_value() == "0"
                 assert page.locator("#wobble-time").input_value() == "500"

@@ -13,12 +13,13 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 import zlib
 
+from discoveries import ENDPOINT, discoveries
 from records import slugs
 
 ROOT = Path(__file__).resolve().parents[1]
-ENDPOINT = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 PARAMETERS = ("pl_masse", "pl_rade", "pl_orbper", "pl_msinie")
-COLUMNS = ["pl_name", "hostname", "cb_flag", "pl_refname", "pl_pubdate", "default_flag", "rowupdate"]
+COLUMNS = ["pl_name", "hostname", "cb_flag", "pl_refname", "pl_pubdate", "default_flag", "rowupdate",
+           "discoverymethod", "disc_year"]
 for field in PARAMETERS:
     COLUMNS.extend(field + suffix for suffix in ("", "err1", "err2", "lim"))
 
@@ -130,6 +131,8 @@ def prepare(rows, out, previous_slugs=None):
             if factor:
                 ranking.append([name, round(factor, 4)])
     retrieved = datetime.now(timezone.utc).date().isoformat()
+    summary = discoveries(rows, retrieved)
+    (out / "discoveries.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     compress(out / "planet-slugs.json.gz", slugs(multi, previous_slugs))
     compress(out / "catalogue.json.gz", dict(names=multi, hosts=default_hosts(rows, multi), hosts_retrieved=retrieved, references=references, rankings=[sorted(r, key=lambda x: -x[1])[:20] for r in summaries]))
     for shard, planets_in_shard in shards.items():

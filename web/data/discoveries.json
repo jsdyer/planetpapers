@@ -1,0 +1,178 @@
+{
+  "retrieved": "2026-12-06",
+  "total": 6476,
+  "source": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+discoverymethod%2Ccount%28%2A%29+as+n+from+ps+where+default_flag%3D1+group+by+discoverymethod&format=csv&maxrec=200000",
+  "methods": [
+    {
+      "method": "Transit",
+      "count": 4801,
+      "examples": [
+        {
+          "name": "TRAPPIST-1 e",
+          "year": 2017,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20e"
+        },
+        {
+          "name": "Kepler-186 f",
+          "year": 2014,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186%20f"
+        }
+      ]
+    },
+    {
+      "method": "Radial Velocity",
+      "count": 1206,
+      "examples": [
+        {
+          "name": "51 Peg b",
+          "year": 1995,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Peg%20b"
+        },
+        {
+          "name": "Proxima Cen b",
+          "year": 2016,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Cen%20b"
+        }
+      ]
+    },
+    {
+      "method": "Microlensing",
+      "count": 296,
+      "examples": [
+        {
+          "name": "OGLE-2003-BLG-235L b",
+          "year": 2004,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/OGLE-2003-BLG-235L%20b"
+        },
+        {
+          "name": "OGLE-2005-BLG-071L b",
+          "year": 2005,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/OGLE-2005-BLG-071L%20b"
+        }
+      ]
+    },
+    {
+      "method": "Imaging",
+      "count": 99,
+      "examples": [
+        {
+          "name": "HR 8799 b",
+          "year": 2008,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799%20b"
+        },
+        {
+          "name": "PDS 70 b",
+          "year": 2018,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PDS%2070%20b"
+        }
+      ]
+    },
+    {
+      "method": "Transit Timing Variations",
+      "count": 29,
+      "examples": [
+        {
+          "name": "Kepler-19 c",
+          "year": 2011,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-19%20c"
+        },
+        {
+          "name": "Kepler-46 c",
+          "year": 2012,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-46%20c"
+        }
+      ]
+    },
+    {
+      "method": "Eclipse Timing Variations",
+      "count": 17,
+      "examples": [
+        {
+          "name": "DP Leo b",
+          "year": 2009,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/DP%20Leo%20b"
+        },
+        {
+          "name": "NN Ser c",
+          "year": 2010,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/NN%20Ser%20c"
+        }
+      ]
+    },
+    {
+      "method": "Orbital Brightness Modulation",
+      "count": 9,
+      "examples": [
+        {
+          "name": "KOI-55 b",
+          "year": 2011,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-55%20b"
+        },
+        {
+          "name": "KOI-55 c",
+          "year": 2011,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KOI-55%20c"
+        }
+      ]
+    },
+    {
+      "method": "Astrometry",
+      "count": 8,
+      "examples": [
+        {
+          "name": "Gaia-4 b",
+          "year": 2025,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Gaia-4%20b"
+        },
+        {
+          "name": "GJ 896 A b",
+          "year": 2022,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20896%20A%20b"
+        }
+      ]
+    },
+    {
+      "method": "Pulsar Timing",
+      "count": 8,
+      "examples": [
+        {
+          "name": "PSR B1257+12 c",
+          "year": 1992,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PSR%20B1257%2B12%20c"
+        },
+        {
+          "name": "PSR B1257+12 d",
+          "year": 1992,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/PSR%20B1257%2B12%20d"
+        }
+      ]
+    },
+    {
+      "method": "Pulsation Timing Variations",
+      "count": 2,
+      "examples": [
+        {
+          "name": "V0391 Peg b",
+          "year": 2007,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/V0391%20Peg%20b"
+        },
+        {
+          "name": "KIC 7917485 b",
+          "year": 2016,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/KIC%207917485%20b"
+        }
+      ]
+    },
+    {
+      "method": "Disk Kinematics",
+      "count": 1,
+      "examples": [
+        {
+          "name": "HD 97048 b",
+          "year": 2019,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2097048%20b"
+        }
+      ]
+    }
+  ]
+}

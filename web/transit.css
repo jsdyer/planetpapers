@@ -72,7 +72,7 @@ html:not(.transit-embed) #play:target:has(#transit-panel:not([hidden]) #transit-
 #wobble-panel .tr-settings label{margin:.45rem 0}
 #wobble-panel .tr-settings button{margin-top:.4rem}
 #play #wobble-run{background:#ffca87;color:#171323;min-width:6rem}
-#wb-spectrum,.wb-plot{margin:.8rem var(--pad) .2rem}
+#wb-spectrum,.wb-chart{margin:.8rem var(--pad) .2rem}
 #wb-spectrum>div{display:flex;align-items:center;gap:.5rem;margin:.25rem 0;font-size:.8rem}
 #wb-spectrum>div>span:first-child{min-width:3rem}
 .wb-band{flex:1;height:42px;background:linear-gradient(90deg,#7860ff,#438aff,#56cfed,#7dda79,#fff87f,#ffaf42,#ff515f);border-radius:3px;position:relative}
@@ -122,3 +122,45 @@ html:not(.transit-embed) #play:target:has(#wobble-panel:not([hidden]) #wobble-la
 @media(max-width:380px){#play .wb-steps button{font-size:.76rem}.wb-steps{gap:.2rem}}
 
 #play #wb-face-demo{margin:0 var(--pad) .8rem;color:#a5f5ea;border-color:#6dbcb7;max-width:calc(100% - 2 * var(--pad))}
+
+/* The moving line, its arrow and the graph use the same blue/red direction. */
+#wb-spectrum {--shift-colour:#fff}
+#wb-spectrum .wb-key b:first-child {color:#87caff}
+#wb-spectrum .wb-key b:last-child {color:#ff9d94;text-align:right}
+#wb-spectrum .wb-shift {height:12px;position:relative;margin:0}
+#wb-vector {position:absolute;height:3px;background:var(--shift-colour)}
+#wb-vector::after {content:"";position:absolute;right:0;top:50%;width:9px;height:9px;transform:translateY(-50%) rotate(45deg);border-right:3px solid var(--shift-colour);border-top:3px solid var(--shift-colour)}
+#wb-vector[data-direction=left]::after {right:auto;left:0;transform:translateY(-50%) rotate(225deg)}
+#wb-vector[data-direction=still] {visibility:hidden}
+#wb-spectrum #wb-colour {display:block;text-align:center;color:var(--shift-colour);font-size:1.07rem;font-weight:750}
+#wb-spectrum .wb-band {overflow:hidden}
+#wb-lines::before {box-shadow:0 0 0 2px white,0 0 0 5px var(--shift-colour)}
+#wobble-panel .tr-playback {padding-bottom:.25rem}
+#play #wobble-run {flex:none;max-width:58%}
+#wobble-panel .tr-reading {padding-top:.35rem}
+#play #wb-day {padding-bottom:.45rem;font-size:.82rem}
+.wb-plot {border-block:1px solid #303c57;background:#121b30}
+
+/* Keep real discoveries beside the method picker. The experiment below can
+   use a planet discovered a different way. */
+.discoveries {margin-top:.75rem;border-top:1px solid #45526d;padding-top:.55rem;font-size:.91rem}
+.discoveries strong {color:#ffd299;font-size:1.15rem;font-variant-numeric:tabular-nums}
+#play .discoveries details {margin-top:.25rem}
+.discoveries table {width:100%;border-collapse:collapse;margin:.7rem 0;font-variant-numeric:tabular-nums}
+.discoveries caption {text-align:left;color:#fff;padding:.5rem 0}
+.discoveries th,.discoveries td {padding:.5rem;text-align:left;border-bottom:1px solid #41506b;vertical-align:top;overflow-wrap:anywhere}
+.discoveries :is(td,th):is(:nth-child(2),:nth-child(3)) {text-align:right;white-space:nowrap}
+.discoveries th i {display:block;height:5px;margin-top:.25rem;background:#80e9da}
+.discoveries tr.current {background:#293953;color:#ffdb95}
+@media(max-width:640px) {
+ .discoveries table,.discoveries tbody,.discoveries caption {display:block}
+ .discoveries tr {display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ .discoveries th,.discoveries td {padding:.3rem .18rem;border:0}
+ .discoveries td:last-child {grid-column:1/-1;text-align:left;border-bottom:1px solid #41506b;padding-bottom:.5rem}
+ .discoveries thead th:last-child {display:none}
+}
+
+.wb-chart {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem}
+.wb-labels {display:flex;flex-direction:column;align-items:end;justify-content:space-between;font-size:.8rem;color:#b9c9df}
+#wb-spectrum:not([hidden]) ~ .wb-chart #wb-high {color:#ff978f}
+#wb-spectrum:not([hidden]) ~ .wb-chart #wb-low {color:#86caff}

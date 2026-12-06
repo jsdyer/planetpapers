@@ -10,8 +10,8 @@ const time=id("wobble-time"), run=id("wobble-run");
 const intro=id("method-intro");
 const messages={
   transit:intro.textContent,
-  velocity:"An unseen planet can tug its star towards us and away again. Look for that motion in the star’s light. Try Halfway, then Return.",
-  astrometry:"An unseen planet can tug its star from side to side. Look for that motion against two distant stars. Try Halfway, then Return."
+  velocity:"A planet can pull its star towards us, then away. Play the orbit. Watch a dark line in the starlight shift towards blue, then red, then blue again.",
+  astrometry:"A planet can make its star wobble. Play the orbit and watch the gold star swing from right to left and back. The graph records that same motion over time."
 
 };
 const examples={
@@ -91,6 +91,22 @@ for (const [key,phase] of steps) id(key).onclick=()=>{
   announce();
 };
 
+// The spectrum exaggerates a tiny wavelength change. The colour of the
+// marker encodes direction, and the dark line shows the size of the shift.
+function showShift(velocity) {
+  const fraction=velocity/model.speed;
+  const shift=45*fraction;
+  const colour=velocity<0?"#69baff":velocity>0?"#ff847b":"#f7f1da";
+  id("wb-spectrum").style.setProperty("--shift-colour",colour);
+  id("wb-lines").style.transform="translateX("+shift+"%)";
+  const arrow=id("wb-vector");
+  arrow.style.left=(50+Math.min(0,shift))+"%";
+  arrow.style.width=Math.abs(shift)+"%";
+  arrow.dataset.direction=velocity<0?"left":velocity>0?"right":"still";
+  id("wb-colour").textContent=velocity<0?"← Blueshift · coming towards us":
+    velocity>0?"Redshift · moving away →":"Aligned · no Doppler shift";
+  id("wb-dot").setAttribute("fill",colour);
+}
 const chartY = p => method==="velocity" ? 63-53*p.velocity/model.speed : 63-53*p.x*10/distance.valueAsNumber;
 function move(t) {
   t=Math.min(1,Math.max(0,t));
@@ -105,14 +121,14 @@ function move(t) {
   id("wb-motion").setAttribute("d",`M${x-30*p.y} ${y+30*p.x}l${-41*p.y} ${41*p.x}`);
   tell(t,p);
   if (method==="velocity") {
-    id("wb-lines").style.transform="translateX("+29*p.velocity/model.speed+"%)";
+    showShift(p.velocity);
     id("wb-now").textContent="Same line in the star’s light · day "+fmt(days*t);
     value=signed(p.velocity)+" m/s";
     state=Math.abs(p.velocity)<1e-9?"No shift":p.velocity>0?"Away · redshift":"Towards us · blueshift";
     id("wb-signal").textContent=!p.velocity?"Same wavelength and frequency":p.velocity<0?
       "Blue shift · shorter waves, higher frequency":"Red shift · longer waves, lower frequency";
     id("wb-scale").textContent="Wavelength change "+signed(shiftNm(p.velocity)*1000)+" pm · Frequency change "+signed(shiftMHz(p.velocity))+" MHz";
-    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph converts the shift into speed along our line of sight.";
+    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph converts the shift into speed. Positive means away and negative means towards us.";
   } else {
     const r=125*10/distance.valueAsNumber;
     const targetX=300+r*p.x, targetY=177+r*p.y*model.flatten;
@@ -127,8 +143,8 @@ function move(t) {
       "The star is in the starting ring. Choose Halfway to measure the gap.";
     trail.forEach((dot,i)=>dot.setAttribute("visibility",i/trail.length<t?"visible":"hidden"));
     value=signed(p.east)+" µas";
-    state="North offset "+signed(p.north)+" µas";
-    id("wb-day").textContent="Day "+fmt(days*t)+" · This graph measures left and right from the centre of the orbit. The gold line above measures the gap from Start.";
+    state=p.east>0?"Right of centre":p.east<0?"Left of centre":"In line with centre";
+    id("wb-day").textContent="Day "+fmt(days*t)+" · The graph rises as the star moves right and falls as it moves left. The gold line in the sky measures the gap from Start.";
   }
   id("wb-value").textContent=value;
   id("wb-state").textContent=state;
@@ -146,10 +162,13 @@ function draw() {
   model=orbit(mass,days,tilt,pc);
   const rv=method==="velocity";
   id("wb-sky").hidden=rv;
-  id("wb-observation").textContent=rv?"Read a telescope’s spectrograph":"Measure an angle with a telescope camera";
+  id("wb-observation").textContent=rv?"Watch the colour shift":"Watch the gold star wobble";
+  id("wb-curve").setAttribute("stroke",rv?"url(#wb-doppler)":"#78e6d9");
+  id("wb-dot").setAttribute("fill","#ffcb82");
+  if (!frame) run.textContent=rv?"▶ Play colour shift":"▶ Play wobble";
   id("wb-hint").textContent=rv?
-    "A spectrograph spreads starlight into a rainbow and records it with a camera. Watch one dark line slide past the white guide as the light’s frequency changes.":
-    "A camera tracks the gold star against distant stars. Its apparent shift is a tiny angle. Imagine a 2 mm dot on the Moon. From Earth, it spans about one microarcsecond (µas).";
+    "Compare the dark line with the white guide. We magnify the shift towards blue or red so you can see it. The star itself would look the same colour.":
+    "The white stars stay fixed. The dashed path shows the predicted wobble. A camera measures the tiny angle in microarcseconds (µas). We enlarge the motion here.";
   id("wb-how").href=rv?"#wb-spectrograph":"#wb-camera";
   id("wb-how").textContent=rv?"How a spectrograph records this ↓":"How a camera measures µas ↓";
   id("wb-spectrograph").hidden=!rv;
@@ -161,8 +180,10 @@ function draw() {
   id("wb-distance").textContent=pc+" parsecs";
   angle.setAttribute("aria-valuetext",id("wb-angle-label").textContent);
   distance.setAttribute("aria-valuetext",id("wb-distance").textContent);
-  id("wb-unit").textContent=rv?"Radial velocity · negative means towards us":"East (+) or west (−) of centre";
-  id("wb-chart-label").textContent=rv?"Velocity · away is up":"Position · east is up";
+  id("wb-unit").textContent=rv?"Radial velocity · negative means towards us":"Sideways wobble · angle from centre";
+  id("wb-high").textContent=rv?"Red":"Right";
+  id("wb-low").textContent=rv?"Blue":"Left";
+  id("wb-chart-label").textContent=rv?"Doppler shift over time":"Wobble over time";
   id("wb-peak-label").textContent=rv?"Peak radial speed":"Maximum east offset";
   id("wb-peak").textContent=rv?fmt(model.amplitude)+" m/s":fmt(model.angular)+" µas";
   id("wb-compare").textContent=rv?"See this orbit in astrometry":"See this orbit in radial velocity";
@@ -186,6 +207,10 @@ function draw() {
     id("wb-start-label").setAttribute("x",start);
     id("wb-ruler").textContent=fmt(model.angular*pc/10*100/125)+" µas";
     id("wb-lesson").textContent=(!tilt?"Face-on, the star traces a circle. The radial velocity signal disappears.":tilt===90?"Edge-on, the path collapses to a line. The radial velocity signal is strongest.":"The tilted circle looks like an ellipse from here.")+" Double the distance to halve the apparent motion.";
+    const rx=start-300, ry=rx*model.flatten;
+    id("wb-path").setAttribute("d",ry?
+      `M${start},177a${rx},${ry} 0 1,1 ${-2*rx},0a${rx},${ry} 0 1,1 ${2*rx},0`:
+      `M${start},177H${300-rx}`);
     trail.forEach((dot,i)=>{
       const p=sample(model,i/trail.length), scale=125*10/pc;
       dot.setAttribute("cx",300+scale*p.x);
@@ -200,7 +225,7 @@ function draw() {
 function stop() {
   cancelAnimationFrame(frame);
   frame=0;
-  run.textContent="Play orbit";
+  run.textContent=method==="velocity"?"▶ Play colour shift":"▶ Play wobble";
 }
 run.onclick=()=>{
   if (frame) { stop(); run.textContent="Resume"; return; }
@@ -283,6 +308,8 @@ function choose(next,write=true) {
   method=next;
   for (const key of Object.keys(messages)) id("method-"+key).setAttribute("aria-pressed",String(key===method));
   intro.textContent=messages[method];
+  for (const item of document.querySelectorAll("[data-discovery]")) item.hidden=item.dataset.discovery!==method;
+  for (const row of document.querySelectorAll("[data-row]")) row.classList.toggle("current",row.dataset.row===method);
   id("transit-panel").hidden=method!=="transit";
   id("wobble-panel").hidden=method==="transit";
   if (write) setQuery("method",method==="transit"?null:method);

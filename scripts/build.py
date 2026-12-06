@@ -48,6 +48,51 @@ def metadata(root=ROOT):
     return tool
 
 
+def discovery_panel(data):
+    """Render even the small discovery classes, including examples outside the profile directory."""
+    modes = {"Transit": "transit", "Radial Velocity": "velocity", "Astrometry": "astrometry"}
+    total, methods = data["total"], data["methods"]
+    if not total or sum(row["count"] for row in methods) != total:
+        raise ValueError("Discovery counts do not match the archive total")
+    date = escape(data["retrieved"])
+    cards, rows = [], []
+    for row in methods:
+        method, count = escape(row["method"]), row["count"]
+        key = modes.get(method, "")
+        fraction = count / total
+        share = f"{fraction:.2%}" if fraction >= .0001 else "&lt;0.01%"
+        examples = " · ".join(
+            f'<a href="{escape(item["url"])}" target="_blank" rel="noopener">{escape(item["name"])}</a> ({int(item["year"])})'
+            for item in row["examples"]
+        )
+        if key:
+            hide = "" if key == "transit" else " hidden"
+            cards.append(
+                f'<div data-discovery="{key}"{hide}><p><strong>{share}</strong> of confirmed planets '
+                f'were discovered by {method.lower()} ({count:,} of {total:,}).</p>'
+                + (f'<p>Examples · {examples}</p>' if examples else "") + '</div>'
+            )
+        rows.append(
+            f'<tr data-row="{key}"><th scope="row">{method}<i aria-hidden="true" style="width:{fraction:.6%}"></i></th>'
+            f'<td>{count:,}</td><td>{share}</td><td>{examples}</td></tr>'
+        )
+    if len(cards) != len(modes):
+        raise ValueError("Missing a simulated discovery method")
+    return (
+        '<div class="discoveries">' + "".join(cards)
+        + f'<details><summary>Compare all {len(rows)} discovery methods · NASA archive, {date}</summary>'
+        + '<p>Each planet counts once, under the discovery method listed by the NASA Exoplanet Archive. '
+        'Other methods may have helped confirm it or measure its properties. Examples link to real discoveries. '
+        'You can model the signal with different planets below.</p>'
+        '<table><caption>Discovery share among all confirmed planets in the archive</caption>'
+        '<thead><tr><th>Method</th><th>Planets</th><th>Share</th><th>Examples and discovery years</th></tr></thead>'
+        '<tbody>' + "".join(rows) + '</tbody></table>'
+        f'<p>Percentages are rounded. <a href="{escape(data["source"])}" target="_blank" rel="noopener">'
+        'Get current counts from NASA (CSV)</a> · <a href="./data/discoveries.json" target="_blank" rel="noopener">'
+        'View the saved counts and examples (JSON)</a></p></details></div>'
+    )
+
+
 def install(stage, output):
     if not output.exists():
         stage.rename(output)
@@ -96,6 +141,8 @@ def build(root=ROOT):
             if placeholder not in page:
                 raise ValueError(f"Missing template placeholder: {placeholder}")
             page = page.replace(placeholder, escape(tool[key], quote=True))
+        discoveries = json.loads((stage / "data/discoveries.json").read_text(encoding="utf-8"))
+        page = page.replace("{{DISCOVERIES}}", discovery_panel(discoveries))
         page = page.replace("{{HOME_CLOCK}}", home_clock(stage))
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")

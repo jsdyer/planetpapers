@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Planet Papers · Find exoplanets by transit, radial velocity and astrometry</title>
-  <meta name="description" content="Simulate three ways to find an exoplanet. See a transit, Doppler shift or stellar wobble. Explore published measurements from the NASA Exoplanet Archive.">
+  <meta name="description" content="See how many planets each method discovered. Simulate a transit, a redshift and blueshift, or a star’s wobble. Explore NASA Exoplanet Archive measurements.">
   <link rel="canonical" href="https://coolcode.ca/planetpapers/">
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
@@ -52,6 +52,7 @@
           <button id="method-astrometry" aria-pressed="false" aria-controls="wobble-panel">Astrometry</button>
         </div>
         <p id="method-intro">Drag a planet across a model star. A distant telescope would see one point of light dim and brighten. That dip can reveal a hidden planet.</p>
+        {{DISCOVERIES}}
       </div>
       <div id="transit-panel">
       <p id="transit-loading" role="status"><span>Loading planet sizes…</span></p>
@@ -125,10 +126,11 @@
             <h3 id="wb-observation"></h3>
             <p class="wb-hint" id="wb-hint"></p>
             <div id="wb-spectrum" aria-hidden="true">
-              <div class="wb-key"><span>← Higher frequency</span><span>Lower frequency →</span></div>
+              <div class="wb-key"><b>← Blue · towards us</b><b>Red · away →</b></div>
               <div class="wb-strip"><span>Reference · one dark line at 550 nm</span><div class="wb-band"><i></i></div></div>
               <div class="wb-strip"><span id="wb-now"></span><div class="wb-band"><i id="wb-lines"></i></div></div>
-              <div class="wb-key"><span>One dark line shown</span><span>Shift enlarged</span></div>
+              <div class="wb-shift"><i id="wb-vector"></i></div>
+              <div id="wb-colour"></div>
             </div>
             <div class="wb-scene" id="wb-sky">
               <svg viewBox="0 0 600 354" aria-hidden="true">
@@ -138,10 +140,13 @@
                   <path d="M300 22V332M125 177H475" stroke="#8190aa" stroke-dasharray="4 5"/>
                   <g fill="#fff"><circle cx="84" cy="85" r="8"/><circle cx="527" cy="238" r="8"/></g>
                   <text x="22" y="53">Reference</text><text x="465" y="280">Reference</text>
+                  <path id="wb-path" fill="none" stroke="#83eee1" stroke-opacity=".72" stroke-dasharray="7 6" stroke-width="2.5"/>
+                  <path d="M291 177H309M300 168V186" stroke="#fff" stroke-width="3"/>
+                  <text x="28" y="184">Left</text><text x="570" y="184" text-anchor="end">Right</text>
                   <g id="wb-trail"></g>
                   <line id="wb-gap" y1="177" stroke="#ffcd76" stroke-width="3" stroke-dasharray="9 4"/>
                   <circle id="wb-start-ring" r="23" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
-                  <text id="wb-start-label" y="126" text-anchor="middle">Start</text>
+                  <text id="wb-start-label" y="132" text-anchor="middle">Start</text>
                   <g id="wb-target"><use href="#wb-star" transform="scale(.55)"/><circle r="18" fill="none" stroke="#ffd887" stroke-width="1.5"/></g>
                   <text x="16" y="330">Motion enlarged</text>
                   <path d="M480 321v9h100v-9" fill="none" stroke="white" stroke-width="2"/>
@@ -149,6 +154,27 @@
                 </g>
               </svg>
             </div>
+            <div class="tr-playback">
+              <button id="wobble-run">Play orbit</button>
+              <input type="range" min="0" max="1000" value="0" id="wobble-time" aria-label="Position in the orbit">
+            </div>
+            <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
+            <div class="wb-chart">
+              <div class="wb-labels" aria-hidden="true"><b id="wb-high"></b><span>0</span><b id="wb-low"></b></div>
+              <div class="wb-plot" aria-hidden="true">
+                <svg viewBox="0 0 600 126" preserveAspectRatio="none">
+                  <path d="M0 63H600" stroke="#b8c7da" stroke-dasharray="6 5"/>
+                  <defs><linearGradient id="wb-doppler" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="116">
+                    <stop stop-color="#ff6861"/><stop offset=".5" stop-color="#f6f0de"/><stop offset="1" stop-color="#55acff"/>
+                  </linearGradient></defs>
+                  <path id="wb-curve" fill="none" stroke="#78e6d9" stroke-width="3.5"/>
+                  <path id="wb-cursor" d="M0 0V126" stroke="#ffcb82" stroke-width="2"/>
+                  <circle id="wb-dot" r="7" fill="#ffcb82" stroke="#fff" stroke-width="2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="tr-ticks"><span>Start</span><span id="wb-chart-label"></span><span>One orbit</span></div>
+            <p class="tr-tip" id="wb-day"></p>
             <div class="wb-meter">
               <strong id="wb-signal"></strong>
               <span id="wb-scale"></span>
@@ -164,10 +190,6 @@
               <strong id="wb-finding-title"></strong>
               <p id="wb-finding"></p>
             </div>
-            <div class="tr-playback">
-              <button id="wobble-run">Play orbit</button>
-              <input type="range" min="0" max="1000" value="0" id="wobble-time" aria-label="Position in the orbit">
-            </div>
             <div class="wb-instrument" id="wb-spectrograph">
               <h4>Inside a spectrograph</h4>
               <p>A telescope collects starlight. A grating spreads it by wavelength and a camera records the spectrum. Gas in the star absorbs particular wavelengths, leaving dark lines. Astronomers compare many lines over many nights to measure the Doppler shift.</p>
@@ -182,17 +204,6 @@
               <a href="https://www.esa.int/media/gaia-s-observing-techniques" target="_blank" rel="noopener">See how ESA’s Gaia measured stars ↗</a>
             </div>
             <button id="wb-face-demo"></button>
-            <div class="tr-reading"><span><span id="wb-unit"></span><strong id="wb-value"></strong></span><span id="wb-state"></span></div>
-            <div class="wb-plot" aria-hidden="true">
-              <svg viewBox="0 0 600 126" preserveAspectRatio="none">
-                <path d="M0 63H600" stroke="#b8c7da" stroke-dasharray="6 5"/>
-                <path id="wb-curve" fill="none" stroke="#78e6d9" stroke-width="3.5"/>
-                <path id="wb-cursor" d="M0 0V126" stroke="#ffcb82" stroke-width="2"/>
-                <circle id="wb-dot" r="7" fill="#ffcb82"/>
-              </svg>
-            </div>
-            <div class="tr-ticks"><span>Start</span><span id="wb-chart-label"></span><span>One orbit</span></div>
-            <p class="tr-tip" id="wb-day"></p>
           </div>
           <div class="tr-settings">
             <h3>What could cause that?</h3>
@@ -251,7 +262,7 @@
             <details><summary>What the two views measure</summary>
               <p>A planet and its star orbit their common centre of mass. We use a circular orbit, one planet and a stationary centre. Kepler’s third law sets their separation. The star’s orbital radius is that separation times the planet’s share of the total mass. The overhead diagram enlarges the star’s orbit and draws the bodies at illustrative sizes.</p>
               <p>Radial velocity measures motion along our line of sight. The maximum speed in that direction is the star’s orbital speed times the sine of the viewing angle. A gas in the star’s atmosphere absorbs particular wavelengths of light, leaving dark lines in a spectrum. We show one line and enlarge its shift. The illustration and graph rescale for each planet. Real measurements often combine many lines. The numerical shifts in wavelength and frequency use a sample 550 nm line and the low-speed Doppler approximation.</p>
-              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The turquoise dots mark earlier positions of the same star at equal time intervals. The dashed ring marks its starting position. The gold line measures the straight gap from there. The Moon comparison uses a distance of 384,400 km. The graph below the camera explanation tracks only the east-west offset from the centre of the orbit. East is to the right and north is up. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
+              <p>Astrometry measures position against other stars. One astronomical unit seen from one parsec spans one arcsecond. We show millionths of an arcsecond (µas). The dashed turquoise path predicts one orbit. The brighter dots mark earlier positions of the same star at equal time intervals. The dashed ring marks its starting position. The gold line measures the straight gap from there. The Moon comparison uses a distance of 384,400 km. The graph above tracks only the east-west offset from the centre of the orbit. East is to the right and north is up. The grid zoom resets for each planet, then stays fixed as you change distance. Reference stars are illustrative. The model omits parallax, drift, other companions and measurement noise.</p>
               <p>The archive choices use mass and period estimates from the same default solution. A minimum mass alone does not qualify. Follow the record for uncertainties. These choices do not indicate how a particular planet was discovered.</p>
             </details>
           </div>
