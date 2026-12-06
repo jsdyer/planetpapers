@@ -17,6 +17,32 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_webb(page, home):
+    page.goto(home+'webb-observing-time/')
+    page.wait_for_selector('#amount')
+    assert page.inner_text('#amount')=='$100,000'
+    page.click('[data-example=large]')
+    assert page.inner_text('#amount')=='$250,000'
+    page.select_option('#role','other')
+    assert page.inner_text('#amount')=='$35,000'
+    assert '$215,000' in page.inner_text('#compare')
+    page.click('[data-example=archive]')
+    page.select_option('#role','lead')
+    assert page.inner_text('#amount')=='$60,000'
+    for key,amount in [('legacy','$120,000'),('survey','$60,000'),('very-small','$60,000'),('small','$85,000')]:
+        page.select_option('#size',key)
+        assert page.inner_text('#amount')==amount
+    page.goto(page.locator('#share').get_attribute('href'))
+    page.reload()
+    page.wait_for_selector('#amount')
+    assert page.input_value('#size')=='small'
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_role('link',name='Explore TRAPPIST-1 e').click()
+    page.locator('a[href*="webb-observing-time"]').click()
+    page.wait_for_selector('#amount')
+    assert page.input_value('#size')=='regular'
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -296,6 +322,10 @@ def main():
                 assert page.locator("#wobble-world").input_value() == "TRAPPIST-1 e"
                 assert page.locator("#method-velocity").get_attribute("aria-pressed") == "true"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                for width in (320,1200):
+                    page.set_viewport_size({"width":width,"height":850})
+                    check_webb(page,home)
+                page.screenshot(path=str(screenshots/"webb.png"),full_page=True)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")

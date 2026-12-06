@@ -299,6 +299,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     if overview:
         play = '../../../?' + urlencode({'transit': name}) + '#play'
         body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
+    if name == 'HD 189733 b' or name.startswith('TRAPPIST-1 '):
+        example = 'clouds' if name == 'HD 189733 b' else 'archive'
+        body += '<p>' + link('../../../webb-observing-time/?example='+example, 'Explore Webb observing time and Canadian research grants for this system') + '</p>'
     if measured_mass(period_row):
         def method_link(method, label):
             return link('../../../?' + urlencode({'method': method, 'wobble': name}) + '#play', label)
@@ -494,6 +497,8 @@ def publish(stage):
     body += (f'</ul><p>Each profile compares at least three dated sources reporting the same measurement, including two different central values. '
              f'One-sided bounds appear separately. The {link("../", "interactive explorer")} includes all {len(names):,} multi-source planets.</p>'
              f'<p>NASA Exoplanet Archive snapshot retrieved {escape(info["retrieved"])}.</p>')
+    body += '<p><a href="../webb-observing-time/">Who gets Webb observing time and Canadian research funding?</a></p>'
+    paths.append('webb-observing-time/')
     path = 'records/'
     write(path, html_page(path, 'Published exoplanet measurements by planet', f'Compare measurements for {len(records):,} exoplanets. See the values, uncertainties and papers behind each comparison.', 'Published exoplanet measurements', body))
     if len(paths) > 50000:

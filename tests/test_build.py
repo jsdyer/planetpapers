@@ -45,6 +45,10 @@ class BuildTests(unittest.TestCase):
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locations = [el.text for el in ET.parse(site / "sitemap.xml").findall("s:url/s:loc", namespace)]
         self.assertEqual(len(locations), len(set(locations)))
+        self.assertIn(base+"webb-observing-time/", locations)
+        locations.remove(base+"webb-observing-time/")
+        for slug in ("hd-189733-b", "trappist-1-e"):
+            self.assertIn("webb-observing-time/?example=", (site / "records/planets" / slug / "index.html").read_text())
         self.assertTrue(all(url.startswith(base+"records/") for url in locations))
         expected = {url[len(base):] for url in locations} - {""}
         catalogue = json.loads((site / "data/catalogue.json").read_text())

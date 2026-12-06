@@ -1,11 +1,13 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Find a planet by a dip in light, a Doppler shift or a wobbling star. Compare orbits and published measurements with links to the original papers.",
+  "description": "Find a planet by a dip in light, a Doppler shift or a wobbling star. Compare orbits and published measurements with links to the original papers. Explore Webb observing time and Canadian research grants.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
     "astronomy",
+    "James Webb Space Telescope",
+    "Canadian research grants",
     "NASA",
     "uncertainty",
     "research",

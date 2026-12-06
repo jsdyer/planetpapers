@@ -6,9 +6,14 @@
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
 In Catch a planet, simulate a dip in brightness, a dark line shifting towards blue and red, or a star wobbling against distant stars. Play an orbit and follow the dot on the graph. Compare discovery counts, percentages and real examples for every method in the NASA archive.
+Compare Canadian research grant ceilings by role and project type. Explore Webb Cycle 5 observing time through a proposed orbit of HD 189733 b and archived TRAPPIST-1 observations.
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
+
+## Webb observing time
+
+[Explore Cycle 5](https://coolcode.ca/planetpapers/webb-observing-time/). This fixed historical example is separate from the monthly planetary measurements. For each new cycle manually compare the linked CSA funding call (sections 3 and 6), STScI selection totals and individual programs. Keep the cycle, source links, role limits, static table, bar scale, examples, linked profile names and browser tests together. The tool uses assigned categories because the two sources describe the exact hour boundaries differently. Grants illustrate ceilings only. The 100 tiles round approved primary hours to the nearest percent. Comparison URLs contain the example, category and role.
 
 ## Coverage and sources
 
