@@ -1,7 +1,7 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Find a planet by a dip in light, a Doppler shift or a wobbling star. Compare orbits and published measurements with links to the original papers. Explore Webb observing time and Canadian research grants.",
+  "description": "Try five ways to find a planet. Cut the glare in a telescope image, track early and late transits, or simulate a dip, a Doppler shift and a wobble. Compare published measurements and explore Webb observing time and Canadian research grants.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
@@ -15,7 +15,12 @@
     "light curve",
     "radial velocity",
     "Doppler shift",
-    "astrometry"
+    "astrometry",
+    "direct imaging",
+    "coronagraph",
+    "transit timing variations",
+    "Kepler-19",
+    "PDS 70"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",

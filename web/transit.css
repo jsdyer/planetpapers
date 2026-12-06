@@ -164,3 +164,20 @@ html:not(.transit-embed) #play:target:has(#wobble-panel:not([hidden]) #wobble-la
 .wb-labels {display:flex;flex-direction:column;align-items:end;justify-content:space-between;font-size:.8rem;color:#b9c9df}
 #wb-spectrum:not([hidden]) ~ .wb-chart #wb-high {color:#ff978f}
 #wb-spectrum:not([hidden]) ~ .wb-chart #wb-low {color:#86caff}
+
+/* Two fixed observations alongside the interactive orbit models. */
+#play .observations:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(16rem,1fr);margin:0;padding:0;border:0}
+.observations [hidden]{display:none}
+.observations h3{color:#fff;margin:0 0 .4rem;font:650 1.23rem/1.3 system-ui}
+.observations p+h3{margin-top:1.25rem}
+.obs-controls{padding:var(--pad)}
+.obs-controls label{display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;color:#fff}
+.obs-controls label span{color:#91f0df;font-weight:500}
+#play .observations .credit{font-size:.83rem;color:#cad5e6;margin-top:.85rem}
+.photo{position:relative;max-width:31rem;margin:auto;background:black}
+.photo img{display:block;width:100%;height:auto}
+.photo svg,#glare{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#glare{background:radial-gradient(circle at 49.6% 48.6%,#fff 0 16%,#fffbdc 19%,#ffe597e8 25%,#ffa75266 37%,transparent 61%)}
+#play #mask-star{background:#ffca8b;color:#151e32}
+#timing-plot{display:block;width:100%;margin:.9rem 0;touch-action:pan-y;cursor:ew-resize}
+@media(max-width:680px){#play .observations:not([hidden]){grid-template-columns:minmax(0,1fr)}}

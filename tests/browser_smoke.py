@@ -322,6 +322,36 @@ def main():
                 assert page.locator("#wobble-world").input_value() == "TRAPPIST-1 e"
                 assert page.locator("#method-velocity").get_attribute("aria-pressed") == "true"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.goto(home + "?method=imaging#play")
+                page.locator("#mask-star").wait_for()
+                check_discovery("imaging", "Imaging")
+                page.locator("#mask-star").click()
+                page.wait_for_function("document.querySelector('.photo img').naturalWidth===1280")
+                assert page.locator("#glare").evaluate("e=>e.style.opacity") == "0"
+                page.locator("#point-planet").click()
+                assert page.locator("#finder-ring").is_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator("#imaging-panel").screenshot(path=str(screenshots/"imaging.png"))
+                page.locator("#glare-level").press("Home")
+                assert not page.locator("#finder-ring").is_visible()
+                page.locator("#method-timing").click()
+                assert "method=timing" in page.url
+                page.reload()
+                page.locator("#timing-index").wait_for()
+                check_discovery("timing", "Transit Timing Variations")
+                assert page.locator("#timing-dots circle").count() == 66
+                assert page.locator("#timing-result").inner_text() == "6.9 min late"
+                page.locator('[data-crossing="17"]').click()
+                assert page.locator("#timing-result").inner_text() == "4.8 min early"
+                page.locator('[data-crossing="51"]').click()
+                assert "On time" in page.locator("#timing-result").inner_text()
+                page.locator("#timing-index").press("End")
+                assert page.locator("#timing-number").inner_text() == "Transit 72"
+                page.locator("#timing-plot").click(position={"x":5,"y":55})
+                assert page.locator("#timing-number").inner_text() == "Transit 1"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.set_viewport_size({"width":1200,"height":900})
+                page.locator("#timing-panel").screenshot(path=str(screenshots/"timing.png"))
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":850})
                     check_webb(page,home)

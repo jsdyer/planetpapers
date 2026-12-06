@@ -50,7 +50,8 @@ def metadata(root=ROOT):
 
 def discovery_panel(data):
     """Render even the small discovery classes, including examples outside the profile directory."""
-    modes = {"Transit": "transit", "Radial Velocity": "velocity", "Astrometry": "astrometry"}
+    modes = {"Transit": "transit", "Radial Velocity": "velocity", "Astrometry": "astrometry",
+             "Imaging": "imaging", "Transit Timing Variations": "timing"}
     total, methods = data["total"], data["methods"]
     if not total or sum(row["count"] for row in methods) != total:
         raise ValueError("Discovery counts do not match the archive total")
@@ -77,13 +78,13 @@ def discovery_panel(data):
             f'<td>{count:,}</td><td>{share}</td><td>{examples}</td></tr>'
         )
     if len(cards) != len(modes):
-        raise ValueError("Missing a simulated discovery method")
+        raise ValueError("Missing an illustrated discovery method")
     return (
         '<div class="discoveries">' + "".join(cards)
         + f'<details><summary>Compare all {len(rows)} discovery methods · NASA archive, {date}</summary>'
         + '<p>Each planet counts once, under the discovery method listed by the NASA Exoplanet Archive. '
         'Other methods may have helped confirm it or measure its properties. Examples link to real discoveries. '
-        'You can model the signal with different planets below.</p>'
+        'Choose a method above to explore its signal.</p>'
         '<table><caption>Discovery share among all confirmed planets in the archive</caption>'
         '<thead><tr><th>Method</th><th>Planets</th><th>Share</th><th>Examples and discovery years</th></tr></thead>'
         '<tbody>' + "".join(rows) + '</tbody></table>'

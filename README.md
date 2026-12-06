@@ -5,7 +5,7 @@
 <!-- coolcode:guide -->
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
-In Catch a planet, simulate a dip in brightness, a dark line shifting towards blue and red, or a star wobbling against distant stars. Play an orbit and follow the dot on the graph. Compare discovery counts, percentages and real examples for every method in the NASA archive.
+In Catch a planet, cut simulated glare to spot PDS 70 b in a real telescope image. Compare early and late crossings of Kepler-19 b to see how observers inferred another planet. You can also simulate a dip in brightness, a dark line shifting towards blue and red, or a star wobbling against distant stars. Play an orbit and follow the dot on the graph. Compare discovery counts, percentages and real examples for every method in the NASA archive.
 Compare Canadian research grant ceilings by role and project type. Explore Webb Cycle 5 observing time through a proposed orbit of HD 189733 b and archived TRAPPIST-1 observations.
 <!-- /coolcode:guide -->
 
@@ -18,6 +18,12 @@ Compare Canadian research grant ceilings by role and project type. Explore Webb 
 ## Coverage and sources
 
 The NASA Exoplanet Archive's [Planetary Systems table (PS)](https://exoplanetarchive.ipac.caltech.edu/docs/API_TD_columns.html) retains separate literature solutions for each planet. This tool downloads the public [TAP table](https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+count%28%2A%29+as+n+from+ps&format=json) and indexes planets with two or more distinct reference URLs. Every included solution remains accessible. Some sources are archive catalogues or follow-up records. Links follow the Archive’s original references.
+
+### Two published observations
+
+[Direct imaging](https://coolcode.ca/planetpapers/?method=imaging#play) uses the [SPHERE image of PDS 70 b](https://www.eso.org/public/images/eso1821a/), credit ESO/A. Müller et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [published JPEG](https://cdn.eso.org/images/screen/eso1821a.jpg) is unchanged. The page adds an illustrative glare overlay and optional position marker. The slider has no calibration. To replace the example, check the image licence, attribution, marker coordinates, description and archive link together.
+
+[Transit timing](https://coolcode.ca/planetpapers/?method=timing#play) plots the 66 rows of Table 2 in [Ballard et al. (2011)](https://arxiv.org/abs/1109.1561). The dots use the published observed-minus-calculated column and asymmetric one-sigma errors in minutes. The horizontal axis uses predicted midpoints relative to the first prediction so gaps retain their duration. The paper’s transit numbers are labels. For another example, transcribe the columns in `web/kepler-timing.mjs`, retain their units and update the presets, axis limits, source links, narrative and tests. Both examples stay fixed as the monthly archive shares refresh. The browser handles the controls locally.
 
 ### Which method found each planet?
 

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Planet Papers · Find exoplanets by transit, radial velocity and astrometry</title>
-  <meta name="description" content="See how many planets each method discovered. Simulate a transit, a redshift and blueshift, or a star’s wobble. Explore NASA Exoplanet Archive measurements.">
+  <title>Planet Papers · Five ways to find exoplanets</title>
+  <meta name="description" content="See how many planets each method discovered. Spot a planet in a telescope image, compare transit times and simulate a dip, a Doppler shift or a wobble. Explore NASA Exoplanet Archive measurements.">
   <link rel="canonical" href="https://coolcode.ca/planetpapers/">
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./transit.css">
+  <link rel="stylesheet" href="./transit.css?v=5">
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs"></script>
-  <script type="module" src="./wobble.mjs"></script>
+  <script type="module" src="./wobble.mjs?v=5"></script>
   <script type="module" src="./app.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
@@ -51,6 +51,8 @@
           <button id="method-transit" aria-pressed="true" aria-controls="transit-panel">Transit</button>
           <button id="method-velocity" aria-pressed="false" aria-controls="wobble-panel">Radial velocity</button>
           <button id="method-astrometry" aria-pressed="false" aria-controls="wobble-panel">Astrometry</button>
+          <button id="method-imaging" aria-pressed="false" aria-controls="imaging-panel">Direct imaging</button>
+          <button id="method-timing" aria-pressed="false" aria-controls="timing-panel">Transit timing</button>
         </div>
         <p id="method-intro">Drag a planet across a model star. A distant telescope would see one point of light dim and brighten. That dip can reveal a hidden planet.</p>
         {{DISCOVERIES}}
@@ -269,6 +271,71 @@
           </div>
         </div>
       </div>
+      <section class="observations" id="imaging-panel" aria-labelledby="imaging-title" hidden>
+        <div class="tr-window">
+          <div class="photo">
+            <img src="./pds70.jpg" width="1280" height="1083" loading="lazy" alt="ESO’s infrared image shows a dark central mask, a bright point just below and right of it, and a much wider ring of disc material.">
+            <div id="glare" aria-hidden="true"></div>
+            <svg id="finder-ring" viewBox="0 0 1280 1083" aria-hidden="true" hidden>
+              <circle cx="748" cy="596" r="78" fill="none" stroke="#85fff2" stroke-width="8"/>
+              <path d="M804 651L920 767H1100" stroke="#85fff2" stroke-width="7" fill="none"/>
+              <text x="920" y="840" fill="#fff" font-size="60" font-weight="bold">PDS 70 b</text>
+            </svg>
+          </div>
+          <div class="obs-controls">
+            <label for="glare-level">Cut the starlight <span id="glare-state"></span></label>
+            <input id="glare-level" type="range" min="0" max="100" value="0">
+            <div class="tr-presets"><button id="mask-star">Block the star</button><button id="point-planet">Show the planet</button></div>
+            <p class="credit"><a href="https://www.eso.org/public/images/eso1821a/">ESO/A. Müller et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We added adjustable glare and an optional marker.</p>
+          </div>
+        </div>
+        <div class="tr-settings">
+          <h3 id="imaging-title">Where is PDS 70 b?</h3>
+          <p id="image-answer" role="status">Slide all the way right to see the published image. Look for a small bright point inside the large ring.</p>
+          <h3>How did the telescope see it?</h3>
+          <p>A device called a coronagraph blocks much of the star’s light inside the telescope. The dark circle marks the hidden star. The wide ring is material around it.</p>
+          <p>This young planet still glows in infrared light. Its position away from the star helps the telescope separate the two. The bright spot shows where the planet is. Its size in the picture cannot tell us the planet’s diameter.</p>
+          <p>The SPHERE instrument on ESO’s Very Large Telescope captured this image. We added glare to illustrate the challenge. Move the slider fully right to see the published image.</p>
+          <p><a href="https://www.eso.org/public/news/eso1821/">How the team identified the planet</a> · <a href="https://exoplanetarchive.ipac.caltech.edu/overview/PDS%2070%20b">PDS 70 b in the NASA archive</a></p>
+        </div>
+      </section>
+      <section class="observations" id="timing-panel" aria-labelledby="timing-title" hidden>
+        <div class="tr-window obs-controls">
+          <h3 id="timing-title">Did Kepler-19 b arrive on time?</h3>
+          <p>Tap a dot to inspect a crossing. Its vertical bar shows the uncertainty. The dashed line marks the expected time on a regular schedule.</p>
+          <svg id="timing-plot" viewBox="0 0 540 292" aria-hidden="true">
+            <g fill="#dbe7f6" font-size="20">
+              <text x="4" y="61">+10</text><text x="25" y="141">0</text><text x="4" y="221">−10</text>
+              <text x="58" y="23">Late · minutes</text><text x="58" y="259">Early · minutes</text>
+              <text x="58" y="287">Day 0</text><text x="524" y="287" text-anchor="end" id="timing-end"></text>
+            </g>
+            <path d="M58 54H524M58 214H524" stroke="#445067"/>
+            <path d="M58 134H524" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
+            <g id="timing-dots"></g>
+            <circle id="timing-cursor" r="8" stroke="#101628" stroke-width="2" fill="#ffbf71"/>
+          </svg>
+          <label for="timing-index">Choose a crossing <span id="timing-number"></span></label>
+          <input id="timing-index" type="range" min="0" value="0">
+          <div class="tr-presets"><button data-crossing="17">Early</button><button data-crossing="26">Late</button><button data-crossing="51">On time</button></div>
+          <div class="tr-depth" role="status">
+            <span id="timing-day"></span><strong id="timing-result"></strong>
+            <p id="timing-error"></p>
+          </div>
+        </div>
+        <div class="tr-settings">
+          <h3>What gives the second planet away?</h3>
+          <p>Try “Early”, then “Late”. One crossing could be off by chance. Across many crossings the dots repeatedly bunch below the line, then above it.</p>
+          <p>Another planet’s gravity can speed up or slow down the first planet along its orbit. Astronomers used this pattern to infer <b>Kepler-19 c</b>, even though they saw no transit from c itself. Later observations helped pin down its orbit.</p>
+          <p><a href="https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-19%20b">Kepler-19 b · the crossing planet</a> · <a href="https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-19%20c">Kepler-19 c · the hidden companion</a></p>
+          <details><summary>Read the measurements</summary>
+            <p>These are published observations. Each vertical bar spans the authors’ lower and upper one-sigma uncertainties. A bar crossing zero means the expected time falls within that range. Gaps reflect missing observations.</p>
+            <p>Days run from the first predicted crossing. We keep the paper’s transit numbers and plot its reported time differences. The midpoint times below use barycentric Julian days minus 2,450,000, the paper’s astronomical clock.</p>
+            <p id="timing-values"></p>
+          </details>
+          <p><a href="https://arxiv.org/pdf/1109.1561#page=48">Ballard et al. (2011), Table 2</a> · <a href="https://arxiv.org/abs/1703.06885">Follow-up measurements</a></p>
+        </div>
+      </section>
+      <script type="module" src="./observations.mjs"></script>
     </section>
     <section class="measure" id="measurements" aria-labelledby="title">
       <div class="section-head"><div><h2 id="title">TRAPPIST-1 e · Mass</h2><p>{{DESCRIPTION}}</p></div>

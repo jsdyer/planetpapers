@@ -9,6 +9,8 @@ const world=id("wobble-world"), angle=id("wobble-angle"), distance=id("wobble-di
 const time=id("wobble-time"), run=id("wobble-run");
 const intro=id("method-intro");
 const messages={
+  imaging:"Can you spot a planet beside a much brighter star? Cut the simulated glare to reveal a real telescope image of the young star PDS 70.",
+  timing:"Can you find a second planet using only the first planet’s shadow? Kepler-19 b crosses its star about every 9.3 days. Watch its crossings arrive early, then late as another planet tugs on it.",
   transit:intro.textContent,
   velocity:"A planet can pull its star towards us, then away. Play the orbit. Watch a dark line in the starlight shift towards blue, then red, then blue again.",
   astrometry:"A planet can make its star wobble. Play the orbit and watch the gold star swing from right to left and back. The graph records that same motion over time."
@@ -311,9 +313,11 @@ function choose(next,write=true) {
   for (const item of document.querySelectorAll("[data-discovery]")) item.hidden=item.dataset.discovery!==method;
   for (const row of document.querySelectorAll("[data-row]")) row.classList.toggle("current",row.dataset.row===method);
   id("transit-panel").hidden=method!=="transit";
-  id("wobble-panel").hidden=method==="transit";
+  const wobble=method==="velocity" || method==="astrometry";
+  id("wobble-panel").hidden=!wobble;
+  for (const key of ["imaging","timing"]) id(key+"-panel").hidden=method!==key;
   if (write) setQuery("method",method==="transit"?null:method);
-  if (method==="transit") return;
+  if (!wobble) return;
   if (data) draw();
   else if (!loading) load();
 }
