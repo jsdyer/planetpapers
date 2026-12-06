@@ -2,6 +2,7 @@ from collections import Counter
 import gzip
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -11,6 +12,10 @@ from refresh import default_hosts, improvement, relative_width
 
 
 class SourceTests(unittest.TestCase):
+    def test_collector_imports_before_chart_dependencies_are_installed(self):
+        subprocess.run([sys.executable, "-S", "-c", "import refresh; refresh.slugs(['Example b'])"],
+                       cwd=ROOT / "scripts", check=True)
+
     def test_limits_and_ambiguous_endpoints_excluded(self):
         self.assertIsNone(relative_width([1, 0.1, -0.1, 1]))
         self.assertIsNone(relative_width([1, None, -0.1, 0]))

@@ -12,7 +12,6 @@ from xml.etree import ElementTree as ET
 
 from citation import citation
 from orbit_clock import default_period, render_clock
-from size_chart import radius_chart
 
 BASE = 'https://coolcode.ca/planetpapers/'
 METRICS = (
@@ -338,6 +337,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
 
 
 def publish(stage):
+    # The source collector reuses slugs before the build installs Pillow.
+    from size_chart import radius_chart
+
     stage = Path(stage)
     data = stage / 'data'
     catalogue = json.loads((data / 'catalogue.json').read_text())
