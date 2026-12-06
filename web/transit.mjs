@@ -25,7 +25,7 @@ function start({worlds, sources, retrieved}) {
     world.append(group);
   }
   id("tr-stamp").textContent = "NASA archive · "+retrieved;
-  if (embed) for (const a of id("play").querySelectorAll("a")) {
+  if (embed) for (const a of id("play").querySelectorAll("a:not([target])")) {
     a.target = "_blank";
     a.rel = "noopener";
   }

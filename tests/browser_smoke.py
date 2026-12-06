@@ -203,6 +203,8 @@ def main():
                 assert "higher frequency" in page.inner_text("#wb-signal")
                 assert "Frequency change +" in page.inner_text("#wb-scale")
                 assert page.locator("#wb-how").get_attribute("href") == "#wb-spectrograph"
+                page.click("#wb-how")
+                page.wait_for_url("**#wb-spectrograph", timeout=3000)
                 assert "coming towards us" in page.locator("#wb-finding-title").inner_text()
                 page.locator("#wb-half").click()
                 assert "lower frequency" in page.inner_text("#wb-signal")
@@ -222,6 +224,8 @@ def main():
                 assert dots.count() == 0
                 assert page.inner_text("#wb-signal") == "0 µas from Start"
                 assert page.locator("#wb-how").get_attribute("href") == "#wb-camera"
+                page.click("#wb-how")
+                page.wait_for_url("**#wb-camera", timeout=3000)
                 assert "microarcsecond" in page.inner_text("#wb-hint")
                 assert "Gaia" in page.inner_text("#wb-camera")
                 page.locator("#wb-half").click()
