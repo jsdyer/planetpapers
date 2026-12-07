@@ -10,6 +10,7 @@ import unicodedata
 from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
+import canada
 from citation import citation
 from orbit_clock import default_period, render_clock
 
@@ -299,6 +300,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     if overview:
         play = '../../../?' + urlencode({'transit': name}) + '#play'
         body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
+    if name in catalogue.get('canada', {}):
+        fragment, question, _ = catalogue['canada'][name]
+        body += '<p class="ca-note">Canada · ' + link('../../../'+canada.PATH+'#'+fragment, question) + '</p>'
     if name == 'HD 189733 b' or name.startswith('TRAPPIST-1 '):
         example = 'clouds' if name == 'HD 189733 b' else 'archive'
         body += '<p>' + link('../../../webb-observing-time/?example='+example, 'Explore Webb observing time and Canadian research grants for this system') + '</p>'
@@ -420,6 +424,9 @@ def publish(stage):
     for group in by_ref.values():
         group.sort()
     # The explorer reads this generated lookup from its already requested catalogue.
+    catalogue['canada'] = canada.entries()
+    if missing := catalogue['canada'].keys() - names.keys():
+        raise ValueError(f'Review Canadian examples missing from the archive: {sorted(missing)}')
     catalogue['profiles'] = {name:slug_map[name] for name in sorted(records)}
     (data / 'catalogue.json').write_text(json.dumps(catalogue, ensure_ascii=False, separators=(',', ':')))
     # Keep the compact player independent of the large research catalogue.
@@ -487,7 +494,7 @@ def publish(stage):
             if len(chunks)>1:
                 desc += f' Page {i+1} of {len(chunks)}.'
             write(path, html_page(path, title+' comparisons'+(f' · page {i+1}' if i else ''), desc, title+' comparisons', body))
-    body = '<h2>Choose a measurement</h2><ul class="topic-list">'
+    body = '<p class="ca-note"><a href="../canadian-discoveries/">Canadian discoveries · Follow three planets in the HR 8799 system</a></p><h2>Choose a measurement</h2><ul class="topic-list">'
     for token, label, count in topics:
         body += '<li>'+link('measurements/'+token+'/', label)+f'<span>{count:,} planets</span></li>'
     body += '</ul><h2>Start with a planet</h2><ul>'
@@ -498,6 +505,10 @@ def publish(stage):
              f'One-sided bounds appear separately. The {link("../", "interactive explorer")} includes all {len(names):,} multi-source planets.</p>'
              f'<p>NASA Exoplanet Archive snapshot retrieved {escape(info["retrieved"])}.</p>')
     body += '<p><a href="../webb-observing-time/">Who gets Webb observing time and Canadian research funding?</a></p>'
+    write(canada.PATH, html_page(canada.PATH, 'Canadian exoplanet discoveries and observations',
+          'Compare HR 8799 observations four years apart, see how a Québec telescope identified a planet’s host star and see what Canadian telescopes measured on planets discovered earlier.',
+          'Canada and the search for planets', canada.page(worlds),
+          intro='Explore six systems with ties to Canadian researchers, telescopes and spacecraft.'))
     paths.append('webb-observing-time/')
     path = 'records/'
     write(path, html_page(path, 'Published exoplanet measurements by planet', f'Compare measurements for {len(records):,} exoplanets. See the values, uncertainties and papers behind each comparison.', 'Published exoplanet measurements', body))

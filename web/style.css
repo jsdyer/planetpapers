@@ -161,3 +161,63 @@ body>header nav { padding-block:.8rem }
   .record thead th { font-size:.8rem }
   .record th:first-child { width:37% }
 }
+
+/* Canadian discoveries use the same chart colours as the orbit clock. */
+.planet-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem 1rem }
+.ca-start,.ca-note { display:block; padding:.65rem .85rem; background:#ede8f8; color:#392665; border-left:4px solid #a13152; border-radius:.18rem .5rem .5rem .18rem }
+.ca-start { flex:1 0 100%; font-weight:750; text-decoration:none }
+.ca-start:hover,.ca-start:focus { text-decoration:underline }
+.ca-start span { display:block; font-size:.95rem; font-weight:450 }
+.ca-filter { display:flex; align-items:center; gap:.5rem; min-height:44px; margin-top:.3rem; cursor:pointer }
+.ca-filter input { width:1.15rem; height:1.15rem; margin:0; accent-color:#59368e }
+.ca-filter[hidden],.ca-note[hidden] { display:none }
+.ca-note a { color:inherit }
+.ca-guide :is(article,h2,.sky-lab) { scroll-margin-top:1rem }
+.sky-lab,.ca-stories { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); gap:1.4rem; margin-bottom:1.3rem }
+.sky-panel { padding:1rem; color:#f8f5ff; background:#171332; border-radius:.85rem }
+.sky-panel small { display:block; color:#d0c9e1 }
+#sky-controls:not([hidden]) { display:flex; gap:.4rem }
+#sky-controls button { flex:auto; min-height:44px; color:#fff; background:#302753; border:1px solid #9f90be; padding:.45rem .2rem; font-weight:650 }
+#sky-controls button:hover { border-color:white }
+#sky-controls button[aria-pressed=true] { color:#19152e; background:#92ecd8 }
+.sky-map { display:block; width:100%; height:auto; margin:.6rem 0; background:#110f26; border-radius:.5rem }
+.sky-map text { fill:#f8f5ff; font:600 24px system-ui,sans-serif }
+.sky-scale text { font-size:19px }
+.sky-old circle { stroke:#ffc578; stroke-width:3; fill:none }
+.sky-new circle { fill:#92ecd8 }
+.sky-prediction path { stroke:#f3a7e4; stroke-width:3; fill:none }
+.sky-key { display:flex; flex-wrap:wrap; gap:.1rem 1rem; font-weight:650 }
+.sky-key span:nth-child(1) { color:#ffc578 }
+.sky-key span:nth-child(2) { color:#92ecd8 }
+.sky-key span:nth-child(3) { color:#f3a7e4 }
+.sky-panel:not([data-view=old]) .sky-old text,
+.sky-panel[data-view=old] :is(.sky-new,.sky-prediction,.sky-key span:not(:first-child)),
+.sky-panel[data-view=new] :is(.sky-old,.sky-prediction,.sky-key span:not(:nth-child(2))) { display:none }
+#sky-reading { min-height:4.7em }
+.record .positions th:first-child { width:17% }
+.ca-guide details { border-block:1px solid var(--line); padding:.8rem 0 }
+.ca-guide summary { cursor:pointer; font-weight:700; color:var(--link) }
+.ca-guide details p { max-width:76ch }
+#more-worlds { margin-top:2rem }
+.ca-stories { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:1.4rem }
+.ca-stories article { border-top:3px solid #7456ab; padding:1rem 0 .25rem }
+.ca-stories h3 { font:600 1.45rem/1.22 Georgia,serif; margin:.6rem 0 }
+.ca-actions { font-weight:650 }
+.ca-source { font-size:.92rem }
+@media(max-width:760px) {
+  .planet-jumps { gap:.1rem .8rem }
+  .ca-start { padding:.25rem .55rem; flex-basis:auto }
+  .ca-start span { display:none }
+  .sky-lab,.ca-stories { grid-template-columns:1fr; gap:.7rem }
+  .sky-panel { padding:.75rem }
+  .record .positions th:first-child { width:19% }
+  .record .positions :is(th,td) { padding:.4rem .18rem; font-size:.78rem }
+}
+@media(max-width:760px) {
+  .planet-home main { padding-top:1rem }
+  .planet-jumps .jump-search { margin:0 }
+  .dashboard-intro p { font-size:1rem }
+  .sky-lab>div:first-child { display:contents }
+  .sky-lab { gap:.45rem }
+  .sky-lab .sky-panel { grid-row:4 }
+}

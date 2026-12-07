@@ -17,6 +17,43 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_canada(page, home):
+    page.goto(home)
+    page.locator(".ca-start").click()
+    page.locator("#sky-controls").wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('button[data-view=old]').press('Enter')
+    assert page.locator('.sky-old').is_visible() and page.locator('.sky-new').is_hidden()
+    page.locator('button[data-view=new]').click()
+    assert page.locator('.sky-new').is_visible() and page.locator('.sky-prediction').is_hidden()
+    page.locator('button[data-view=both]').click()
+    assert page.locator('.sky-prediction').is_visible()
+    page.locator('.ca-guide summary').click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role('link',name='HR 8799 d',exact=True).click()
+    page.locator('#measurement-story a').wait_for()
+    assert page.input_value('#planet') == 'HR 8799 d'
+    assert page.locator('#measurement-story a').get_attribute('href').endswith('#hr-8799')
+    page.locator('#canada-filter').check()
+    page.reload()
+    page.locator('#canada-filter').wait_for()
+    assert page.is_checked('#canada-filter') and page.locator('#planet option').count() == 9
+    page.fill('#search','HR8799 c')
+    assert page.input_value('#planet') == 'HR 8799 c'
+    page.fill('#search','Montreal')
+    assert 'TOI-1452 b' in page.locator('#planet').inner_text()
+    page.fill("#search","Mont-Mégantic")
+    assert page.input_value("#planet") == "TOI-1452 b"
+    page.fill('#search','Gamma Cephei')
+    assert page.input_value('#planet') == 'gam Cep b'
+    page.locator('#canada-story a').click()
+    assert page.url.endswith('canadian-discoveries/#gamma')
+    page.goto(home+'?canada=1')
+    page.locator('#canada-filter').uncheck()
+    page.fill('#search','TRAPPIST-1 e')
+    assert page.input_value('#planet') == 'TRAPPIST-1 e' and page.locator('#canada-story').is_hidden()
+
+
 def check_webb(page, home):
     page.goto(home+'webb-observing-time/')
     page.wait_for_selector('#amount')
@@ -354,6 +391,7 @@ def main():
                 page.locator("#timing-panel").screenshot(path=str(screenshots/"timing.png"))
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":850})
+                    check_canada(page,home)
                     check_webb(page,home)
                 page.screenshot(path=str(screenshots/"webb.png"),full_page=True)
                 assert not errors, errors

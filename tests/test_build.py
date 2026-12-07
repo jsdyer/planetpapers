@@ -9,6 +9,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+import canada
 
 
 class BuildTests(unittest.TestCase):
@@ -19,6 +20,16 @@ class BuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "web", self.root / "web")
         shutil.copyfile(ROOT / "tool.json", self.root / "tool.json")
         shutil.copyfile(ROOT / "README.md", self.root / "README.md")
+
+    def test_sky_chart_uses_the_two_july_positions_and_opposite_background_motion(self):
+        self.assertEqual(canada.FIRST['b'], (1.471, .884))
+        self.assertEqual(canada.LAST['d'], (-.208, -.582))
+        self.assertNotIn('d', canada.FIRST)
+        east, north = canada.background(canada.FIRST['b'])
+        self.assertAlmostEqual(east, 1.040, places=3)
+        self.assertAlmostEqual(north, 1.084, places=3)
+        self.assertLess(canada.point((1,0))[0], canada.point((0,0))[0])
+        self.assertLess(canada.point((0,1))[1], canada.point((0,0))[1])
 
     def edit(self, **changes):
         tool = json.loads((self.root / "tool.json").read_text())
@@ -48,6 +59,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(len(locations), len(set(locations)))
         self.assertIn(base+"webb-observing-time/", locations)
         locations.remove(base+"webb-observing-time/")
+        locations.remove(base+"canadian-discoveries/")
+        canada_page = (site / "canadian-discoveries/index.html").read_text()
+        lookup = json.loads((site / "data/catalogue.json").read_text())
+        self.assertEqual(len(lookup["canada"]),9)
+        for name, (anchor, _, _) in lookup["canada"].items():
+            self.assertIn(f'id="{anchor}"', canada_page)
+            self.assertIn(name.replace(" ", "+")+"&amp;metric=", canada_page)
+            if name in lookup["profiles"]:
+                profile = site / "records/planets" / lookup["profiles"][name] / "index.html"
+                self.assertIn("canadian-discoveries/#"+anchor, profile.read_text())
         for slug in ("hd-189733-b", "trappist-1-e"):
             self.assertIn("webb-observing-time/?example=", (site / "records/planets" / slug / "index.html").read_text())
         self.assertTrue(all(url.startswith(base+"records/") for url in locations))

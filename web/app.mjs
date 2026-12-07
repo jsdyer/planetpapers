@@ -57,6 +57,12 @@ async function start() {
   const planet = el("planet"), metric = el("metric"), search = el("search");
   const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass"];
   const query = new URLSearchParams(location.search);
+  const canadian = catalogue.canada || {}, filter = el("canada-filter"), stories = [el("canada-story"),el("measurement-story")];
+  const fold = value => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[\s‐‑–−-]+/g," ");
+  const aliases = new Map(Object.entries(canadian).map(([name,[,,terms]]) =>
+    [name, fold(name+" Canada Canadian "+terms)]));
+  filter.checked = query.get("canada") === "1" && aliases.size > 0;
+  filter.parentElement.hidden = !aliases.size;
   const requested = query.get("planet") || query.get("transit") || query.get("wobble") || "";
   const normalized = planetQuery(requested);
   const selected = Object.hasOwn(catalogue.names, requested) ? requested :
@@ -68,9 +74,18 @@ async function start() {
   async function render(useAvailable = false) {
     const current = ++revision;
     const name = planet.value, field = Number(metric.value);
+    const entry = canadian[name];
+    for (const story of stories) {
+      story.hidden = !entry;
+      story.replaceChildren();
+      if (!entry) continue;
+      const link = node("a",entry[1]);
+      link.href = "./canadian-discoveries/#"+entry[0];
+      story.append("Canada · ",link);
+    }
     el("ranking").replaceChildren(...catalogue.rankings[field].map(([target, factor]) => {
       const b = node("button", target + " · " + Number(factor.toPrecision(3)).toLocaleString("en") + "×");
-      b.addEventListener("click", () => { search.value = target; populate(target); el("title").scrollIntoView({block:"nearest"}); });
+      b.addEventListener("click", () => { filter.checked = false; search.value = target; populate(target); el("title").scrollIntoView({block:"nearest"}); });
       return b;
     }));
     el("plot").replaceChildren();
@@ -85,11 +100,13 @@ async function start() {
     if (!name) {
       explainClock("Choose a matching planet to compare its orbit with Earth.");
       el("title").textContent = "No matching planet";
-      el("summary").textContent = "Try a shorter name or a different host star.";
+      el("summary").textContent = filter.checked ? "Clear the Canadian filter or try a shorter name." : "Try a shorter name or a different host star.";
       return;
     }
     if (name !== clock.dataset.name) explainClock("Loading the orbital period for " + name + "…");
     const state = new URL(location.href);
+    if (filter.checked) state.searchParams.set("canada","1");
+    else state.searchParams.delete("canada");
     state.searchParams.set("planet", name);
     state.searchParams.set("metric", metricKeys[field]);
     history.replaceState(null, "", state);
@@ -136,7 +153,10 @@ async function start() {
   }
   function populate(preferred, useAvailable = true) {
     const q = planetQuery(search.value);
-    const matches = names.filter(n => n.toLowerCase().includes(q));
+    const term = fold(q), compact = term.replaceAll(" ","");
+    const matches = names.filter(n => (!filter.checked || aliases.has(n)) &&
+      (n.toLowerCase().includes(q) || (aliases.has(n) && (aliases.get(n).includes(term) ||
+        fold(n).replaceAll(" ","").includes(compact)))));
     const exact = matches.find(n => n.toLowerCase() === q);
     planet.replaceChildren(...matches.map(n => new Option(n,n)));
     if (matches.includes(preferred)) planet.value = preferred;
@@ -148,6 +168,7 @@ async function start() {
     example.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
+      filter.checked = false;
       search.value = example.dataset.example;
       populate(example.dataset.example);
       if (!window.matchMedia("(min-width: 761px)").matches) {
@@ -155,10 +176,14 @@ async function start() {
       }
     });
   }
+  filter.addEventListener("change", () => {
+    search.value = "";
+    populate(filter.checked && !aliases.has(planet.value) ? "HR 8799 b" : planet.value);
+  });
   search.addEventListener("input", () => populate(planet.value));
   planet.addEventListener("change", () => render(true));
   metric.addEventListener("change", () => render());
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
-  populate(selected || "TRAPPIST-1 e", initialMetric < 0);
+  populate(selected || (filter.checked ? "HR 8799 b" : "TRAPPIST-1 e"), initialMetric < 0);
 }
 if (!document.documentElement.classList.contains("transit-embed")) start().catch(() => el("summary").textContent = "The planet catalogue could not be loaded. Reload to try again.");

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Planet Papers · Five ways to find exoplanets</title>
-  <meta name="description" content="See how many planets each method discovered. Spot a planet in a telescope image, compare transit times and simulate a dip, a Doppler shift or a wobble. Explore NASA Exoplanet Archive measurements.">
+  <title>Planet Papers · Canadian discoveries and five ways to find exoplanets</title>
+  <meta name="description" content="Explore Canadian exoplanet discoveries, compare published measurements, try five ways to find a planet and see how long its year lasts.">
   <link rel="canonical" href="https://coolcode.ca/planetpapers/">
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
@@ -13,7 +13,7 @@
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs"></script>
   <script type="module" src="./wobble.mjs?v=5"></script>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=ca1"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool="{{TOOL_ID}}" class="planet-home">
@@ -24,8 +24,10 @@
       <div class="dashboard-intro">
         <span class="overline">Exoplanet observatory</span>
         <h1>{{TITLE}}</h1>
-        <p>How long is a year on another planet? Compare its orbit with Earth’s, then see how different papers measured it.</p>
-        <a class="jump-search" href="#search">Find another planet ↓</a> · <a href="#play">Catch a planet ↓</a>
+        <p>How long is a year on another planet? Compare its orbit with Earth’s.</p>
+        <div class="planet-jumps"><a class="jump-search" href="#search">Find a planet ↓</a><a href="#play">Catch a planet ↓</a>
+          <a class="ca-start" href="./canadian-discoveries/">Canadian discoveries →<span>Track three planets photographed by a team led from Victoria.</span></a>
+        </div>
       </div>
       <div class="dashboard-clock">
         {{HOME_CLOCK}}
@@ -34,9 +36,11 @@
       <div class="dashboard-finder">
         <h2>Choose a world</h2>
         <div class="planet-pickers">
-          <label>Find a planet<input type="search" id="search" placeholder="Try Kepler 1869b"></label>
+          <label>Find a planet<input type="search" id="search" placeholder="Try HR 8799 or Montréal"></label>
           <label>Planet<select id="planet"></select></label>
         </div>
+        <label class="ca-filter" hidden><input type="checkbox" id="canada-filter"> Show only featured planets with Canadian ties</label>
+        <p class="ca-note" id="canada-story" hidden></p>
         <p id="matches" role="status"></p>
         <p class="orbit-examples">Try <a data-example="Kepler-1869 b" href="?planet=Kepler-1869+b#orbit-clock">Kepler-1869 b</a> or <a data-example="HD 181433 c" href="?planet=HD+181433+c#orbit-clock">HD 181433 c</a>.</p>
         <a class="jump-search" href="#orbit-clock">Back to the orbit clock ↑</a>
@@ -338,6 +342,7 @@
       <script type="module" src="./observations.mjs"></script>
     </section>
     <section class="measure" id="measurements" aria-labelledby="title">
+      <p class="ca-note" id="measurement-story" hidden></p>
       <div class="section-head"><div><h2 id="title">TRAPPIST-1 e · Mass</h2><p>{{DESCRIPTION}}</p></div>
         <label>Measurement<select id="metric"><option value="0">Mass · Earth masses</option><option value="1">Radius · Earth radii</option><option value="2">Orbital period · days</option><option value="3">Minimum mass · Earth masses</option></select></label></div>
       <p id="summary" aria-live="polite">Loading the published measurements…</p><div id="scale" class="axis"></div><div id="plot"></div>

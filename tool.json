@@ -1,7 +1,7 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Try five ways to find a planet. Cut the glare in a telescope image, track early and late transits, or simulate a dip, a Doppler shift and a wobble. Compare published measurements and explore Webb observing time and Canadian research grants.",
+  "description": "Trace Canadian exoplanet discoveries, compare two observations of HR 8799 and explore published measurements. Try five ways to find planets, compare orbital years and explore Webb observing time and Canadian research grants.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
@@ -20,7 +20,15 @@
     "coronagraph",
     "transit timing variations",
     "Kepler-19",
-    "PDS 70"
+    "PDS 70",
+    "Canadian exoplanet discoveries",
+    "HR 8799",
+    "Mont-Mégantic",
+    "TOI-1452 b",
+    "Wolf 503 b",
+    "Gamma Cephei",
+    "MOST satellite",
+    "NIRISS"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",
