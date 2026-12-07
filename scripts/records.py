@@ -248,7 +248,7 @@ def position(measure, bounds, default):
     return f'<span class="estimate-scale {symbol}" aria-hidden="true" style="--at:{offset:.5f}%"></span>'
 
 
-def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False):
+def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False, neighbour=None):
     refs = catalogue['references']
     fields, pairs, ref_ids, overview, period_row = record
     primary = next(iter(pairs))
@@ -268,11 +268,14 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         title = f'{name} vs Earth · {radius} {radius_unit} · {period} {day_unit} per orbit'
         host = catalogue.get('hosts', {}).get(name)
         centre = host[0] if host else 'its host'
-        caption = (f'{name} orbits {centre} in about {period} {day_unit}. '
-                   f'Its radius is about {radius} {radius_unit} in the NASA Exoplanet Archive’s default solution.')
-        mass = period_row[3]
-        if mass and mass[3] == 0 and mass[0] > 0:
-            caption += f' The estimated mass is {short_measurement(mass[0])} Earth masses.'
+        size = 'about as wide as Earth' if radius == '1' else f'about {radius} times Earth’s width'
+        subject = 'The gas giant Kepler-14 b' if name == 'Kepler-14 b' else name
+        caption = f'{subject} orbits {centre} in about {period} {day_unit}. It is {size}.'
+        if measured_mass(period_row):
+            m = period_row[3][0]
+            units = 'Earth mass' if short_measurement(m) == '1' else 'Earth masses'
+            caption += (f' Its estimated mass is about {short_measurement(m/317.8)} times Jupiter’s.'
+                        if m >= 317.8 else f' Its estimated mass is {short_measurement(m)} {units}.')
         visual = size_pair(name, period_row[4][0], radius)
         source_line = solution_details(name, period_row, refs, archive_url, retrieved)
         references = [ref]
@@ -296,10 +299,29 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     if not overview and period_row and primary == 2:
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
-    body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row else '') + source_line
+    body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row and not (overview and neighbour) else '') + source_line
     if overview:
         play = '../../../?' + urlencode({'transit': name}) + '#play'
         body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
+    if overview and neighbour:
+        other, other_row = neighbour
+        other_days = short_measurement(other_row[5][0])
+        other_size = short_measurement(other_row[4][0])
+        contrast = ('<section class="orbit-contrast"><h2>How long is a year on a planet this size?</h2>'
+            + f'<p>One trip around {escape(centre)} takes about {period} Earth {day_unit}. '
+            + link('#orbit-clock', 'Watch its year alongside Earth’s') + '.</p>'
+            + '<p>' + link('../'+slug_map[other]+'/','Compare with '+other) + '. This planet'
+            + f' has a reported radius of {other_size} times Earth’s and takes about {other_days} Earth '
+            + ('day' if other_days=='1' else 'days') + ' per orbit. '
+            + 'This comparison uses adjacent radius estimates in the archive table. The planets can have very different compositions.</p></section>')
+        body = contrast + body
+    if name == 'Kepler-14 b':
+        title = f'Kepler-14 b, a gas giant with a {period}-day year'
+        body = ('<section class="orbit-contrast"><h2>Why did a second star make this planet look smaller?</h2>'
+                '<p>Kepler measured a dip in light when the planet crossed its star. A nearby star also shone into the same image. Its extra light made the dip look shallower, so the planet looked smaller than it was.</p>'
+                '<p>Imagine losing one unit of light out of 100. That is a 1% dip. Add another 100 units of steady light and the same loss becomes a 0.5% dip. These example numbers illustrate the effect.</p>'
+                '<p>'+link('https://arxiv.org/abs/1106.5510','Read how the discovery team corrected the measurements')
+                +' · '+link('https://science.nasa.gov/exoplanet-catalog/kepler-14-b/','NASA’s gas giant profile')+'</p></section>') + body
     if name in catalogue.get('canada', {}):
         fragment, question, _ = catalogue['canada'][name]
         body += '<p class="ca-note">Canada · ' + link('../../../'+canada.PATH+'#'+fragment, question) + '</p>'
@@ -374,11 +396,14 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
     body += (f'<p class="source-note">NASA Exoplanet Archive snapshot retrieved {escape(retrieved)}. Dates in the tables refer to publications or catalogue releases. '
              f'{link(archive_url, "Open the archive entry for "+name)}.</p>')
     description = caption
+    if not overview and period_row and primary == 2:
+        description += ' Compare orbital periods across papers and check the original sources.'
     if overview:
-        description = (f'{name} orbits {centre} in about {period} {day_unit}. '
-                       f'Its radius is about {radius} {radius_unit}. Compare Earth to scale and check the published estimates.')
-    elif period_row and primary == 2:
-        description = caption + ' Compare orbital periods across papers and check the original sources.'
+        if measured_mass(period_row) and period_row[3][0] >= 317.8:
+            body += '<p class="source-note">'+link('https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html','NASA’s mass comparison')+' gives 317.8 Earth masses per Jupiter mass.</p>'
+        description = caption + ' Compare sizes to scale and check the measurements behind the estimates.'
+        if name == 'Kepler-14 b':
+            description = f'Kepler-14 b orbits its star every {period} days. See how light from a second star hid the true size of this giant and compare it with Earth.'
     return path, html_page(path, title, description, heading, body, image_alt, cited=True, visual=visual, intro=caption)
 
 
@@ -459,6 +484,14 @@ def publish(stage):
         paths.append(path)
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
     preview_planets = set(json.loads((stage / 'preview-planets.json').read_text()))
+    # Compare neighbours in radius order, choosing the closer of the two.
+    sizes = sorted((records[n][4][4][0], n) for n in ordered if records[n][3])
+    neighbours = {}
+    for i,(radius,n) in enumerate(sizes):
+        candidates = sizes[max(0,i-1):i] + sizes[i+1:i+2]
+        if candidates:
+            _,other = min(candidates,key=lambda pair:abs(pair[0]-radius))
+            neighbours[n] = (other,records[other][4])
     for name in ordered:
         _, _, _, overview, period_row = records[name]
         has_chart = name in preview_planets and overview is not None
@@ -469,7 +502,7 @@ def publish(stage):
         host = catalogue.get('hosts', {}).get(name)
         system = systems.get(host[0], ()) if host else ()
         siblings = sorted(other for other in system if other != name)
-        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart))
+        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart, neighbours.get(name)))
     topics = []
     for field, (token, title, unit) in enumerate(METRICS):
         matches = [name for name in ordered if field in records[name][1]]
@@ -508,7 +541,7 @@ def publish(stage):
     write(canada.PATH, html_page(canada.PATH, 'Canadian exoplanet discoveries and observations',
           'Compare HR 8799 observations four years apart, see how a Québec telescope identified a planet’s host star and see what Canadian telescopes measured on planets discovered earlier.',
           'Canada and the search for planets', canada.page(worlds),
-          intro='Explore six systems with ties to Canadian researchers, telescopes and spacecraft.'))
+          intro='Follow a Canadian team’s search for planets in two telescope images taken four years apart. Then visit five more systems with Canadian ties.'))
     paths.append('webb-observing-time/')
     path = 'records/'
     write(path, html_page(path, 'Published exoplanet measurements by planet', f'Compare measurements for {len(records):,} exoplanets. See the values, uncertainties and papers behind each comparison.', 'Published exoplanet measurements', body))

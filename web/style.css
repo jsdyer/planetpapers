@@ -190,9 +190,9 @@ body>header nav { padding-block:.8rem }
 .sky-key span:nth-child(1) { color:#ffc578 }
 .sky-key span:nth-child(2) { color:#92ecd8 }
 .sky-key span:nth-child(3) { color:#f3a7e4 }
-.sky-panel:not([data-view=old]) .sky-old text,
+.sky-panel:is([data-view=both],:not([data-view])) .sky-old text,
 .sky-panel[data-view=old] :is(.sky-new,.sky-prediction,.sky-key span:not(:first-child)),
-.sky-panel[data-view=new] :is(.sky-old,.sky-prediction,.sky-key span:not(:nth-child(2))) { display:none }
+.sky-panel[data-view=predict] :is(.sky-new,.sky-key span:nth-child(2)) { display:none }
 #sky-reading { min-height:4.7em }
 .record .positions th:first-child { width:17% }
 .ca-guide details { border-block:1px solid var(--line); padding:.8rem 0 }
@@ -221,3 +221,21 @@ body>header nav { padding-block:.8rem }
   .sky-lab { gap:.45rem }
   .sky-lab .sky-panel { grid-row:4 }
 }
+
+.sky-prediction .sky-trail { stroke-width:2; stroke-dasharray:4 5 }
+.sky-panel[data-view=old] .sky-scale, .sky-panel[data-view=predict] .sky-scale { opacity:.55 }
+#sky-reading { min-height:5em; margin:.8rem 0; font-size:1rem }
+#sky-next { padding:.65rem .8rem; margin:.2rem 0 .8rem; background:#92ecd8; color:#171332; font-weight:700; border:0; border-radius:.3rem }
+.motion-result { max-width:45rem; padding:1rem; background:white; border-left:4px solid var(--link) }
+.shift { display:block; height:.85rem; margin:.3rem 0 .9rem; background:#177d76 }
+.shift.expected { background:#994584 }
+.orbit-contrast { padding:1rem 1.2rem; background:#fff; border-left:4px solid var(--link); margin-bottom:1rem }
+.orbit-contrast h2 { font-size:1.55rem }
+.orbit-contrast p:last-child { margin-bottom:0 }
+@media(max-width:760px) {
+  .sky-lab .sky-panel { grid-row:4 }
+  #sky-controls button { font-size:.875rem }
+  #sky-reading { min-height:8em }
+  .sky-key { font-size:.92rem }
+}
+@media print { .sky-panel :is(.sky-old,.sky-new,.sky-prediction) { display:inline!important } #sky-next,#sky-controls { display:none!important } }

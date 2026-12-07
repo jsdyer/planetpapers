@@ -62,6 +62,12 @@ class BuildTests(unittest.TestCase):
         locations.remove(base+"canadian-discoveries/")
         canada_page = (site / "canadian-discoveries/index.html").read_text()
         lookup = json.loads((site / "data/catalogue.json").read_text())
+        giant = (site / "records/planets/kepler-14-b/index.html").read_text()
+        self.assertIn("second star", giant)
+        self.assertIn("8.4 times Jupiter", giant)
+        self.assertIn("1106.5510", giant)
+        self.assertIn("Compare with ", giant)
+        self.assertIn("stationary background stars", canada_page)
         self.assertEqual(len(lookup["canada"]),9)
         for name, (anchor, _, _) in lookup["canada"].items():
             self.assertIn(f'id="{anchor}"', canada_page)

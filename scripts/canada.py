@@ -77,8 +77,13 @@ def plot():
                     else f'<circle r="{8 if kind=="old" else 6}"/>')
             label = '' if kind == 'prediction' else f'<text x="-26" y="7">{letter}</text>'
             marks.append(f'<g transform="translate({x:.3f} {y:.3f})">{mark}{label}</g>')
+        if kind == 'prediction':
+            for key, old in FIRST.items():
+                x,y = point(old)
+                u,v = point(background(old))
+                marks.insert(0, f'<path class="sky-trail" d="M{x:.3f} {y:.3f}L{u:.3f} {v:.3f}"/>')
         layers.append(f'<g class="sky-{kind}">{"".join(marks)}</g>')
-    return f'''<svg class="sky-map" viewBox="0 0 510 345" role="img" aria-label="Positions around HR 8799, north up and east left. Coordinates are in the table below.">
+    return f'''<svg class="sky-map" viewBox="0 0 510 345" role="img" aria-label="HR 8799 stays centred. Look for b at upper left and c at upper right. The text explains each step and the table gives the coordinates.">
     <defs><radialGradient id="glow"><stop stop-color="#ffdc86"/><stop offset=".21" stop-color="#ffa881" stop-opacity=".5"/><stop offset="1" stop-color="#df8edd" stop-opacity="0"/></radialGradient></defs>
     <g fill="none" stroke="#484263"><circle cx="302" cy="194" r="70"/><circle cx="302" cy="194" r="140"/><path d="M0 194H510M302 0V345" stroke-dasharray="3 8"/></g>
     <circle cx="302" cy="194" r="50" fill="url(#glow)"/><circle cx="302" cy="194" r="9" fill="#fff4c2"/>
@@ -113,16 +118,23 @@ def page(worlds):
         <p class="ca-actions">{' · '.join(actions)}</p><p class="ca-source">{' · '.join(anchor(*s) for s in sources)}</p></article>''')
     planets = ' · '.join(chart_link('HR 8799 '+letter,'mass') for letter in 'bcde')
     return f'''<div class="ca-guide"><div class="sky-lab" id="hr-8799">
-    <div><span class="overline">Canadian-led discovery · 2008</span><h2>Do the dots move with the star?</h2>
-    <p>Christian Marois of Canada’s National Research Council led a team that used Gemini and Keck in Hawaiʻi to photograph three planets around HR 8799. Two of the dots also appeared in older Keck images. That gave the team a way to check whether they were just distant stars in the background.</p>
-    <p>Switch years and watch <b>b</b> and <b>c</b>. The chart keeps HR 8799 centred, so a distant background star would appear to shift as HR 8799 moves across the sky.</p>
+    <div><span class="overline">Canadian-led discovery · 2008</span><h2>Is that dot a planet or a distant star?</h2>
+    <p>Start with <strong>b</strong>, the faint point at upper left. Imagine taking two pictures four years apart and lining them up on the bright yellow star, HR 8799.</p>
+    <p>The star itself moves across the sky. Centring it each time makes a distant, stationary object appear to slide the other way. A planet travelling with the star should stay much closer to its old spot, even as it moves along its orbit.</p>
+    <p>Christian Marois of Canada’s National Research Council led the team that photographed three planets with Gemini and Keck in Hawaiʻi. Older Keck images let them run this test for two of the dots.</p>
     <p><a href="#more-worlds">Explore five other systems ↓</a></p>
     <p><a href="../?canada=1#canada-filter">Compare all nine planets in the finder →</a></p></div>
     <div class="sky-panel"><div id="sky-controls" role="group" aria-label="Compare observations" hidden>
-    <button data-view="old" aria-pressed="false">2004</button><button data-view="new" aria-pressed="false">2008</button><button data-view="both" aria-pressed="true">Compare</button></div>
-    {plot()}<p class="sky-key"><span>○ July 2004</span><span>● July 2008</span><span>◇ If fixed in the background</span></p>
-    <p id="sky-reading" role="status">The filled dots stay close to the old circles, well away from the diamonds. That is a clue that b and c travel with the star.</p>
-    <small>Plot of published positions. The symbols are enlarged. North is up and east is left.</small></div></div>
+    <button data-view="old" aria-pressed="false">1 · Start</button><button data-view="predict" aria-pressed="false">2 · Predict</button><button data-view="both" aria-pressed="true">3 · Reveal</button></div>
+    <p id="sky-reading" role="status">In 2008 the green dots landed close to the gold rings, far from the pink diamonds. Both b and c moved with HR 8799. That helped rule out stationary background stars.</p>
+    {plot()}<p class="sky-key"><span>○ Measured in 2004</span><span>● Measured in 2008</span><span>◇ Expected in 2008 for a fixed background star</span></p>
+    <button id="sky-next" hidden>Show the prediction →</button>
+    <small>Positions from the paper, with symbols enlarged. The dashed lines lead to predictions. North is up and east is left.</small></div></div>
+    <section class="motion-result"><h2>How far did b shift in the pictures?</h2>
+    <p>Measure from the 2004 ring to each possible endpoint. One arcsecond is a tiny angle on the sky. Both bars use the same scale.</p>
+    <strong>To the background prediction · {dist(FIRST['b'],background(FIRST['b'])):.3f} arcseconds</strong><span class="shift expected" aria-hidden="true"></span>
+    <strong>To the actual 2008 dot · {dist(FIRST['b'],LAST['b']):.3f} arcseconds</strong><span class="shift actual" aria-hidden="true" style="width:{100*dist(FIRST['b'],LAST['b'])/dist(FIRST['b'],background(FIRST['b'])):.2f}%"></span>
+    <p>The measured shift was only about a fifth as large and went in a different direction. The team also studied the objects’ brightness and the system’s age to estimate whether the companions had planetary masses.</p></section>
     <p>The paper lists a July 2008 position for <b>d</b> and leaves its July 2004 entry blank. A {anchor('https://arxiv.org/abs/1011.4918','2010 paper')} reported a fourth planet, <b>e</b>. Only the first three appear on this chart.</p>
     <p><strong>Compare mass estimates</strong> · {planets}</p>
     <p>{anchor(PAPER,'Read the discovery paper')} · {anchor('https://nrc.canada.ca/en/stories/nrc-pioneering-new-ways-see-distant-worlds','Meet the NRC team in Victoria')}</p>

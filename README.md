@@ -3,7 +3,7 @@
 [Compare published exoplanet measurements](https://coolcode.ca/planetpapers/)
 
 <!-- coolcode:guide -->
-Explore nine planets with Canadian ties. Compare two July observations of HR 8799 with the positions expected for unrelated background stars. Search for Montréal, Mont-Mégantic, MOST or Webb in the planet finder and follow the Canadian link beside each featured measurement.
+Explore nine planets with Canadian ties. Start with the 2004 dots, predict where background stars would appear, then reveal what the team saw in 2008. On a planet page, compare the length of its year with another planet of similar size. Search for Montréal, Mont-Mégantic, MOST or Webb in the planet finder and follow the Canadian link beside each featured measurement.
 Select TRAPPIST-1 e and compare the mass estimates from Gillon (2017), Grimm (2018) and Agol (2021). The plot and table preserve each paper’s uncertainties, while the other solutions remain visible when that paper has no mass estimate.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
 In Catch a planet, cut simulated glare to spot PDS 70 b in a real telescope image. Compare early and late crossings of Kepler-19 b to see how observers inferred another planet. You can also simulate a dip in brightness, a dark line shifting towards blue and red, or a star wobbling against distant stars. Play an orbit and follow the dot on the graph. Compare discovery counts, percentages and real examples for every method in the NASA archive.
@@ -97,3 +97,7 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 <!-- /schedule-reliability -->
 
 Planet profiles link directly to the individual measurement tables. Each row marks its central estimate on the range for that measurement. A diamond marks the archive default when shown. Limits and quoted uncertainties remain in the text and do not set the scale.
+
+### Reading the planet profiles
+
+The size comparison sorts eligible profiles by unrounded default radius and then by name. Each profile links to the nearer adjacent radius, with the preceding entry first in a tie. Similar published sizes can mask different compositions and uncertainties. For measured masses of at least one Jupiter, the introduction divides the default mass by NASA’s 317.8 Earth masses per Jupiter. The table keeps original units. The Kepler-14 b example illustrates dilution with hypothetical equal brightness. Check the linked discovery paper when revising it.
