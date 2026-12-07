@@ -68,6 +68,9 @@ class BuildTests(unittest.TestCase):
         self.assertIn("1106.5510", giant)
         self.assertIn("Compare with ", giant)
         self.assertIn("stationary background stars", canada_page)
+        self.assertIn("0.564 arcseconds for b", canada_page)
+        self.assertIn("0.524 for c", canada_page)
+        self.assertIn("Why no diamond for d?", canada_page)
         self.assertEqual(len(lookup["canada"]),9)
         for name, (anchor, _, _) in lookup["canada"].items():
             self.assertIn(f'id="{anchor}"', canada_page)

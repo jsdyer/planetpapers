@@ -239,3 +239,12 @@ body>header nav { padding-block:.8rem }
   .sky-key { font-size:.92rem }
 }
 @media print { .sky-panel :is(.sky-old,.sky-new,.sky-prediction) { display:inline!important } #sky-next,#sky-controls { display:none!important } }
+
+.sky-map .sky-date { font-size:19px; fill:#92ecd8 }
+.sky-verdict { margin:.6rem 0 1rem }
+.sky-panel:is([data-view=old],[data-view=predict]) .sky-verdict { display:none }
+@media print {
+  #sky-controls, #sky-next, #sky-reading, .sky-old text { display:none !important }
+  .sky-panel :is(.sky-verdict,.sky-new,.sky-prediction,.sky-key span) { display:revert !important }
+  .sky-map { print-color-adjust:exact }
+}
