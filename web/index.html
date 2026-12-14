@@ -9,11 +9,12 @@
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./pairs.css">
   <link rel="stylesheet" href="./transit.css?v=5">
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs"></script>
   <script type="module" src="./wobble.mjs?v=5"></script>
-  <script type="module" src="./app.mjs?v=ca1"></script>
+  <script type="module" src="./app.mjs?v=pairs1"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool="{{TOOL_ID}}" class="planet-home">
@@ -26,6 +27,7 @@
         <h1>{{TITLE}}</h1>
         <p>How long is a year on another planet? Compare its orbit with Earth’s.</p>
         <div class="planet-jumps"><a class="jump-search" href="#search">Find a planet ↓</a><a href="#play">Catch a planet ↓</a>
+          <a href="?planet=TRAPPIST-1+e&amp;metric=mass-radius#measurements">How Earth-like is TRAPPIST-1 e?</a>
           <a class="ca-start" href="./canadian-discoveries/">Canadian discoveries →<span>Track three planets photographed by a team led from Victoria.</span></a>
         </div>
       </div>
@@ -343,15 +345,54 @@
     </section>
     <section class="measure" id="measurements" aria-labelledby="title">
       <p class="ca-note" id="measurement-story" hidden></p>
-      <div class="section-head"><div><h2 id="title">TRAPPIST-1 e · Mass</h2><p>{{DESCRIPTION}}</p></div>
-        <label>Measurement<select id="metric"><option value="0">Mass · Earth masses</option><option value="1">Radius · Earth radii</option><option value="2">Orbital period · days</option><option value="3">Minimum mass · Earth masses</option></select></label></div>
-      <p id="summary" aria-live="polite">Loading the published measurements…</p><div id="scale" class="axis"></div><div id="plot"></div>
+      <div class="section-head"><div><h2 id="title">TRAPPIST-1 e · Mass</h2><p id="metric-intro">{{DESCRIPTION}}</p>
+        <button id="show-pairs" hidden>Compare mass and radius together →</button></div>
+        <label>Measurement<select id="metric"><option value="0">Mass · Earth masses</option><option value="4">Mass and radius by study</option><option value="1">Radius · Earth radii</option><option value="2">Orbital period · days</option><option value="3">Minimum mass · Earth masses</option></select></label></div>
+      <p id="summary" aria-live="polite">Loading the published measurements…</p><div id="single-metric"><div id="scale" class="axis"></div><div id="plot"></div>
       <p class="chart-note">Each point opens its source. Whiskers show the quoted uncertainties. An arrow marks a one-sided limit. Dates refer to the cited publication or catalogue release.</p>
+      </div>
+      <div id="pair-panel" hidden>
+        <p id="pair-alert" role="status" hidden>The selected row is unavailable in this snapshot. Showing the current comparison.</p>
+        <div id="pair-compare">
+          <div class="pair-map">
+            <b>Radius ↑ <span>Earth radii</span></b>
+            <div id="pair-grid" role="group" aria-label="Mass and radius by source. Choose a numbered point."></div>
+            <b>Mass → <span>Earth masses</span></b>
+            <span id="pair-caption"></span>
+            <label><input type="checkbox" id="pair-errors"> Show uncertainty bars</label>
+          </div>
+          <div class="pair-info">
+            <label>Choose a point<select id="pair-menu"></select></label>
+            <div aria-live="polite" aria-atomic="true">
+              <h3 id="pair-source"></h3>
+              <small id="pair-date"></small>
+              <dl>
+                <dt>Mass <span>Earth masses</span></dt><dd id="pair-mass"></dd>
+                <dt>Radius <span>Earth radii</span></dt><dd id="pair-radius"></dd>
+                <dt>Orbit <span>Earth days</span></dt><dd id="pair-period"></dd>
+              </dl>
+            </div>
+            <a id="pair-link">Link to this estimate</a>
+          </div>
+        </div>
+        <p id="pair-guide" class="chart-note">Each dot uses two values reported together for the same planet. Farther right means more mass. Higher means a larger radius. Choose overlapping dots from the list. Showing bars rescales the axes to include the uncertainties each study reported.</p>
+        <label id="pair-others" hidden>Explore other planets<select id="pair-world"></select></label>
+        <details id="pair-rows">
+          <summary id="pair-count"></summary>
+          <p class="chart-note">The plot leaves out incomplete pairs and one-sided limits. Minimum mass is a separate measurement. Studies can share observations and use different uncertainty conventions.</p>
+          <table>
+            <caption>Mass in Earth masses, radius in Earth radii and orbit in Earth days</caption>
+            <thead><tr><th>Reference</th><th>Mass</th><th>Radius</th><th>Orbit</th></tr></thead>
+            <tbody id="pair-list"></tbody>
+          </table>
+        </details>
+        <p>Examples · <a href="?planet=TRAPPIST-1+e&amp;metric=mass-radius#measurements">TRAPPIST-1 e</a> · <a href="?planet=55+Cnc+e&amp;metric=mass-radius#measurements">55 Cnc e</a> · <a href="?planet=K2-18+b&amp;metric=mass-radius#measurements">K2-18 b</a></p>
+      </div>
       <p><a id="record" href="./records/planets/trappist-1-e/">Read the permanent comparison for TRAPPIST-1 e</a></p><a id="archive" href="https://exoplanetarchive.ipac.caltech.edu/">Open planet in the NASA Exoplanet Archive ↗</a>
     </section>
-    <details><summary>Find planets with narrower reported uncertainties</summary><p>The largest decreases in relative uncertainty between the earliest and latest comparable estimates for the selected measurement. Select a planet to inspect the papers.</p><div id="ranking"></div><p class="chart-note">Relative uncertainty uses the mean of the two reported error widths divided by the measured value. The factor is the earlier relative uncertainty divided by the later one. Different papers may use different confidence conventions.</p></details>
+    <details id="uncertainty"><summary>Find planets with narrower reported uncertainties</summary><p>The largest decreases in relative uncertainty between the earliest and latest comparable estimates for the selected measurement. Select a planet to inspect the papers.</p><div id="ranking"></div><p class="chart-note">Relative uncertainty uses the mean of the two reported error widths divided by the measured value. The factor is the earlier relative uncertainty divided by the later one. Different papers may use different confidence conventions.</p></details>
     <p><a href="./records/">Browse published measurements by planet</a></p>
-    <footer><p id="stamp"></p><p>Each row comes from a separately cited Planetary Systems solution. Repeated values from the same source are grouped. Different papers can share observations, and a missing measurement remains blank in the archive.</p><a href="https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html">NASA table definitions</a> · <a href="https://doi.org/10.26133/NEA12">Archive citation</a> · <a href="https://coolcode.ca/skyarchive/">Sky Archive Explorer</a> <a href="https://coolcode.ca/report/?tool=planetpapers" referrerpolicy="no-referrer">Report an issue</a></footer>
+    <footer><p id="stamp"></p><p>Each row comes from a separately cited Planetary Systems solution. Single-measurement charts group repeated values from the same source. Different papers can share observations, and a missing measurement remains blank in the archive.</p><a href="https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html">NASA table definitions</a> · <a href="https://doi.org/10.26133/NEA12">Archive citation</a> · <a href="https://coolcode.ca/skyarchive/">Sky Archive Explorer</a> <a href="https://coolcode.ca/report/?tool=planetpapers" referrerpolicy="no-referrer">Report an issue</a></footer>
   </main>
 </body>
 </html>

@@ -2,6 +2,7 @@
 from functools import partial
 import json
 import os
+import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
@@ -87,6 +88,51 @@ def check_webb(page, home):
     assert page.input_value('#size')=='regular'
 
 
+def check_pairs(page, base):
+    page.goto(base + '?planet=TRAPPIST-1+e&metric=mass-radius#measurements')
+    page.wait_for_selector('#pair-menu')
+    assert page.locator('#pair-grid button').count() >= 3
+    assert 'Agol' in page.inner_text('#pair-source')
+    assert page.inner_text('#pair-mass') == '0.692 ± 0.022'
+    grimm = page.get_by_role('button', name=re.compile(r'Point .*Grimm'))
+    grimm.press('Enter')
+    assert 'Grimm' in page.inner_text('#pair-source')
+    assert '0.772' in page.inner_text('#pair-mass') and '0.91' in page.inner_text('#pair-radius')
+    assert page.inner_text('#pair-period') == 'Not reported'
+    link = page.get_attribute('#pair-link','href')
+    page.goto(link)
+    page.wait_for_selector('#pair-menu')
+    assert 'Grimm' in page.inner_text('#pair-source')
+    assert page.url == link
+    assert page.locator('#pair-source a').get_attribute('href').startswith('https://')
+    page.locator('#pair-errors').check()
+    assert page.locator('#pair-grid .pair-error.picked').count() == 2
+    page.locator('#pair-count').click()
+    assert page.locator('#pair-list tr').count() >= 5
+    page.set_viewport_size({'width':320,'height':845})
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert page.locator('#pair-rows caption').bounding_box()['height']<140
+    page.goto(base+'?planet=55+Cnc+e&metric=mass-radius&solution=stale#measurements')
+    page.wait_for_selector('#pair-alert')
+    page.locator('#pair-count').click()
+    row = page.locator('#pair-list tr').filter(has_text='Nelson et al. 2014')
+    assert 'Missing radius' in row.inner_text() and '8.09479' in row.inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#metric').select_option('0')
+    page.wait_for_selector('#plot .dot')
+    assert page.locator('#pair-panel').is_hidden()
+    page.click('#show-pairs')
+    page.wait_for_selector('#pair-menu')
+    page.locator('#search').fill('HD 181433 c')
+    page.locator('#pair-rows[open]').wait_for()
+    assert page.locator('#pair-compare').is_hidden() and not page.locator('.pair-dot').count()
+    page.select_option('#pair-world', 'K2-18 b')
+    page.wait_for_selector('#pair-grid button')
+    assert page.locator('#planet').input_value() == 'K2-18 b' and page.locator('#metric').input_value() == '4'
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.set_viewport_size({'width':1280,'height':1000})
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -100,6 +146,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_pairs(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()
                 assert page.locator("#plot .dot").count() >= 3
@@ -145,7 +192,7 @@ def main():
                 assert clock.is_visible()
                 assert page.locator("#plot").get_by_text("Not reported").count() >= 2
                 page.locator("#metric").select_option("1")
-                page.get_by_text("Earth radii", exact=True).wait_for()
+                page.locator("#scale").get_by_text("Earth radii", exact=True).wait_for()
                 page.locator("#search").fill("doesnotexist-example")
                 page.get_by_text("No matching planet", exact=True).wait_for()
                 page.locator("#search").fill("TRAPPIST-1 e")
@@ -181,7 +228,7 @@ def main():
                 assert page.locator("#planet").input_value() == "TRAPPIST-1 e"
                 assert "metric=radius" in page.url
                 page.reload()
-                page.get_by_text("Earth radii", exact=True).wait_for()
+                page.locator("#scale").get_by_text("Earth radii", exact=True).wait_for()
                 page.locator("#search").fill("55 Cnc e")
                 page.locator("#metric").select_option("2")
                 page.get_by_role("heading", name="55 Cnc e · Orbital period").wait_for()

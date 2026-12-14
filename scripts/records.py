@@ -248,7 +248,7 @@ def position(measure, bounds, default):
     return f'<span class="estimate-scale {symbol}" aria-hidden="true" style="--at:{offset:.5f}%"></span>'
 
 
-def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False, neighbour=None):
+def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False, neighbour=None, paired=False):
     refs = catalogue['references']
     fields, pairs, ref_ids, overview, period_row = record
     primary = next(iter(pairs))
@@ -300,6 +300,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
     body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row and not (overview and neighbour) else '') + source_line
+    if paired:
+        comparison = '../../../?' + urlencode({'planet': name, 'metric': 'mass-radius'}) + '#measurements'
+        body += '<p>' + link(comparison, 'Compare mass and radius together by study') + '</p>'
     if overview:
         play = '../../../?' + urlencode({'transit': name}) + '#play'
         body += '<p>' + link(play, 'Watch a planet this size cross a model star') + '</p>'
@@ -427,11 +430,14 @@ def publish(stage):
         raise ValueError("Missing or invalid stable planet slugs")
     reservations.unlink()
     records, by_ref, systems = {}, defaultdict(list), defaultdict(list)
+    paired = set()
     for shard in sorted(set(names.values())):
         planets = json.loads((data / f'solutions-{shard}.json').read_text())
         if set(planets) != {name for name in names if names[name] == shard}:
             raise ValueError('Planet-to-shard index differs from the measurements')
         for name, rows in planets.items():
+            if sum(1 for row in rows if all(m and m[0] > 0 and m[3] == 0 for m in row[3:5])) >= 2:
+                paired.add(name)
             fields = [grouped(rows, refs, field) for field in range(len(METRICS))]
             pairs = {f: pair for f, items in enumerate(fields) if (pair := comparable(items, refs))}
             if not pairs:
@@ -452,6 +458,7 @@ def publish(stage):
     catalogue['canada'] = canada.entries()
     if missing := catalogue['canada'].keys() - names.keys():
         raise ValueError(f'Review Canadian examples missing from the archive: {sorted(missing)}')
+    catalogue['paired'] = sorted(paired, key=str.casefold)
     catalogue['profiles'] = {name:slug_map[name] for name in sorted(records)}
     (data / 'catalogue.json').write_text(json.dumps(catalogue, ensure_ascii=False, separators=(',', ':')))
     # Keep the compact player independent of the large research catalogue.
@@ -502,7 +509,7 @@ def publish(stage):
         host = catalogue.get('hosts', {}).get(name)
         system = systems.get(host[0], ()) if host else ()
         siblings = sorted(other for other in system if other != name)
-        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart, neighbours.get(name)))
+        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart, neighbours.get(name), name in paired))
     topics = []
     for field, (token, title, unit) in enumerate(METRICS):
         matches = [name for name in ordered if field in records[name][1]]

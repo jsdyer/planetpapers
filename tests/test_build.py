@@ -119,6 +119,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('orbits TRAPPIST-1 in about', sample)
         self.assertIn('href="../trappist-1-f/"', sample)
         self.assertIn('href="../../../?transit=TRAPPIST-1+e#play"', sample)
+        self.assertIn('href="../../../?planet=TRAPPIST-1+e&amp;metric=mass-radius#measurements"', sample)
         transits = json.loads((site / "data/transits.json").read_text())
         radius, slug, ref = transits["worlds"]["TRAPPIST-1 e"]
         shard = catalogue["names"]["TRAPPIST-1 e"]

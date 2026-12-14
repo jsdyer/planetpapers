@@ -1,0 +1,64 @@
+/* Within one planet, a point always belongs to one published solution. */
+#show-pairs { color:var(--link);background:var(--tint);font-weight:650;margin:.3rem 0;font-size:.92rem }
+#show-pairs:hover { border-color:var(--link) }
+#pair-panel { margin:1rem 0 1.3rem; font-variant-numeric:tabular-nums }
+#pair-alert { padding:.5rem .75rem; background:#fff0db; border-left:4px solid #aa5927 }
+#pair-compare:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  border-radius:.65rem; background:#f0ebfb; overflow:hidden }
+.pair-map { padding:1rem; color:white; background:#191631 }
+.pair-map b { display:block; font-size:.95rem; letter-spacing:.02em }
+.pair-map b span { margin-left:.25rem; font-weight:400; color:#d3cdea }
+.pair-map b:last-of-type { text-align:center }
+.pair-map label:not([hidden]) { margin-top:.8rem; display:flex; align-items:center; gap:.5rem; font-size:.89rem; cursor:pointer; color:#fff0df }
+#pair-errors { padding:0; margin:0; width:1.15rem; height:1.15rem; flex:none; accent-color:#ffbf87 }
+#pair-grid { margin:1.25rem 1.5rem 2rem 3.8rem; height:clamp(175px,21vw,255px); position:relative; border:1px solid #8d85a8;
+  background-color:#211f40; background-image:linear-gradient(#5e5878 1px,transparent 1px),linear-gradient(90deg,#5e5878 1px,transparent 1px); background-size:25% 25% }
+.pair-x, .pair-y { position:absolute; color:#e5defa; font-size:.8rem }
+.pair-x { top:calc(100% + .35rem); transform:translateX(-50%) }
+.pair-y { right:calc(100% + .4rem); transform:translateY(50%) }
+.pair-error { position:absolute; background:#76c7c3; opacity:.75; min-height:2px; min-width:2px; pointer-events:none; transform:translate(-1px,1px) }
+.pair-error.picked { background:#ffbd81; opacity:1 }
+.pair-dot { border-radius:50%; width:25px; height:25px; border:2px solid #191631; background:#8aebde;
+  font-size:13px; font-weight:750; line-height:1; padding:0; color:#14112a; position:absolute; transform:translate(-50%,50%) }
+.pair-dot[aria-pressed=true] { background:#ffbd81; border-color:#191631; box-shadow:0 0 0 2px #ffbd81; z-index:1 }
+.pair-dot:hover, .pair-dot:focus-visible { background:white; z-index:2; outline-offset:3px }
+.pair-info { min-width:0; padding:1.15rem; overflow-wrap:anywhere }
+#pair-menu { width:100%; font-size:1rem; background:white }
+.pair-info h3 { margin-top:.95rem; margin-bottom:0 }
+.pair-info dl { margin:.55rem 0 .9rem }
+.pair-info dt { font-size:.83rem; font-weight:700; border-top:1px solid #cfc5df; padding-top:.3rem }
+.pair-info dt span { font-weight:400; color:var(--muted) }
+.pair-info dd { margin:0 0 .4rem 0; font-weight:620 }
+#pair-link { font-size:.93rem }
+#pair-rows { margin:.8rem 0; padding:.8rem; background:#faf9ff }
+#pair-rows table { font-size:.9rem; border-collapse:collapse; width:100%; table-layout:fixed; text-align:left; overflow-wrap:anywhere }
+#pair-rows caption { text-align:left; padding:.3rem 0; color:var(--muted) }
+#pair-rows :is(th,td) { text-align:left; vertical-align:top; padding:.6rem; border-top:1px solid var(--line) }
+#pair-rows small { display:block; font-weight:450 }
+@media(max-width:760px){
+  #pair-compare:not([hidden]) { grid-template-columns:minmax(0,1fr) }
+  .pair-info, .pair-map { padding:.8rem }
+  #pair-grid { margin:1.25rem 1.4rem 1.9rem 3.2rem }
+  .pair-x,.pair-y { font-size:.7rem }
+  #pair-rows :is(table,caption,tbody,tr,th,td) { display:block }
+  #pair-rows thead { display:none }
+  #pair-rows td { display:grid; grid-template-columns:3.75rem 1fr; padding:.12rem; border-top:0 }
+  #pair-rows td:before { content:attr(data-label); font-weight:650 }
+  #pair-rows tbody th { margin-top:.5rem; padding:.55rem 0 .25rem }
+}
+
+#pair-grid.with-errors .pair-dot { font-size:0; border:0; color:#8aebde; background:transparent; box-shadow:none }
+#pair-grid.with-errors .pair-dot::before { display:block; content:""; width:7px; height:7px; background:currentColor; border-radius:50%; margin:auto; box-shadow:0 0 0 1px #171332 }
+#pair-grid.with-errors .pair-dot.picked { color:#ffbd81 }
+#pair-grid.with-errors .pair-dot.picked::before { width:9px; height:9px; box-shadow:0 0 0 2px #171332,0 0 0 3px currentColor }
+#pair-grid.with-errors .pair-dot:hover { color:#fff }
+#pair-grid.with-errors .pair-error.picked { z-index:1; background:#ffbd81 }
+#pair-grid.with-errors .pair-dot { z-index:2 }
+#pair-grid.with-errors .pair-dot.picked { z-index:3 }
+#pair-grid.with-errors .pair-dot:focus-visible { z-index:4 }
+#pair-caption { display:block; color:#ffdaae; font-weight:600; margin:.5rem 0 0; overflow-wrap:anywhere }
+.pair-map label[hidden] { display:none }
+#pair-rows caption { width:100% }
+
+#pair-others:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1rem; margin:1rem 0 }
+#pair-world { font-size:.94rem; width:min(100%,20rem) }

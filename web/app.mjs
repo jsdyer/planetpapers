@@ -1,3 +1,4 @@
+import {renderPairs} from "./pair-view.mjs";
 import {connectClock} from "./orbit-clock.js";
 import {defaultPeriod, describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
 
@@ -55,7 +56,7 @@ async function start() {
   const [catalogue, info] = await Promise.all([get("catalogue"), get("index")]);
   const names = Object.keys(catalogue.names), loaded = new Map();
   const planet = el("planet"), metric = el("metric"), search = el("search");
-  const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass"];
+  const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass", "mass-radius"];
   const query = new URLSearchParams(location.search);
   const canadian = catalogue.canada || {}, filter = el("canada-filter"), stories = [el("canada-story"),el("measurement-story")];
   const fold = value => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[\s‐‑–−-]+/g," ");
@@ -70,10 +71,17 @@ async function start() {
   const initialMetric = metricKeys.indexOf(query.get("metric"));
   if (initialMetric >= 0) metric.value = String(initialMetric);
   let revision = 0;
+  let pinned = selected ? query.get("solution") : null;
 
   async function render(useAvailable = false) {
     const current = ++revision;
     const name = planet.value, field = Number(metric.value);
+    const paired = field === 4;
+    const requestedRow = paired && name === selected ? pinned : null;
+    pinned = null;
+    el("single-metric").hidden = el("uncertainty").hidden = el("metric-intro").hidden = paired;
+    el("pair-panel").hidden = true;
+    el("show-pairs").hidden = paired || !name;
     const entry = canadian[name];
     for (const story of stories) {
       story.hidden = !entry;
@@ -83,7 +91,7 @@ async function start() {
       link.href = "./canadian-discoveries/#"+entry[0];
       story.append("Canada · ",link);
     }
-    el("ranking").replaceChildren(...catalogue.rankings[field].map(([target, factor]) => {
+    el("ranking").replaceChildren(...(paired ? [] : catalogue.rankings[field]).map(([target, factor]) => {
       const b = node("button", target + " · " + Number(factor.toPrecision(3)).toLocaleString("en") + "×");
       b.addEventListener("click", () => { filter.checked = false; search.value = target; populate(target); el("title").scrollIntoView({block:"nearest"}); });
       return b;
@@ -108,9 +116,10 @@ async function start() {
     if (filter.checked) state.searchParams.set("canada","1");
     else state.searchParams.delete("canada");
     state.searchParams.set("planet", name);
+    state.searchParams.delete("solution");
     state.searchParams.set("metric", metricKeys[field]);
     history.replaceState(null, "", state);
-    el("title").textContent = name + " · " + metrics[field][0];
+    el("title").textContent = name + " · " + (paired ? "Mass and radius" : metrics[field][0]);
     el("summary").textContent = "Loading source measurements…";
     const shard = catalogue.names[name];
     try {
@@ -127,18 +136,22 @@ async function start() {
       } else {
         explainClock("The archive has no unique measured default period for " + name + ". You can still explore its published measurements below.");
       }
-      if (useAvailable && !rows.some(row => row[field+3])) {
+      if (!paired && useAvailable && !rows.some(row => row[field+3])) {
         const available = [2, 1, 0, 3].find(index => rows.some(row => row[index+3]));
         if (available !== undefined) {
           metric.value = String(available);
           return render();
         }
       }
+      el("archive").hidden = false;
+      el("archive").href = "https://exoplanetarchive.ipac.caltech.edu/overview/" + encodeURIComponent(name);
+      if (paired) {
+        renderPairs(rows, catalogue.references, info.retrieved, requestedRow);
+        return;
+      }
       const items = groupSolutions(rows, catalogue.references, field), domain = range(items);
       const papers = new Set(items.map(it => it.url)).size;
       el("summary").textContent = rows.length + " published solutions · " + papers + " sources · " + items.filter(it => it.measure).length + " distinct source estimates in " + metrics[field][1];
-      el("archive").hidden = false;
-      el("archive").href = "https://exoplanetarchive.ipac.caltech.edu/overview/" + encodeURIComponent(name);
       const axis = node("span", "", "scale");
       if (domain) axis.append(...domain.map(n => node("span",formatNumber(Number(n.toPrecision(5))))));
       el("scale").replaceChildren(node("span","Source"), axis, node("span", metrics[field][1]));
@@ -182,6 +195,28 @@ async function start() {
   });
   search.addEventListener("input", () => populate(planet.value));
   planet.addEventListener("change", () => render(true));
+  const worlds = el("pair-world");
+  if (catalogue.paired?.length) {
+    worlds.append(new Option(catalogue.paired.length.toLocaleString("en")+" planets with multiple pairs", ""),
+      ...catalogue.paired.map(name => new Option(name, name)));
+    el("pair-others").hidden = false;
+    worlds.onchange = () => {
+      if (!worlds.value) return;
+      filter.checked = false;
+      const target = worlds.value;
+      worlds.value = "";
+      search.value = target;
+      populate(target);
+      metric.focus({preventScroll:true});
+      el("measurements").scrollIntoView({block:"start"});
+    };
+  }
+  el("show-pairs").onclick = () => {
+    metric.value = "4";
+    metric.focus({preventScroll: true});
+    render();
+    el("measurements").scrollIntoView({block:"start"});
+  };
   metric.addEventListener("change", () => render());
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
   populate(selected || (filter.checked ? "HR 8799 b" : "TRAPPIST-1 e"), initialMetric < 0);
