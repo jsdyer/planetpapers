@@ -99,6 +99,12 @@ async function start() {
     el("plot").replaceChildren();
     el("scale").replaceChildren();
     el("archive").hidden = true;
+    const match = el("kepler-match");
+    match.hidden = !catalogue.transits?.includes(name);
+    if (!match.hidden) {
+      match.href = "./find-transit/?" + new URLSearchParams({planet:name});
+      match.textContent = "Find " + name + " in Kepler observations →";
+    } else match.removeAttribute("href");
     const profile = catalogue.profiles?.[name];
     el("record").hidden = !profile;
     if (profile) {

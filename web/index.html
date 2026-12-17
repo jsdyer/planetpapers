@@ -14,7 +14,7 @@
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs"></script>
   <script type="module" src="./wobble.mjs?v=5"></script>
-  <script type="module" src="./app.mjs?v=pairs1"></script>
+  <script type="module" src="./app.mjs?v=kepler1"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool="{{TOOL_ID}}" class="planet-home">
@@ -33,6 +33,7 @@
       </div>
       <div class="dashboard-clock">
         {{HOME_CLOCK}}
+        <p><a class="ca-note" href="./find-transit/" id="kepler-start"><strong>Find a planet in real Kepler data →</strong><br>Mark a dip in starlight and predict its return.</a></p>
         <p><a href="./webb-observing-time/">Who gets time on Webb and how much can Canadian researchers receive?</a></p>
       </div>
       <div class="dashboard-finder">
@@ -43,6 +44,7 @@
         </div>
         <label class="ca-filter" hidden><input type="checkbox" id="canada-filter"> Show only featured planets with Canadian ties</label>
         <p class="ca-note" id="canada-story" hidden></p>
+        <a class="ca-note" id="kepler-match" hidden></a>
         <p id="matches" role="status"></p>
         <p class="orbit-examples">Try <a data-example="Kepler-1869 b" href="?planet=Kepler-1869+b#orbit-clock">Kepler-1869 b</a> or <a data-example="HD 181433 c" href="?planet=HD+181433+c#orbit-clock">HD 181433 c</a>.</p>
         <a class="jump-search" href="#orbit-clock">Back to the orbit clock ↑</a>

@@ -3,6 +3,7 @@
 [Compare published exoplanet measurements](https://coolcode.ca/planetpapers/)
 
 <!-- coolcode:guide -->
+In Find this planet, mark a dip in real Kepler starlight or choose Find the lowest dot. Add one orbit and check what the telescope saw. Try Kepler-6 b, Kepler-7 b or TrES-2 b. Take the same two crossings to Science Arcade to predict a third. Gaps stay visible and never count as misses.
 Explore nine planets with Canadian ties. Start with the 2004 dots, predict where background stars would appear, then reveal what the team saw in 2008. See why two predictions missed, why d has no diamond and how astronomers estimated the companions’ masses. On a planet page, compare the length of its year with another planet of similar size. Search for Montréal, Mont-Mégantic, MOST or Webb in the planet finder and follow the Canadian link beside each featured measurement.
 How close is TRAPPIST-1 e to Earth? Choose Mass and radius by study. The three paired estimates agree closely on radius and differ more on mass. Pick a dot or choose its number to see the source, orbit and exact measurements. Show uncertainty bars to compare the reported ranges. Open all source rows to see why some studies have no dot. Explore other planets lists the worlds with at least two pairs.
 The permanent measurement records compare exoplanets with at least three dated references reporting the same parameter and at least two distinct central estimates. Browse mass, radius, orbital period or minimum mass. Each profile links directly to the individual references and opens the matching planet and parameter in the chart. Other planets are linked when their records cite the same paper. On orbit and radius comparisons, the lead identifies the archive’s default solution when both measurements are available. Move the orbit clock on Kepler-1869 b or HD 181433 c through the same span of Earth days to see how many years each planet completes. Enter any nonnegative span of Earth days to compare the orbit counts. Each bright arc traces the fractional part of a turn. Choose a planet year to compare it with Earth, then read the paper and quoted orbital-period uncertainty.
@@ -11,6 +12,24 @@ Compare Canadian research grant ceilings by role and project type. Explore Webb 
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
+
+## Find this planet
+
+[Mark a real transit](https://coolcode.ca/planetpapers/find-transit/?planet=Kepler-6+b&pair=1). The default example starts at the first available pair for Kepler-6 b. Mark the lowest retained sample on day 134.413461, add 3.2346996 days, and compare day 137.648161 with the next measured minimum on day 137.662525. The 21-minute difference is smaller than the roughly 29.4-minute integrations. The darkest dot is only a proxy for mid-transit. Each mark uses the actual sample time, even when the page rounds its display.
+
+We regenerated 4,244 readings from the three original [Kepler Quarter 1](https://archive.stsci.edu/missions-and-data/kepler) long-cadence FITS files at MAST for 13 May through 15 June 2009 and compared the arrays with [Science Arcade](https://github.com/jsdyer/sciencearcade/tree/25bcb4b72d50564f815a717c59d8ba671b9b5b96). Each input has 1,639 rows. We excluded 673 rows with nonzero SAP_QUALITY, then checked finite TIME and finite positive PDCSAP_FLUX. No more rows failed. The time coordinate is BKJD (BJD in TDB minus 2,454,833). We keep six decimal places of day and five decimal places of brightness as a percentage of the retained median.
+
+| Planet | KIC | Kept | Excluded | Pairs | Period in days and cited source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Kepler-6 b | 10874614 | 1,405 | 234 | 7 | [3.2346996 · Esteves et al. (2015)](https://ui.adsabs.harvard.edu/abs/2015ApJ...804..150E/abstract) |
+| Kepler-7 b | 5780885 | 1,429 | 210 | 4 | [4.8854892 · Esteves et al. (2015)](https://ui.adsabs.harvard.edu/abs/2015ApJ...804..150E/abstract) |
+| TrES-2 b | 11446443 | 1,410 | 229 | 12 | [2.47063 · Stassun et al. (2017)](https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract) |
+
+Each build checks these fixed periods against the corresponding cited solutions in the NASA Exoplanet Archive snapshot. They match the Science Arcade selection from December 13, 2026. The three stars were chosen for repeated deep crossings. Our simple rule groups at least two points at least 0.28 percentage points below the median, at most 0.041 days apart. A pair needs a third crossing, with both intervals within 0.09 days of one published orbit. This selects easy examples and cannot independently validate that orbit. The graph breaks lines at gaps over 0.031 days. We never interpolate a missing reading. For a prediction more than 0.01025 days from the nearest sample we show the gap and withhold a verdict.
+
+Nothing is saved. The selection link uses the public planet name and pair number. The Science Arcade link opens the same two observed dips with the third hidden, passing only the KIC and first dip number in the URL fragment. Test the destination against [pair 1](https://coolcode.ca/sciencearcade/kepler/#predict=10874614-1) whenever the shared thresholds or pairing rules change.
+
+The build needs no network or account. To reproduce the fixed data, use `python3 scripts/kepler.py /path/to/fits --urls` to list the three public downloads. Save the files with the printed names and run `python3 scripts/kepler.py /path/to/fits`. Both the original digests and the resulting dataset digest must match before replacement. A mismatch needs manual investigation. Keep the original checksums, quality counts, cited periods and pair tests together when updating the selection.
 
 ## Canadian discoveries
 

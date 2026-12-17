@@ -1,7 +1,7 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Trace Canadian exoplanet discoveries, compare two observations of HR 8799 and explore published measurements. Try five ways to find planets, compare orbital years and explore Webb observing time and Canadian research grants.",
+  "description": "Spot a real Kepler transit and predict its return. Explore Canadian discoveries, HR 8799, published measurements, orbital years, five discovery methods, Webb observing time and Canadian research grants.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
@@ -28,7 +28,11 @@
     "Wolf 503 b",
     "Gamma Cephei",
     "MOST satellite",
-    "NIRISS"
+    "NIRISS",
+    "Kepler light curves",
+    "Kepler-6 b",
+    "Kepler-7 b",
+    "TrES-2 b"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",
@@ -37,7 +41,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "NASA Exoplanet Archive Planetary Systems rows preserve separately cited measurements, uncertainties and limits for each planet.",
+    "detail": "NASA Exoplanet Archive records preserve cited measurements and uncertainties. A fixed Kepler Quarter 1 sample from MAST shows three known planets in transit.",
     "cadence": "Monthly",
     "probes": [
       {
@@ -57,6 +61,11 @@
   },
   "result_directory": {
     "path": "records/",
-    "title": "Published exoplanet measurements by planet"
+    "title": "Published exoplanet measurements by planet",
+    "additional_paths": [
+      "find-transit/",
+      "canadian-discoveries/",
+      "webb-observing-time/"
+    ]
   }
 }

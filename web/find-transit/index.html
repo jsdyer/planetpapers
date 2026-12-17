@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Find this planet in Kepler’s light curves · Planet Papers</title>
+  <meta name="description" content="Spot Kepler-6 b, Kepler-7 b or TrES-2 b in real NASA observations. Mark a transit, predict its return and check your prediction against the next crossing.">
+  <link rel="canonical" href="https://coolcode.ca/planetpapers/find-transit/">
+  <link rel="icon" type="image/svg+xml" href="../orbit.svg">
+  <meta name="theme-color" content="#161534">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+  <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool="planetpapers">
+<header><nav><a href="https://coolcode.ca/">CoolCode</a> / <a href="../">Planet Papers</a> / Find this planet</nav></header>
+<main>
+  <div class="intro">
+    <div>
+      <span class="kicker">Kepler telescope &nbsp; / &nbsp; May–June 2009</span>
+      <h1>Find this planet</h1>
+      <p>When a planet crosses its star, the star looks a little dimmer. Can you spot the dip and predict when it happens again?</p>
+    </div>
+    <svg viewBox="0 0 164 120" width="164" height="120" aria-hidden="true">
+      <circle cx="79" cy="60" r="58" fill="#f6c380"/><circle cx="79" cy="60" r="52" fill="#ffc771"/>
+      <circle cx="79" cy="60" r="46" fill="#ffda90"/><circle cx="79" cy="60" r="39" fill="#ffe4a8"/>
+      <path d="M4 79L160 49" stroke="#351b54" stroke-dasharray="6 5" fill="none" stroke-width="2"/>
+      <circle cx="99" cy="61" r="15" fill="#201938"/>
+    </svg>
+  </div>
+  <p id="status" role="status">Opening Kepler observations…</p>
+  <noscript>Enable JavaScript to mark the star’s measured brightness and test a prediction.</noscript>
+  <div id="activity" hidden>
+    <div class="row">
+      <label>Choose a planet<select id="planet"></select></label>
+      <label>Observation pair<select id="pair"></select></label>
+      <div><span>One orbit</span><strong id="period"></strong></div>
+    </div>
+    <section class="sky">
+      <h2>1. Mark the dip</h2>
+      <p>Tap the lowest part of the curve, or move the slider one reading at a time. Each dot is a measurement. Breaks show missing or excluded readings.</p>
+      <div class="axis">Brightness (% of typical light) · Time in days</div>
+      <svg id="first" class="chart" role="img" aria-label="Brightness during the first crossing. Use the slider below to inspect each dot."></svg>
+      <div class="reading" id="reading" role="status"></div>
+      <div class="slider">
+        <button type="button" id="previous" aria-label="Previous reading">−</button>
+        <input id="cursor" type="range" min="0" step="1" aria-label="Reading in the first crossing">
+        <button type="button" id="next" aria-label="Next reading">+</button>
+      </div>
+      <div class="actions">
+        <button id="auto">Find the lowest dot</button>
+        <button id="restart">Reset</button>
+      </div>
+    </section>
+    <section class="paper">
+      <h2>2. Add one orbit</h2>
+      <div id="prediction" role="status"></div>
+      <button class="primary" id="reveal" disabled>Check the next crossing →</button>
+    </section>
+    <div id="finish" hidden>
+      <section class="sky" id="answer" tabindex="-1">
+        <h2 id="verdict"></h2>
+        <p id="outcome"></p>
+        <div class="axis">Brightness (% of typical light) · Time in days</div>
+        <svg id="second" class="chart" role="img" aria-label="Kepler observations one orbit later"></svg>
+        <div class="key"><span id="expected"></span><span id="observed"></span></div>
+        <p id="difference"></p>
+        <p class="fine">Each dot averages about 29 minutes. The darkest dot can fall to either side of the true middle of a crossing. Small differences don’t establish a change in the orbit.</p>
+      </section>
+      <section class="paper">
+        <h2>Can you find the third dip?</h2>
+        <p>Take these two crossings to Science Arcade. Use their spacing to predict the next one. The clock there starts at Kepler’s first retained reading for this star.</p>
+        <a class="primary" id="arcade">Predict a third crossing →</a>
+        <button id="again">Try another pair</button>
+      </section>
+    </div>
+    <p class="links"><a id="papers">Compare published orbits</a> · <a id="profile">Read the planet record</a> · <a href="../#play">Simulate a transit</a></p>
+    <details>
+      <summary>Where did these observations come from?</summary>
+      <p id="counts"></p>
+      <p>The clock shows Kepler days (BKJD), or barycentric Julian date in TDB minus 2,454,833. Times refer to the middle of each integration, corrected to the solar system’s centre of mass.</p>
+      <p>We set the median corrected brightness (PDCSAP_FLUX) of the retained quarter to 100%. We group at least two dots 0.28 percentage points or more below that line, up to 0.041 days apart. A missing dot still breaks the drawn line. We look for three dips whose successive spacings each differ from one published orbit by less than 0.09 days.</p>
+      <p>We picked known planets with strong signals. This exercise checks a pattern in a selected sample. Confirming a new planet requires additional evidence. The planet sketch is illustrative.</p>
+      <p id="reference"></p>
+      <p><a id="fits">Original MAST file (FITS)</a> · <a href="./kepler.json">All retained readings (JSON)</a> · <a href="https://archive.stsci.edu/kepler/manuals/KDMC-10008-003-Archive_Manual.pdf">Kepler archive manual</a> · <a href="https://github.com/jsdyer/planetpapers/blob/main/scripts/kepler.py">Extraction code and checksums</a></p>
+    </details>
+  </div>
+  <footer><p>Your marks stay in the page. The link to Science Arcade carries only the star identifier and pair number.</p></footer>
+</main>
+</body>
+</html>

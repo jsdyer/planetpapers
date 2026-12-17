@@ -11,6 +11,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 import canada
+import kepler
 from citation import citation
 from orbit_clock import default_period, render_clock
 
@@ -325,6 +326,9 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
                 '<p>Imagine losing one unit of light out of 100. That is a 1% dip. Add another 100 units of steady light and the same loss becomes a 0.5% dip. These example numbers illustrate the effect.</p>'
                 '<p>'+link('https://arxiv.org/abs/1106.5510','Read how the discovery team corrected the measurements')
                 +' · '+link('https://science.nasa.gov/exoplanet-catalog/kepler-14-b/','NASA’s gas giant profile')+'</p></section>') + body
+    if name in kepler.PLANETS:
+        activity = '../../../find-transit/?' + urlencode({'planet': name})
+        body = ('<p class="ca-note">' + link(activity, f'Find {name} in Kepler observations and predict the next transit') + '</p>') + body
     if name in catalogue.get('canada', {}):
         fragment, question, _ = catalogue['canada'][name]
         body += '<p class="ca-note">Canada · ' + link('../../../'+canada.PATH+'#'+fragment, question) + '</p>'
@@ -436,6 +440,8 @@ def publish(stage):
         if set(planets) != {name for name in names if names[name] == shard}:
             raise ValueError('Planet-to-shard index differs from the measurements')
         for name, rows in planets.items():
+            if name in kepler.PLANETS:
+                kepler.check_period(name, rows, refs, slug_map[name])
             if sum(1 for row in rows if all(m and m[0] > 0 and m[3] == 0 for m in row[3:5])) >= 2:
                 paired.add(name)
             fields = [grouped(rows, refs, field) for field in range(len(METRICS))]
@@ -455,6 +461,8 @@ def publish(stage):
     for group in by_ref.values():
         group.sort()
     # The explorer reads this generated lookup from its already requested catalogue.
+    kepler.verify(stage, records)
+    catalogue['transits'] = sorted(kepler.PLANETS)
     catalogue['canada'] = canada.entries()
     if missing := catalogue['canada'].keys() - names.keys():
         raise ValueError(f'Review Canadian examples missing from the archive: {sorted(missing)}')
@@ -485,6 +493,8 @@ def publish(stage):
     }, ensure_ascii=False, separators=(',', ':')))
     paths = []
     def write(path, content):
+        if Path(path).is_absolute() or '..' in Path(path).parts or '?' in path or '#' in path:
+            raise ValueError('Only local page paths belong in the sitemap')
         target = stage / path / 'index.html'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding='utf-8')
@@ -549,7 +559,8 @@ def publish(stage):
           'Compare HR 8799 observations four years apart, see how a Québec telescope identified a planet’s host star and see what Canadian telescopes measured on planets discovered earlier.',
           'Canada and the search for planets', canada.page(worlds),
           intro='Follow a Canadian team’s search for planets in two telescope images taken four years apart. Then visit five more systems with Canadian ties.'))
-    paths.append('webb-observing-time/')
+    body += '<p><a href="../find-transit/">Find this planet in Kepler observations and predict the next crossing</a></p>'
+    paths.extend(['webb-observing-time/', 'find-transit/'])
     path = 'records/'
     write(path, html_page(path, 'Published exoplanet measurements by planet', f'Compare measurements for {len(records):,} exoplanets. See the values, uncertainties and papers behind each comparison.', 'Published exoplanet measurements', body))
     if len(paths) > 50000:

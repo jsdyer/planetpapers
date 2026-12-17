@@ -60,10 +60,17 @@ class BuildTests(unittest.TestCase):
         self.assertIn(base+"webb-observing-time/", locations)
         locations.remove(base+"webb-observing-time/")
         locations.remove(base+"canadian-discoveries/")
+        locations.remove(base+"find-transit/")
+        self.assertIn('Find this planet', (site / 'find-transit/index.html').read_text())
         canada_page = (site / "canadian-discoveries/index.html").read_text()
         lookup = json.loads((site / "data/catalogue.json").read_text())
         giant = (site / "records/planets/kepler-14-b/index.html").read_text()
         self.assertIn("second star", giant)
+        self.assertNotIn("find-transit/", giant)
+        self.assertEqual(lookup['transits'], ['Kepler-6 b','Kepler-7 b','TrES-2 b'])
+        for name in lookup['transits']:
+            profile=site/'records/planets'/lookup['profiles'][name]/'index.html'
+            self.assertIn('find-transit/?planet='+name.replace(' ','+'), profile.read_text())
         self.assertIn("8.4 times Jupiter", giant)
         self.assertIn("1106.5510", giant)
         self.assertIn("Compare with ", giant)

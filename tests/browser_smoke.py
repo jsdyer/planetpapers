@@ -18,6 +18,48 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_find_transit(page, home):
+    page.goto(home)
+    page.click('#kepler-start')
+    page.wait_for_selector('#first circle')
+    assert page.input_value('#planet') == 'Kepler-6 b'
+    assert page.is_disabled('#reveal')
+    page.locator('#cursor').press('ArrowRight')
+    assert 'brightness' in page.inner_text('#reading')
+    assert page.is_disabled('#reveal')
+    # Click the dimmest real reading rather than an assumed pixel in the panel.
+    box=page.locator('#first circle').evaluate_all(
+        "els=>els.sort((a,b)=>b.cy.baseVal.value-a.cy.baseVal.value)[0].getBoundingClientRect().toJSON()")
+    page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2)
+    assert '134.4135' in page.inner_text('#prediction')
+    page.click('#reveal')
+    assert '21 minutes after' in page.inner_text('#difference')
+    assert page.get_attribute('#arcade','href') == '/sciencearcade/kepler/#predict=10874614-1'
+    page.click('#again')
+    assert page.is_hidden('#finish') and page.input_value('#pair') == '2'
+    for name,slug,kic,number in [('Kepler-7 b','kepler-7-b',5780885,4),('TrES-2 b','tres-2-b',11446443,12)]:
+        page.goto(home+'records/planets/'+slug+'/')
+        page.locator('a[href*="find-transit/"]').click()
+        page.wait_for_selector('#first circle')
+        assert page.input_value('#planet') == name
+        page.select_option('#pair',str(number))
+        page.reload()
+        page.wait_for_selector('#first circle')
+        assert page.input_value('#pair') == str(number)
+        page.click('#auto')
+        page.click('#reveal')
+        assert 'caught' in page.inner_text('#verdict')
+        assert page.get_attribute('#arcade','href') == f'/sciencearcade/kepler/#predict={kic}-{number}'
+        page.click('details summary')
+        assert '1,639' in page.inner_text('#counts')
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.click('#papers')
+        page.wait_for_selector('#kepler-match')
+        assert page.input_value('#planet') == name and page.input_value('#metric') == '2'
+        page.select_option('#planet','TRAPPIST-1 e')
+        assert page.is_hidden('#kepler-match') and page.get_attribute('#kepler-match','href') is None
+
+
 def check_canada(page, home):
     page.goto(home)
     page.locator(".ca-start").click()
@@ -445,6 +487,7 @@ def main():
                 page.locator("#timing-panel").screenshot(path=str(screenshots/"timing.png"))
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":850})
+                    check_find_transit(page,home)
                     check_canada(page,home)
                     check_webb(page,home)
                 page.screenshot(path=str(screenshots/"webb.png"),full_page=True)
