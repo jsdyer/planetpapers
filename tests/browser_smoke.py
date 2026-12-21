@@ -278,9 +278,14 @@ def main():
                 page.get_by_role("link", name="Browse published measurements by planet").click()
                 page.get_by_role("link", name="Orbital period", exact=True).click()
                 page.get_by_role("navigation", name="Result pages").get_by_role("link", name="2", exact=True).click()
+                listed_name = page.locator(".planet-list li a").first.inner_text()
                 page.locator(".planet-list li a").first.click()
                 assert page.url.endswith("#orbital-period")
                 assert page.get_by_role("heading", name="Orbital period in days").count() == 1
+                page.get_by_role("link", name=f"Find {listed_name} in the orbital period index").click()
+                assert "orbital-period/page-2/#planet-" in page.url
+                assert page.locator(".planet-list li:target a").inner_text() == listed_name
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?planet=kepler-1869b")
                 page.get_by_role("heading", name="Kepler-1869 b · Orbital period").wait_for()
                 page.locator("#search").fill("kepler 344c")

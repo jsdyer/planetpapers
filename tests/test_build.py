@@ -94,6 +94,8 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(profiles, {p for p in expected if p.startswith("records/planets/")})
         self.assertLess(len(profiles), len(catalogue["names"]))
         seen, queue = set(), ["records/"]
+        titles, headings = set(), set()
+        index_rows, back_links = set(), set()
         while queue:
             path = queue.pop()
             if path in seen:
@@ -101,13 +103,27 @@ class BuildTests(unittest.TestCase):
             seen.add(path)
             body = (site / path / "index.html").read_text()
             self.assertIn(f'<link rel="canonical" href="{base}{path}">', body)
+            for tag, values in [('title', titles), ('h1', headings)]:
+                label = re.search(f'<{tag}>(.*?)</{tag}>', body)[1].casefold()
+                self.assertNotIn(label, values, path)
+                values.add(label)
             if path in profiles:
+                slug = path.split('/')[-2]
+                for directory, anchor in re.findall(r'href="\.\./\.\./\.\./(records/measurements/[^#]+)#(planet-[^"]+)"', body):
+                    self.assertEqual(anchor, 'planet-'+slug)
+                    back_links.add((directory,anchor))
                 continue  # All profiles must also be discoverable through the thematic directories.
+            index_rows.update((path, anchor) for anchor in re.findall(r'<li id="(planet-[^"]+)">', body))
             for relative in re.findall(r'<a href="([^"]+)"', body):
                 url = urlsplit(urljoin(base+path, relative))
                 if url.hostname == 'coolcode.ca' and url.path.startswith('/planetpapers/records/'):
                     queue.append(url.path[len('/planetpapers/'):])
         self.assertEqual(seen, expected)
+        self.assertTrue(index_rows)
+        self.assertEqual(index_rows, back_links)
+        pds = (site / 'records/planets/pds-70-b/index.html').read_text()
+        self.assertIn('PDS 70 b mass estimates by study', pds)
+        self.assertRegex(pds, r'Compare the archive default mass estimates for PDS 70 b .*?href="\.\./[^/]+/#mass"')
         self.assertTrue((site / "orbit.svg").is_file())
         for html in site.rglob("*.html"):
             icon = re.search(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)"', html.read_text())

@@ -249,13 +249,32 @@ def position(measure, bounds, default):
     return f'<span class="estimate-scale {symbol}" aria-hidden="true" style="--at:{offset:.5f}%"></span>'
 
 
-def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_chart=False, neighbour=None, paired=False):
+def nearest_estimates(estimates):
+    """Find another planet by point estimate, keeping measurement types separate."""
+    ordered = sorted(estimates)
+    for i, (value, name) in enumerate(ordered):
+        adjacent = ordered[max(0,i-1):i] + ordered[i+1:i+2]
+        if adjacent:
+            other_value, other = min(adjacent, key=lambda pair: abs(pair[0] - value))
+            yield name, (other, value, other_value)
+
+
+def comparable_defaults(records, field):
+    for name, (fields, pairs, *_) in records.items():
+        if field not in pairs:
+            continue
+        defaults = [r[3] for r in fields[field] if r[2]]
+        if len(defaults) == 1 and defaults[0][3] == 0 and defaults[0][0] > 0:
+            yield defaults[0][0], name
+
+
+def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, listings, has_chart=False, neighbour=None, paired=False, peer=None):
     refs = catalogue['references']
     fields, pairs, ref_ids, overview, period_row = record
     primary = next(iter(pairs))
     _, label, unit = METRICS[primary]
-    title = name+' published exoplanet measurements'
-    heading = name+' measurements'
+    title = f'{name} {label.partition(" (")[0].lower()} estimates by study'
+    heading = title
     archive_url = 'https://exoplanetarchive.ipac.caltech.edu/overview/'+quote(name, safe='')
     path = 'records/planets/'+slug_map[name]+'/'
     source_line = ''
@@ -393,7 +412,14 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, has_
         body += '</tbody></table>'
         if len(shown) < len(items):
             body += f'<p>Showing {len(shown)} of {len(items)} distinct source estimates.</p>'
-        body += '<p>'+link('../../../'+explorer(name, field), 'View the '+label.lower()+' chart')+' · '+link('../../measurements/'+token+'/', 'Browse other planets by '+label.lower())+'</p></section>'
+        metric_name = label.partition(" (")[0].lower()
+        if field == primary and peer:
+            other, this_value, other_value = peer
+            other_link = link('../'+slug_map[other]+'/#'+token, other)
+            body += (f'<p>Compare the archive default {escape(metric_name)} estimates for '
+                     f'{escape(name)} ({number(this_value)} {unit}) and {other_link} ({number(other_value)} {unit}).</p>')
+        body += ('<p>'+link('../../../'+explorer(name, field), 'View the '+metric_name+' chart')+' · '
+                 + link('../../../'+listings[field], 'Find '+name+' in the '+metric_name+' index')+'</p></section>')
     related = related_planets(name, ref_ids, by_ref, refs, siblings)
     if related:
         body += '<section><h2>Other planets in the same papers</h2><ul>'
@@ -502,13 +528,48 @@ def publish(stage):
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
     preview_planets = set(json.loads((stage / 'preview-planets.json').read_text()))
     # Compare neighbours in radius order, choosing the closer of the two.
-    sizes = sorted((records[n][4][4][0], n) for n in ordered if records[n][3])
+    sizes = ((records[n][4][4][0], n) for n in ordered if records[n][3])
     neighbours = {}
-    for i,(radius,n) in enumerate(sizes):
-        candidates = sizes[max(0,i-1):i] + sizes[i+1:i+2]
-        if candidates:
-            _,other = min(candidates,key=lambda pair:abs(pair[0]-radius))
-            neighbours[n] = (other,records[other][4])
+    for name, (other, _, _) in nearest_estimates(sizes):
+        neighbours[name] = (other, records[other][4])
+    listings = defaultdict(dict)
+    peers = {}
+    topics = []
+    for field, (token, title, unit) in enumerate(METRICS):
+        matches = [name for name in ordered if field in records[name][1]]
+        if not matches:
+            continue
+        topics.append((token, title, len(matches)))
+        # Without a size comparison, link one other profile at the matching table.
+        for name, peer in nearest_estimates(comparable_defaults(records, field)):
+            if name not in neighbours and field == next(iter(records[name][1])):
+                peers[name] = peer
+        chunks = [matches[i:i+PAGE_SIZE] for i in range(0, len(matches), PAGE_SIZE)]
+        topic_path = 'records/measurements/'+token+'/'
+        for i, group in enumerate(chunks):
+            path = topic_path if i == 0 else topic_path+f'page-{i+1}/'
+            pre = '' if i == 0 else '../'
+            pages = [(pre+('./' if j==0 else f'page-{j+1}/'), f'{j+1}') for j in range(len(chunks))]
+            body = ('<p>'+link(('../../' if i==0 else '../../../'), 'All measurement types')+'</p>'
+                    f'<h2>{escape(group[0])} through {escape(group[-1])}</h2><ul class="planet-list">')
+            for name in group:
+                anchor = 'planet-'+slug_map[name]
+                listings[name][field] = path+'#'+anchor
+                body += f'<li id="{anchor}">'+link(pre+'../../planets/'+slug_map[name]+'/#'+token, name)+'</li>'
+            body += '</ul>'
+            if len(pages) > 1:
+                body += '<nav class="pagination" aria-label="Result pages"><span>Pages</span>'+''.join(
+                    f'<strong aria-current="page">{n}</strong>' if j == i else link(url,n) for j,(url,n) in enumerate(pages))+'</nav>'
+            desc = f'{GUIDES[field]} {len(matches):,} planets have at least three dated sources and differing estimates.'
+            if len(chunks)>1:
+                desc += f' Page {i+1} of {len(chunks)}.'
+            heading = title+' comparisons'
+            if len(chunks)>1:
+                heading += f' · page {i+1}'
+            directory_title = title+' comparisons · '+group[0]
+            if len(group)>1:
+                directory_title += ' to '+group[-1]
+            write(path, html_page(path, directory_title, desc, heading, body))
     for name in ordered:
         _, _, _, overview, period_row = records[name]
         has_chart = name in preview_planets and overview is not None
@@ -519,31 +580,8 @@ def publish(stage):
         host = catalogue.get('hosts', {}).get(name)
         system = systems.get(host[0], ()) if host else ()
         siblings = sorted(other for other in system if other != name)
-        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings, has_chart, neighbours.get(name), name in paired))
-    topics = []
-    for field, (token, title, unit) in enumerate(METRICS):
-        matches = [name for name in ordered if field in records[name][1]]
-        if not matches:
-            continue
-        topics.append((token, title, len(matches)))
-        chunks = [matches[i:i+PAGE_SIZE] for i in range(0, len(matches), PAGE_SIZE)]
-        topic_path = 'records/measurements/'+token+'/'
-        for i, group in enumerate(chunks):
-            path = topic_path if i == 0 else topic_path+f'page-{i+1}/'
-            pre = '' if i == 0 else '../'
-            pages = [(pre+('./' if j==0 else f'page-{j+1}/'), f'{j+1}') for j in range(len(chunks))]
-            body = ('<p>'+link(('../../' if i==0 else '../../../'), 'All measurement types')+'</p>'
-                    f'<h2>{escape(group[0])} through {escape(group[-1])}</h2><ul class="planet-list">')
-            for name in group:
-                body += '<li>'+link(pre+'../../planets/'+slug_map[name]+'/#'+token, name)+'</li>'
-            body += '</ul>'
-            if len(pages) > 1:
-                body += '<nav class="pagination" aria-label="Result pages"><span>Pages</span>'+''.join(
-                    f'<strong aria-current="page">{n}</strong>' if j == i else link(url,n) for j,(url,n) in enumerate(pages))+'</nav>'
-            desc = f'{GUIDES[field]} {len(matches):,} planets have at least three dated sources and differing estimates.'
-            if len(chunks)>1:
-                desc += f' Page {i+1} of {len(chunks)}.'
-            write(path, html_page(path, title+' comparisons'+(f' · page {i+1}' if i else ''), desc, title+' comparisons', body))
+        write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings,
+                       listings[name], has_chart, neighbours.get(name), name in paired, peers.get(name)))
     body = '<p class="ca-note"><a href="../canadian-discoveries/">Canadian discoveries · Follow three planets in the HR 8799 system</a></p><h2>Choose a measurement</h2><ul class="topic-list">'
     for token, label, count in topics:
         body += '<li>'+link('measurements/'+token+'/', label)+f'<span>{count:,} planets</span></li>'

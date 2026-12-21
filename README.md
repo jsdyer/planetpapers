@@ -127,4 +127,6 @@ Planet profiles link directly to the individual measurement tables. Each row mar
 
 ### Reading the planet profiles
 
+The index title shows the first and last planet on each page. At the end of a measurement table, use the index link to return to the highlighted planet in the correct part of that list. Where a size comparison is unavailable, the first table can link to a second planet with a neighbouring archive default estimate for the same measurement. This comparison excludes limits, nonpositive values and ambiguous defaults. Minimum mass and mass remain separate.
+
 The size comparison sorts eligible profiles by unrounded default radius and then by name. Each profile links to the nearer adjacent radius, with the preceding entry first in a tie. Similar published sizes can mask different compositions and uncertainties. For measured masses of at least one Jupiter, the introduction divides the default mass by NASA’s 317.8 Earth masses per Jupiter. The table keeps original units. The Kepler-14 b example illustrates dilution with hypothetical equal brightness. Check the linked discovery paper when revising it.

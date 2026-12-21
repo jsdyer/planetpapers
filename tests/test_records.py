@@ -5,7 +5,7 @@ import re
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from orbit_clock import default_period
-from records import comparable, default_orbit_and_radius, grouped, slugs, uncertainty, size_pair
+from records import comparable, comparable_defaults, default_orbit_and_radius, grouped, nearest_estimates, slugs, uncertainty, size_pair
 
 
 class RecordRules(unittest.TestCase):
@@ -44,6 +44,18 @@ class RecordRules(unittest.TestCase):
         self.assertIsNone(default_orbit_and_radius([row]))
         row[4] = None
         self.assertIsNone(default_orbit_and_radius([row]))
+
+    def test_measurement_neighbours_require_a_matching_unambiguous_point_estimate(self):
+        def record(*values, comparable=True):
+            items = [(0, '2026', True, [value, None, None, flag]) for value, flag in values]
+            return [items], ({0: True} if comparable else {})
+
+        records = {'A': record((1, 0)), 'B': record((3, 0)), 'C': record((5, 0)),
+                   'Limit': record((3, 1)), 'Unknown': record((3, None)), 'Zero': record((0, 0)),
+                   'Multiple': record((3, 0), (4, 0)), 'No table': record((3, 0), comparable=False)}
+        neighbours = dict(nearest_estimates(comparable_defaults(records, 0)))
+        self.assertEqual(neighbours, {'A': ('B', 1, 3), 'B': ('A', 3, 1), 'C': ('B', 5, 3)})
+        self.assertEqual(list(nearest_estimates([(2, 'Alone')])), [])
 
     def test_clock_requires_one_default_and_a_positive_measured_period(self):
         row = [2, '2021-01', 1, None, None, [12.5, None, None, 0], None]
