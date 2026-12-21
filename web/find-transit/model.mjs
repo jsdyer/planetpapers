@@ -53,3 +53,29 @@ export function predict(round,index) {
   return {time,index:i,difference:(round.b.time-time)*1440,
     result:i<0?'gap':round.second[i][1]<=limit?'dip':'bright'};
 }
+
+// Zoom both windows around the first event, so the prediction and its
+// measurement share an axis. Never recenter on the observed second dip.
+export function windowOf(round,zoom=false){
+  const span=zoom ? .32 : 1.15;
+  const start=zoom?round.a.time-span/2:round.start;
+  const inside=t=>t>=start&&t<=start+span;
+  const first=round.first.filter(([t])=>inside(t));
+  const second=round.second.filter(([t])=>inside(t-round.period));
+  return {start,span,first,second};
+}
+
+// This is a time shift for comparison only. Data exports use original times.
+export function overlayPoints(points,period){
+  return points.map(([t,f])=>[t+period,f]);
+}
+
+export function pairCSV(star,round){
+  const rows=['kic,pair,crossing,kepler_day_bkjd,brightness_percent,orbit_days'];
+  for(const side of ['first','second']){
+    for(const [t,f] of round[side]){
+      rows.push([star.kic,round.number,side,t,f,round.period].join(','));
+    }
+  }
+  return rows.join('\r\n')+'\r\n';
+}

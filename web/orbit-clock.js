@@ -12,6 +12,13 @@ export function connectClock(clock) {
   const play = clock.querySelector('[data-clock-play]');
   const summary = clock.querySelector('.clock-total');
   let frame = 0;
+  let referenceDays = 365.25;
+  const reference = clock.querySelector('.clock-system');
+  const referenceName = reference.querySelector('.earth-key');
+  const referenceHost = reference.querySelector('small');
+  const referenceStar = reference.querySelector('.clock-host');
+  const fullSpan = () => Math.max(365.25, period, referenceDays);
+
   const numbers = new Intl.NumberFormat('en', {maximumSignificantDigits: 4});
   const daysFormat = new Intl.NumberFormat('en', {maximumFractionDigits: 3});
 
@@ -26,19 +33,19 @@ export function connectClock(clock) {
     entry.removeAttribute('aria-invalid');
     if (days > Number(slider.max)) slider.max = String(days);
     const planetTurns = days / period;
-    const earthTurns = days / 365.25;
+    const earthTurns = days / referenceDays;
     planet.textContent = numbers.format(planetTurns);
     earth.textContent = numbers.format(earthTurns);
     elapsed.textContent = daysFormat.format(days);
     planet.nextElementSibling.textContent = planet.textContent === '1' ? 'orbit' : 'orbits';
     earth.nextElementSibling.textContent = earth.textContent === '1' ? 'orbit' : 'orbits';
-    sentence.textContent = ' · Earth ' + earth.textContent + ', ' + clock.dataset.name + ' ' + planet.textContent;
+    sentence.textContent = ' · ' + referenceName.textContent + ' ' + earth.textContent + ', ' + clock.dataset.name + ' ' + planet.textContent;
     if (!editing) entry.value = String(days);
     slider.value = String(days);
     for (const button of buttons) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.days) === days));
     }
-    slider.setAttribute('aria-valuetext', elapsed.textContent + ' Earth days, ' + planet.textContent + ' planet orbits');
+    slider.setAttribute('aria-valuetext', elapsed.textContent + ' Earth days, ' + earth.textContent + ' orbits for ' + referenceName.textContent + ', ' + planet.textContent + ' for ' + clock.dataset.name);
     display.style.setProperty('--planet-angle', (planetTurns % 1) * 360 + 'deg');
     display.style.setProperty('--earth-angle', (earthTurns % 1) * 360 + 'deg');
   }
@@ -57,7 +64,7 @@ export function connectClock(clock) {
     play.textContent = 'Pause';
     play.setAttribute('aria-label', 'Pause orbit clock');
     summary.setAttribute('aria-live', 'off');
-    const daysPerSecond = Math.min(365.25, period) / 4;
+    const daysPerSecond = Math.min(referenceDays, period) / 4;
     let last = performance.now();
     function advance(now) {
       if (clock.hidden || document.hidden) { stop(); return; }
@@ -74,7 +81,7 @@ export function connectClock(clock) {
   entry.addEventListener('input', () => {
     stop();
     if (entry.value && entry.validity.valid) {
-      slider.max = String(Math.max(365.25, period, Math.min(entry.valueAsNumber, Number.MAX_SAFE_INTEGER)));
+      slider.max = String(Math.max(fullSpan(), Math.min(entry.valueAsNumber, Number.MAX_SAFE_INTEGER)));
       show(entry.valueAsNumber, true);
     } else {
       error.textContent = 'Enter zero or a positive number of Earth days.';
@@ -86,14 +93,14 @@ export function connectClock(clock) {
   for (const button of buttons) {
     button.addEventListener('click', () => {
       stop();
-      slider.max = String(Math.max(365.25, period));
+      slider.max = String(fullSpan());
       show(Number(button.dataset.days));
     });
   }
   if (period > 0) show(slider.valueAsNumber);
   clock.querySelector('.clock-controls').hidden = false;
 
-  return function selectPlanet(name, measurement, paper, formattedPeriod, host) {
+  function selectPlanet(name, measurement, paper, formattedPeriod, host) {
     const [hostName, binary] = host || ['Host unreported', null];
     clock.querySelector('[data-clock-host]').textContent = host ? (binary === 1 ? 'Host pair · ' : 'Host · ') + hostName : 'Host unreported';
     clock.querySelector('[data-clock-kind]').dataset.clockKind = binary === 1 ? 'pair' : binary === 0 ? 'star' : 'unknown';
@@ -103,7 +110,7 @@ export function connectClock(clock) {
       clock.dataset.name = name;
       clock.dataset.period = String(period);
       for (const label of clock.querySelectorAll('[data-clock-name]')) label.textContent = name;
-      slider.max = String(Math.max(365.25, period));
+      slider.max = String(fullSpan());
       clock.querySelector('[data-planet-year]').dataset.days = String(period);
       const source = document.createElement('a');
       source.textContent = paper[0];
@@ -115,7 +122,19 @@ export function connectClock(clock) {
       show(365.25);
     }
     clock.hidden = false;
+  }
+  selectPlanet.against = (other, at) => {
+    stop();
+    referenceDays = other?.period || 365.25;
+    referenceName.textContent = other?.name || 'Earth';
+    const [host, binary] = other ? other.host || [] : ['Sun',0];
+    referenceHost.textContent = !host ? 'Host unreported' : (binary===1?'Host pair · ':'Host · ') + host;
+    referenceStar.dataset.clockKind = binary===1 ? 'pair' : binary===0 ? 'star' : 'unknown';
+    slider.max = String(fullSpan());
+    show(at ?? slider.valueAsNumber);
   };
+  selectPlanet.pause = stop;
+  return selectPlanet;
 }
 
 if (document.body.classList.contains('record')) connectClock(document.querySelector('.orbit-clock'));

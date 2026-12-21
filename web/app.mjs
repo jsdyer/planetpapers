@@ -1,5 +1,7 @@
+import {planetIndex, solutionCSV} from "./explorer-model.mjs";
+import {duet} from "./duet.mjs";
 import {renderPairs} from "./pair-view.mjs";
-import {connectClock} from "./orbit-clock.js";
+import {connectClock} from "./orbit-clock.js?v=2";
 import {defaultPeriod, describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
 
 const el = id => document.getElementById(id);
@@ -59,11 +61,40 @@ async function start() {
   const metricKeys = ["mass", "radius", "orbital-period", "minimum-mass", "mass-radius"];
   const query = new URLSearchParams(location.search);
   const canadian = catalogue.canada || {}, filter = el("canada-filter"), stories = [el("canada-story"),el("measurement-story")];
-  const fold = value => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[\s‐‑–−-]+/g," ");
-  const aliases = new Map(Object.entries(canadian).map(([name,[,,terms]]) =>
-    [name, fold(name+" Canada Canadian "+terms)]));
-  filter.checked = query.get("canada") === "1" && aliases.size > 0;
-  filter.parentElement.hidden = !aliases.size;
+  const index = planetIndex(catalogue);
+  const isCanadian = name => Object.hasOwn(canadian,name);
+  const hasCanada = Object.keys(canadian).length>0;
+  filter.checked = query.get("canada") === "1" && hasCanada;
+  filter.parentElement.hidden = !hasCanada;
+  function read(name) {
+    const shard=catalogue.names[name];
+    if (!loaded.has(shard)) loaded.set(shard,get("solutions-"+shard).catch(error=>{
+      loaded.delete(shard);
+      throw error;
+    }));
+    return loaded.get(shard).then(group=>group[name]);
+  }
+  function choose(name) {
+    if (!isCanadian(name)) filter.checked=false;
+    search.value="";
+    populate(name);
+  }
+  const orbits=duet({catalogue,index,read,selectOrbit,choose,metricKeys});
+  let activeMatches=[];
+  el("shuffle").hidden=false;
+  el("shuffle").onclick=()=>{
+    const pool=activeMatches.filter(n=>n!==planet.value);
+    const choices=pool.length ? pool : index.search("",filter.checked).filter(n=>n!==planet.value);
+    if (!choices.length) return;
+    const pick=choices[Math.floor(Math.random()*choices.length)];
+    if (pool.length) {planet.value=pick;render(true);}
+    else choose(pick);
+  };
+  el("clear-search").onclick=()=>{
+    search.value="";
+    populate(planet.value || (filter.checked ? "HR 8799 b" : "TRAPPIST-1 e"));
+    search.focus({preventScroll:true});
+  };
   const requested = query.get("planet") || query.get("transit") || query.get("wobble") || "";
   const normalized = planetQuery(requested);
   const selected = Object.hasOwn(catalogue.names, requested) ? requested :
@@ -71,13 +102,19 @@ async function start() {
   const initialMetric = metricKeys.indexOf(query.get("metric"));
   if (initialMetric >= 0) metric.value = String(initialMetric);
   let revision = 0;
-  let pinned = selected ? query.get("solution") : null;
+  let pinned = selected && (!filter.checked || isCanadian(selected)) ? query.get("solution") : null;
 
   async function render(useAvailable = false) {
     const current = ++revision;
     const name = planet.value, field = Number(metric.value);
     const paired = field === 4;
-    const requestedRow = paired && name === selected ? pinned : null;
+    orbits.select(name);
+    const card=el("pair-preview");
+    card.hidden=true;
+    el("load-state").hidden=true;
+    el("study-filters").hidden=el("report-count").hidden=true;
+    el("export-data").onclick=null;
+    const requestedRow = paired ? pinned : null;
     pinned = null;
     el("single-metric").hidden = el("uncertainty").hidden = el("metric-intro").hidden = paired;
     el("pair-panel").hidden = true;
@@ -112,6 +149,7 @@ async function start() {
       el("record").textContent = "Read the permanent comparison for " + name;
     }
     if (!name) {
+      el("uncertainty").hidden=true;
       explainClock("Choose a matching planet to compare its orbit with Earth.");
       el("title").textContent = "No matching planet";
       el("summary").textContent = filter.checked ? "Clear the Canadian filter or try a shorter name." : "Try a shorter name or a different host star.";
@@ -123,14 +161,14 @@ async function start() {
     else state.searchParams.delete("canada");
     state.searchParams.set("planet", name);
     state.searchParams.delete("solution");
+    if (requestedRow) state.searchParams.set("solution",requestedRow);
+    if (name !== requested) state.searchParams.delete("days");
     state.searchParams.set("metric", metricKeys[field]);
     history.replaceState(null, "", state);
     el("title").textContent = name + " · " + (paired ? "Mass and radius" : metrics[field][0]);
     el("summary").textContent = "Loading source measurements…";
-    const shard = catalogue.names[name];
     try {
-      if (!loaded.has(shard)) loaded.set(shard, get("solutions-" + shard));
-      const rows = (await loaded.get(shard))[name];
+      const rows = await read(name);
       if (current !== revision) return;
       const periodRow = defaultPeriod(rows);
       if (periodRow) {
@@ -138,6 +176,29 @@ async function start() {
         const periodText = measurement[1] === null && measurement[2] === null
           ? formatNumber(measurement[0]) : describe(measurement);
         selectOrbit(name, measurement, catalogue.references[periodRow[0]], periodText, catalogue.hosts?.[name]);
+        orbits.display(name,periodRow,catalogue.references[periodRow[0]]);
+        const [mass,radius]=periodRow.slice(3,5);
+        if ([mass,radius].every(entry=>entry && entry[3]===0 && entry[0]>0)) {
+          const caption=(value,unit)=>value.toLocaleString("en",{maximumSignificantDigits:4})+" "+unit;
+          const values=[caption(mass[0],"Earth masses"),caption(radius[0],"Earth radii")];
+          el("preview-mass").textContent=values[0];
+          el("preview-radius").textContent=values[1];
+          card.setAttribute("aria-label",values.join(" and ")+". Compare mass and radius from this study.");
+          const target=new URL(location.pathname,location.origin);
+          target.search=new URLSearchParams({planet:name,metric:"mass-radius",solution:info.retrieved+"."+rows.indexOf(periodRow)});
+          target.hash="measurements";
+          card.href=target.href;
+          card.hidden=false;
+          card.onclick=event=>{
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            metric.value="4";
+            pinned=target.searchParams.get("solution");
+            render();
+            el("measurements").scrollIntoView({block:"start"});
+            metric.focus({preventScroll:true});
+          };
+        }
         clockMessage.hidden = true;
       } else {
         explainClock("The archive has no unique measured default period for " + name + ". You can still explore its published measurements below.");
@@ -161,26 +222,53 @@ async function start() {
       const axis = node("span", "", "scale");
       if (domain) axis.append(...domain.map(n => node("span",formatNumber(Number(n.toPrecision(5))))));
       el("scale").replaceChildren(node("span","Source"), axis, node("span", metrics[field][1]));
-      el("plot").replaceChildren(...items.map(item => plotRow(item, domain)));
+      const reported=el("reported-only"), newest=el("newest");
+      el("study-filters").hidden=false;
+      function drawStudies() {
+        const list=items.filter(item=>!reported.checked || item.measure);
+        if (newest.checked) list.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+        el("report-count").hidden=!reported.checked && items.some(item=>item.measure);
+        el("report-count").textContent=list.some(item=>item.measure) ?
+          "Showing "+list.length+" of "+items.length+" grouped entries. The CSV includes all original rows." :
+          "No values reported for this measurement. Choose another measurement.";
+        el("plot").replaceChildren(...list.map(item => plotRow(item, domain)));
+      }
+      reported.onchange=newest.onchange=drawStudies;
+      drawStudies();
+      const save=el("export-data");
+      save.textContent="All "+rows.length+" rows · CSV ↓";
+      save.onclick=()=>{
+        const csv=solutionCSV(name,rows,catalogue.references,field,metrics[field][1],info.retrieved);
+        const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        const a=link("Download",url);
+        a.download=name.replace(/[^a-z0-9_-]+/ig,"-")+"-"+metricKeys[field]+".csv";
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      };
     } catch {
-      loaded.delete(shard);
       if (current === revision) {
         el("summary").textContent = "Could not load this group of measurements. Select the planet again to retry.";
+        const retry=node("button","Retry");
+        retry.onclick=()=>render(useAvailable);
+        el("load-state").replaceChildren("Unable to load "+name+". ",retry);
+        el("load-state").hidden=false;
         if (name !== clock.dataset.name) explainClock("Could not load the orbital period for " + name + ".");
       }
     }
   }
   function populate(preferred, useAvailable = true) {
     const q = planetQuery(search.value);
-    const term = fold(q), compact = term.replaceAll(" ","");
-    const matches = names.filter(n => (!filter.checked || aliases.has(n)) &&
-      (n.toLowerCase().includes(q) || (aliases.has(n) && (aliases.get(n).includes(term) ||
-        fold(n).replaceAll(" ","").includes(compact)))));
-    const exact = matches.find(n => n.toLowerCase() === q);
-    planet.replaceChildren(...matches.map(n => new Option(n,n)));
-    if (matches.includes(preferred)) planet.value = preferred;
-    else if (exact) planet.value = exact;
-    el("matches").textContent = matches.length === 1 ? "1 planet matches" : matches.length.toLocaleString("en") + " planets match";
+    const matches=index.search(search.value,filter.checked);
+    const same=matches.length===activeMatches.length && matches.every((n,i)=>activeMatches[i]===n);
+    if (!same) planet.replaceChildren(...matches.map(n=>new Option(n,n)));
+    activeMatches=matches;
+    const exact=matches.find(n=>n.toLowerCase()===q);
+    if (exact) planet.value=exact;
+    else if (matches.includes(preferred)) planet.value=preferred;
+    el("clear-search").hidden=!search.value;
+    el("matches").textContent=!matches.length?"No matches":matches.length===1?"1 planet":matches.length.toLocaleString("en")+" planets";
+    planet.disabled=!matches.length;
+    search.setAttribute("aria-invalid",String(!matches.length));
     render(useAvailable);
   }
   for (const example of document.querySelectorAll("[data-example]")) {
@@ -197,9 +285,19 @@ async function start() {
   }
   filter.addEventListener("change", () => {
     search.value = "";
-    populate(filter.checked && !aliases.has(planet.value) ? "HR 8799 b" : planet.value);
+    populate(filter.checked && !isCanadian(planet.value) ? "HR 8799 b" : planet.value);
   });
   search.addEventListener("input", () => populate(planet.value));
+  search.addEventListener("keydown", event=>{
+    if (event.isComposing || !activeMatches.length) return;
+    if (event.key==="ArrowDown" || event.key==="ArrowUp") {
+      event.preventDefault();
+      const direction=event.key==="ArrowDown"?1:-1;
+      planet.selectedIndex=(planet.selectedIndex+direction+activeMatches.length)%activeMatches.length;
+      render(true);
+    }
+    if (event.key==="Enter") {event.preventDefault();planet.focus();}
+  });
   planet.addEventListener("change", () => render(true));
   const worlds = el("pair-world");
   if (catalogue.paired?.length) {
@@ -227,4 +325,10 @@ async function start() {
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
   populate(selected || (filter.checked ? "HR 8799 b" : "TRAPPIST-1 e"), initialMetric < 0);
 }
-if (!document.documentElement.classList.contains("transit-embed")) start().catch(() => el("summary").textContent = "The planet catalogue could not be loaded. Reload to try again.");
+if (!document.documentElement.classList.contains("transit-embed")) start().catch(()=>{
+  const retry=node("button","Reload");
+  retry.onclick=()=>location.reload();
+  el("load-state").replaceChildren("The planet catalogue could not be loaded. ",retry);
+  el("load-state").hidden=false;
+  el("summary").textContent="The planet catalogue could not be loaded. Reload to try again.";
+});

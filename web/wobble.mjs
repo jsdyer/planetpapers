@@ -1,3 +1,4 @@
+import {guideMethods} from "./methods.mjs";
 import {orbit, sample, shiftNm, shiftMHz, lunarWidthMm} from "./wobble-model.mjs";
 
 const id = key => document.getElementById(key);
@@ -9,12 +10,11 @@ const world=id("wobble-world"), angle=id("wobble-angle"), distance=id("wobble-di
 const time=id("wobble-time"), run=id("wobble-run");
 const intro=id("method-intro");
 const messages={
-  imaging:"Can you spot a planet beside a much brighter star? Cut the simulated glare to reveal a real telescope image of the young star PDS 70.",
-  timing:"Can you find a second planet using only the first planet’s shadow? Kepler-19 b crosses its star about every 9.3 days. Watch its crossings arrive early, then late as another planet tugs on it.",
-  transit:intro.textContent,
-  velocity:"A planet can pull its star towards us, then away. Play the orbit. Watch a dark line in the starlight shift towards blue, then red, then blue again.",
-  astrometry:"A planet can make its star wobble. Play the orbit and watch the gold star swing from right to left and back. The graph records that same motion over time."
-
+  imaging:"Block the glare, then tap the young planet in the gap between the star and the bright ring.",
+  timing:"Kepler-19 b crosses its star roughly every 9.3 days. Find the early and late crossings that gave away a second planet.",
+  transit:"Drag the planet across the star. Watch the dip in light, then try a different path or star size.",
+  velocity:"Play the orbit. Watch the dark line shift left as the star moves towards us and right as it moves away.",
+  astrometry:"Play the orbit and follow the gold star. Its motion against the white stars can reveal a hidden companion."
 };
 const examples={
   "Earth-like example":[1,365.25],
@@ -167,10 +167,10 @@ function draw() {
   id("wb-observation").textContent=rv?"Watch the colour shift":"Watch the gold star wobble";
   id("wb-curve").setAttribute("stroke",rv?"url(#wb-doppler)":"#78e6d9");
   id("wb-dot").setAttribute("fill","#ffcb82");
-  if (!frame) run.textContent=rv?"▶ Play colour shift":"▶ Play wobble";
+  if (!frame) run.textContent=rv?"Play colour shift":"Play wobble";
   id("wb-hint").textContent=rv?
-    "Compare the dark line with the white guide. We magnify the shift towards blue or red so you can see it. The star itself would look the same colour.":
-    "The white stars stay fixed. The dashed path shows the predicted wobble. A camera measures the tiny angle in microarcseconds (µas). We enlarge the motion here.";
+    "Compare the dark line with the white guide. We magnify the shift. The star itself would look the same colour.":
+    "The dashed path predicts the wobble in microarcseconds (µas). We enlarge the motion so you can see it.";
   id("wb-how").href=rv?"#wb-spectrograph":"#wb-camera";
   id("wb-how").textContent=rv?"How a spectrograph records this ↓":"How a camera measures µas ↓";
   id("wb-spectrograph").hidden=!rv;
@@ -180,9 +180,11 @@ function draw() {
   id("wb-inputs").textContent=fmt(mass)+" × Earth’s mass · "+fmt(days)+" days per orbit";
   id("wb-angle-label").textContent=tilt+"°"+(!tilt?" · face-on":tilt===90?" · edge-on":"");
   id("wb-distance").textContent=pc+" parsecs";
+  id("wobble-face").setAttribute("aria-pressed",String(tilt===0));
+  id("wobble-edge").setAttribute("aria-pressed",String(tilt===90));
   angle.setAttribute("aria-valuetext",id("wb-angle-label").textContent);
   distance.setAttribute("aria-valuetext",id("wb-distance").textContent);
-  id("wb-unit").textContent=rv?"Radial velocity · negative means towards us":"Sideways wobble · angle from centre";
+  id("wb-unit").textContent=rv?"Radial velocity":"Angle from centre";
   id("wb-high").textContent=rv?"Red":"Right";
   id("wb-low").textContent=rv?"Blue":"Left";
   id("wb-chart-label").textContent=rv?"Doppler shift over time":"Wobble over time";
@@ -227,12 +229,14 @@ function draw() {
 function stop() {
   cancelAnimationFrame(frame);
   frame=0;
-  run.textContent=method==="velocity"?"▶ Play colour shift":"▶ Play wobble";
+  run.classList.remove("playing");
+  run.textContent=method==="velocity"?"Play colour shift":"Play wobble";
 }
 run.onclick=()=>{
   if (frame) { stop(); run.textContent="Resume"; return; }
   const start=performance.now()-(time.valueAsNumber===1000?0:time.valueAsNumber)*12;
   run.textContent="Pause";
+  run.classList.add("playing");
   function tick(now) {
     const t=(now-start)/12000;
     move(t);
@@ -308,6 +312,7 @@ function choose(next,write=true) {
   stop();
   id("transit-panel").dispatchEvent(new Event("deactivate"));
   method=next;
+  guide(method);
   for (const key of Object.keys(messages)) id("method-"+key).setAttribute("aria-pressed",String(key===method));
   intro.textContent=messages[method];
   for (const item of document.querySelectorAll("[data-discovery]")) item.hidden=item.dataset.discovery!==method;
@@ -321,6 +326,8 @@ function choose(next,write=true) {
   if (data) draw();
   else if (!loading) load();
 }
-for (const key of Object.keys(messages)) id("method-"+key).onclick=()=>choose(key);
+// Keep the sample moments next to the signal, above the longer explanation.
+id("wobble-time").parentElement.after(document.querySelector(".wb-steps"));
+const guide=guideMethods(choose);
 const requested=params.get("method");
 choose(Object.hasOwn(messages,requested)?requested:"transit",false);

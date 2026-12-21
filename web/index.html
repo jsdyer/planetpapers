@@ -10,46 +10,96 @@
   <meta name="theme-color" content="#171332">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./pairs.css">
-  <link rel="stylesheet" href="./transit.css?v=5">
+  <link rel="stylesheet" href="./transit.css?v=6">
+  <link rel="stylesheet" href="./sky.css?v=1">
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
-  <script type="module" src="./transit.mjs"></script>
-  <script type="module" src="./wobble.mjs?v=5"></script>
-  <script type="module" src="./app.mjs?v=kepler1"></script>
+  <script type="module" src="./transit.mjs?v=6"></script>
+  <script type="module" src="./wobble.mjs?v=6"></script>
+  <script type="module" src="./app.mjs?v=sky1"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
-<body data-tool="{{TOOL_ID}}" class="planet-home">
+<body data-tool="{{TOOL_ID}}" class="planet-home" data-no-coolcode-discovery>
   <a class="skip" href="#main">Skip to the planet explorer</a>
-  <header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Project &amp; methods ↗</a></nav></header>
+  <header class="pp-bar"><nav aria-label="Explore Planet Papers">
+    <a class="pp-home" href="https://coolcode.ca/"><img src="./orbit.svg" alt="" width="29" height="29"> CoolCode</a>
+    <a class="jump-search" href="#search">Orbit clock</a>
+    <a href="#measurements">Measurements</a>
+    <a href="#play">Catch a planet</a>
+    <a class="pp-extra" href="./find-transit/">Kepler lab</a>
+    <a class="pp-extra pp-index" href="./records/">Planet directory <span aria-hidden="true">→</span></a>
+  </nav></header>
   <main id="main">
+    <div class="sky-banner">
+      <span class="pp-kicker">Exoplanet explorer</span>
+      <h1><span aria-hidden="true"></span>{{TITLE}}</h1>
+      <p>How long is a year on another world?</p>
+    </div>
     <div class="planet-dashboard">
-      <div class="dashboard-intro">
-        <span class="overline">Exoplanet observatory</span>
-        <h1>{{TITLE}}</h1>
-        <p>How long is a year on another planet? Compare its orbit with Earth’s.</p>
-        <div class="planet-jumps"><a class="jump-search" href="#search">Find a planet ↓</a><a href="#play">Catch a planet ↓</a>
-          <a href="?planet=TRAPPIST-1+e&amp;metric=mass-radius#measurements">How Earth-like is TRAPPIST-1 e?</a>
-          <a class="ca-start" href="./canadian-discoveries/">Canadian discoveries →<span>Track three planets photographed by a team led from Victoria.</span></a>
+      <div class="dashboard-finder">
+        <div class="picker-heading">
+          <h2>Choose a planet</h2>
+          <button id="shuffle" type="button" hidden><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2c6 0 7 14 13 14h3m-3-3 3 3-3 3M3 19h2c2 0 4-2 5-4m4-7c1-2 3-3 4-3h3m-3-3 3 3-3 3"/></svg> Surprise me</button>
         </div>
+        <div class="planet-pickers">
+          <label class="name-field"><span>Find a planet</span><input type="search" id="search" placeholder="Name or star" autocomplete="off" spellcheck="false"></label>
+          <label><span>Selected planet</span><select id="planet"></select></label>
+        </div>
+        <div class="search-info">
+          <label class="ca-filter" hidden><input type="checkbox" id="canada-filter"><span>Canadian ties<span class="filter-extra"> only</span></span></label>
+          <span id="matches" role="status"></span>
+          <button id="clear-search" type="button" hidden>Clear</button>
+        </div>
+        <p id="load-state" role="status" hidden></p>
+        <p class="ca-note" id="canada-story" hidden></p>
+        <a class="ca-note" id="kepler-match" hidden></a>
+        <noscript>Enable JavaScript to change planets or <a href="./records/">browse all published comparisons</a>.</noscript>
+      </div>
+      <div class="planet-detail">
+        <div id="orbital-fact" hidden>
+          <p id="period-label"></p>
+          <p class="period-number"><strong id="period-value"></strong> <span id="period-unit"></span></p>
+          <p class="period-ref"><a id="period-paper"></a> <span id="period-date"></span></p>
+        </div>
+        <a id="pair-preview" hidden href="#measurements"><span id="preview-mass"></span><span id="preview-radius"></span><span aria-hidden="true">→</span></a>
+        <div id="neighbours" hidden>
+          <h3 id="system-title"></h3>
+          <div id="system-list" role="group" aria-labelledby="system-title"></div>
+        </div>
+        <div class="planet-tools">
+          <a href="#measurements" id="see-estimates">Compare studies <span aria-hidden="true">↓</span></a>
+          <button type="button" id="share-clock" hidden>Copy link <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 14 4-4m-5 0 4-4a4 4 0 0 1 6 6l-3 3m-1-1-4 4a4 4 0 0 1-6-6l3-3"/></svg></button>
+        </div>
+        <div id="share-response" role="status"></div>
       </div>
       <div class="dashboard-clock">
         {{HOME_CLOCK}}
-        <p><a class="ca-note" href="./find-transit/" id="kepler-start"><strong>Find a planet in real Kepler data →</strong><br>Mark a dip in starlight and predict its return.</a></p>
-        <p><a href="./webb-observing-time/">Who gets time on Webb and how much can Canadian researchers receive?</a></p>
+        <p id="peer-message" role="status" hidden></p>
       </div>
-      <div class="dashboard-finder">
-        <h2>Choose a world</h2>
-        <div class="planet-pickers">
-          <label>Find a planet<input type="search" id="search" placeholder="Try HR 8799 or Montréal"></label>
-          <label>Planet<select id="planet"></select></label>
-        </div>
-        <label class="ca-filter" hidden><input type="checkbox" id="canada-filter"> Show only featured planets with Canadian ties</label>
-        <p class="ca-note" id="canada-story" hidden></p>
-        <a class="ca-note" id="kepler-match" hidden></a>
-        <p id="matches" role="status"></p>
-        <p class="orbit-examples">Try <a data-example="Kepler-1869 b" href="?planet=Kepler-1869+b#orbit-clock">Kepler-1869 b</a> or <a data-example="HD 181433 c" href="?planet=HD+181433+c#orbit-clock">HD 181433 c</a>.</p>
-        <a class="jump-search" href="#orbit-clock">Back to the orbit clock ↑</a>
-        <a href="#measurements">Compare this planet’s published measurements ↓</a>
-      </div>
+    </div>
+    <dialog id="comparison" aria-labelledby="comparison-heading">
+      <div class="picker-heading"><h2 id="comparison-heading">Compare orbits</h2><form method="dialog"><button aria-label="Close comparison" class="dismiss">×</button></form></div>
+      <p id="comparison-hint"></p>
+      <label>Find a second planet<input type="search" placeholder="Name or host star" id="peer-search" autocomplete="off" spellcheck="false"></label>
+      <p id="peer-count" role="status"></p>
+      <div id="peers"></div>
+    </dialog>
+    <div class="pp-notes">
+      <p class="orbit-examples">Try <a data-example="Kepler-1869 b" href="?planet=Kepler-1869+b#orbit-clock">Kepler-1869 b</a> or <a data-example="HD 181433 c" href="?planet=HD+181433+c#orbit-clock">HD 181433 c</a>.</p>
+      <p data-coolcode-commitments>No account or ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+    </div>
+    <div class="field-trips">
+      <a id="kepler-start" href="./find-transit/">
+        <svg viewBox="0 0 90 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" opacity=".45" d="M4 13H86M4 32H86M4 51H86"/><path fill="none" stroke="#6ee8d7" stroke-width="2.2" d="m4 14 8-1 7 2 7-3c5-1 5 34 11 36l8 2 7-2c6 0 6-35 11-35l8 2 8-3 7 1"/><circle cx="45" cy="50" r="4" fill="#ffbf88"/></svg>
+        <span><strong>Find a real transit →</strong>Spot a dip in Kepler starlight and predict its return.</span>
+      </a>
+      <a class="ca-start" href="./canadian-discoveries/">
+        <svg viewBox="0 0 90 64" aria-hidden="true"><g fill="none" stroke="#a7a7ed"><circle cx="44" cy="32" r="25" stroke-dasharray="2 3"/><circle cx="44" cy="32" r="16" opacity=".5"/></g><path d="m44 19 2 11 11 2-11 2-2 11-2-11-11-2 11-2z" fill="#ffdda5"/><g fill="#b4a7ff"><circle cx="21" cy="22" r="4"/><circle cx="51" cy="55" r="3"/><circle cx="57" cy="23" r="3.5"/></g></svg>
+        <span><strong>Canadian discoveries →</strong>Track three worlds photographed by a team led from Victoria.</span>
+      </a>
+      <a href="./webb-observing-time/">
+        <svg viewBox="0 0 90 64" aria-hidden="true"><defs><path id="mirror" d="m0-6.25 5.4 3.12v6.26L0 6.25l-5.4-3.12v-6.26z"/></defs><g fill="#ffcb79" stroke="#171d37" stroke-width="1"><use href="#mirror" x="34" y="13"/><use href="#mirror" x="45" y="13"/><use href="#mirror" x="56" y="13"/><use href="#mirror" x="28.5" y="22.5"/><use href="#mirror" x="39.5" y="22.5"/><use href="#mirror" x="50.5" y="22.5"/><use href="#mirror" x="61.5" y="22.5"/><use href="#mirror" x="23" y="32"/><use href="#mirror" x="34" y="32"/><use href="#mirror" x="56" y="32"/><use href="#mirror" x="67" y="32"/><use href="#mirror" x="28.5" y="41.5"/><use href="#mirror" x="39.5" y="41.5"/><use href="#mirror" x="50.5" y="41.5"/><use href="#mirror" x="61.5" y="41.5"/><use href="#mirror" x="34" y="51"/><use href="#mirror" x="45" y="51"/><use href="#mirror" x="56" y="51"/></g></svg>
+        <span><strong>Time on Webb →</strong>Explore observing time and Canadian research grants.</span>
+      </a>
     </div>
     <section id="play" aria-labelledby="transit-title">
       <div class="tr-intro">
@@ -343,14 +393,22 @@
           <p><a href="https://arxiv.org/pdf/1109.1561#page=48">Ballard et al. (2011), Table 2</a> · <a href="https://arxiv.org/abs/1703.06885">Follow-up measurements</a></p>
         </div>
       </section>
-      <script type="module" src="./observations.mjs"></script>
+      <script type="module" src="./observations.mjs?v=6"></script>
     </section>
     <section class="measure" id="measurements" aria-labelledby="title">
+      <div class="measure-nav"><a href="#search">↑ Change planet</a><a href="./records/">Planet directory →</a></div>
       <p class="ca-note" id="measurement-story" hidden></p>
       <div class="section-head"><div><h2 id="title">TRAPPIST-1 e · Mass</h2><p id="metric-intro">{{DESCRIPTION}}</p>
         <button id="show-pairs" hidden>Compare mass and radius together →</button></div>
         <label>Measurement<select id="metric"><option value="0">Mass · Earth masses</option><option value="4">Mass and radius by study</option><option value="1">Radius · Earth radii</option><option value="2">Orbital period · days</option><option value="3">Minimum mass · Earth masses</option></select></label></div>
-      <p id="summary" aria-live="polite">Loading the published measurements…</p><div id="single-metric"><div id="scale" class="axis"></div><div id="plot"></div>
+      <p id="summary" aria-live="polite">Loading the published measurements…</p><div id="single-metric">
+      <div id="study-filters" hidden>
+        <label><input type="checkbox" id="reported-only"> Reported values only</label>
+        <label><input type="checkbox" id="newest"> Newest first</label>
+        <button type="button" id="export-data">Download CSV</button>
+      </div>
+      <p id="report-count" role="status" hidden></p>
+      <div id="scale" class="axis"></div><div id="plot"></div>
       <p class="chart-note">Each point opens its source. Whiskers show the quoted uncertainties. An arrow marks a one-sided limit. Dates refer to the cited publication or catalogue release.</p>
       </div>
       <div id="pair-panel" hidden>
@@ -394,7 +452,7 @@
     </section>
     <details id="uncertainty"><summary>Find planets with narrower reported uncertainties</summary><p>The largest decreases in relative uncertainty between the earliest and latest comparable estimates for the selected measurement. Select a planet to inspect the papers.</p><div id="ranking"></div><p class="chart-note">Relative uncertainty uses the mean of the two reported error widths divided by the measured value. The factor is the earlier relative uncertainty divided by the later one. Different papers may use different confidence conventions.</p></details>
     <p><a href="./records/">Browse published measurements by planet</a></p>
-    <footer><p id="stamp"></p><p>Each row comes from a separately cited Planetary Systems solution. Single-measurement charts group repeated values from the same source. Different papers can share observations, and a missing measurement remains blank in the archive.</p><a href="https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html">NASA table definitions</a> · <a href="https://doi.org/10.26133/NEA12">Archive citation</a> · <a href="https://coolcode.ca/skyarchive/">Sky Archive Explorer</a> <a href="https://coolcode.ca/report/?tool=planetpapers" referrerpolicy="no-referrer">Report an issue</a></footer>
+    <footer><p id="stamp" data-coolcode-data-date></p><p>The banner is an artist’s illustration of an imaginary planet. The orbit diagrams illustrate timing. <a href="{{SOURCE_URL}}">Project and methods ↗</a> · <a href="https://coolcode.ca/">CoolCode</a></p><p>Each row comes from a separately cited Planetary Systems solution. Single-measurement charts group repeated values from the same source. Different papers can share observations, and a missing measurement remains blank in the archive.</p><a href="https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html">NASA table definitions</a> · <a href="https://doi.org/10.26133/NEA12">Archive citation</a> · <a href="https://coolcode.ca/skyarchive/">Sky Archive Explorer</a> <a href="https://coolcode.ca/report/?tool=planetpapers" referrerpolicy="no-referrer">Report an issue</a></footer>
   </main>
 </body>
 </html>

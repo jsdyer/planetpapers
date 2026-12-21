@@ -13,7 +13,19 @@ Compare Canadian research grant ceilings by role and project type. Explore Webb 
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
 
+## Compare two orbits
+
+[Run TRAPPIST-1 b and e for one Earth year](https://coolcode.ca/planetpapers/?planet=TRAPPIST-1+e&metric=mass&against=TRAPPIST-1+b&days=365.25#orbit-clock). In the December 6, 2026 NASA snapshot, the default periods from Agol et al. (2021) are 1.510826 and 6.101013 Earth days. Dividing 365.25 days by each gives approximately 241.8 and 59.87 orbits. The dials illustrate orbital phase from a common start. They do not show the planets’ current positions.
+
+Choose a planet by name, host, or a system button. **Surprise me** samples another search result when available. With only one match it reopens the current catalogue or Canadian selection. **Compare with…** changes the left dial. **Planet year** uses the right planet’s period. A missing or one-sided period cannot replace the reference. **Copy link** pauses the clock and includes the public selections and elapsed Earth days in the link. Search text and held curves stay in the tab. When someone opens a shared link, its query goes to the site.
+
+If the archive default contains both mass and radius, the two figures under the period open that exact solution in the paired chart. The single-measurement chart can hide unreported values or sort by newest first. Its CSV retains every original solution for the selected planet and field, including empty values, signed uncertainty columns, limit flags, dates and source URLs. The [directory](https://coolcode.ca/planetpapers/records/) searches all qualifying profiles and can link directly to a measurement. The homepage covers the wider catalogue.
+
+The decorative banner depicts an imaginary planet. DM Sans and Plus Jakarta Sans are bundled with their licences in `web/fonts/`.
+
 ## Find this planet
+
+**Magnify dip** focuses both charts on corresponding 0.32-day intervals. **Overlay the first dip one orbit later** shifts the first window’s timestamps by the cited period for a visual comparison. **Download this pair** exports both complete windows at their original Kepler times.
 
 [Mark a real transit](https://coolcode.ca/planetpapers/find-transit/?planet=Kepler-6+b&pair=1). The default example starts at the first available pair for Kepler-6 b. Mark the lowest retained sample on day 134.413461, add 3.2346996 days, and compare day 137.648161 with the next measured minimum on day 137.662525. The 21-minute difference is smaller than the roughly 29.4-minute integrations. The darkest dot is only a proxy for mid-transit. Each mark uses the actual sample time, even when the page rounds its display.
 
@@ -82,6 +94,8 @@ The homepage opens with an orbit clock for TRAPPIST-1 e. Play it, scrub the elap
 The orbit clock uses a positive orbital-period estimate without a limit flag from the archive’s unique default solution when available. Earth and the planet have separate dials labelled with their own hosts from the archive’s default PS rows (hostname and cb_flag). Circumbinary planets have a paired centre. Each marker tracks elapsed days divided by its own period. The rings compare elapsed time with an illustrative starting point and radius. The Earth reference uses 365.25 days. A planet year applies the original period at its full stored precision. The starting comparison is available without JavaScript.
 
 ## Catch a planet
+
+Choose **Hold curve** to keep a dashed copy of the current transit. Change the star size, planet or path to compare two model dips at a common brightness scale. **Clear curve** removes the comparison. The observation exercises also support keyboard controls for locating PDS 70 b and stepping through the available Kepler-19 b crossings.
 
 Open [the transit simulator](https://coolcode.ca/planetpapers/#play) or follow a link from a planet’s size comparison. The compact homepage version uses [embed mode](https://coolcode.ca/planetpapers/?embed=1#play). Add a planet to the URL with a query such as [TRAPPIST-1 e](https://coolcode.ca/planetpapers/?transit=TRAPPIST-1+e#play). The picker updates this parameter. Position, path and comparison-star size stay in the page.
 

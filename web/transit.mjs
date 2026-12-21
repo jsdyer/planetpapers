@@ -31,9 +31,51 @@ function start({worlds, sources, retrieved}) {
   }
 
   let ratio, impact, radius, y, frame=0, lastSky="", resume=false;
+  let held=null;
+  const ghost=document.createElementNS("http://www.w3.org/2000/svg","path");
+  ghost.id="tr-held-curve";
+  id("tr-trace").after(ghost);
+  const compare=document.createElement("div");
+  compare.className="tr-compare";
+  const hold=document.createElement("button"), summary=document.createElement("div");
+  hold.id="transit-hold";
+  hold.type="button";
+  hold.setAttribute("aria-controls","tr-comparison");
+  summary.id="tr-comparison";
+  summary.setAttribute("role","status");
+  compare.append(hold,summary);
+  const tip=id("transit-lab").querySelector(".tr-tip");
+  tip.replaceWith(compare);
+
+  function drawComparison() {
+    hold.textContent=held?"Clear curve":"Hold curve";
+    if (!held) {
+      ghost.removeAttribute("d");
+      summary.textContent="Hold this dip, then change the star size or path to compare.";
+      return;
+    }
+    ghost.setAttribute("d",traceAt(t=>blocked(held.ratio,xAt(t),held.impact)));
+    const values=document.createElement("strong");
+    values.textContent="Held dip "+percent(held.drop)+" · Current "+percent(dip(.5));
+    const source=document.createElement("a");
+    source.href=held.paper;
+    source.textContent=held.name;
+    source.setAttribute("aria-label",held.name+" radius source · "+held.reference);
+    if (embed) { source.target="_blank"; source.rel="noopener"; }
+    summary.replaceChildren(values,"Dashed curve · ",source," · star radius "+held.star+" × Earth’s · path "+held.offset+"% of the star’s radius above centre.");
+  }
+  hold.onclick=()=>{
+    held=held?null:{
+      ratio,impact,drop:dip(.5),name:world.value,star:star.value,offset:offset.value,
+      paper:id("tr-paper").href,reference:id("tr-paper").textContent
+    };
+    redraw();
+  };
   const dip = t => blocked(ratio,xAt(t),impact);
   // Anchor the vertical scale at a full crossing, even when the path misses.
-  const chartY = t => 17 + 76*dip(t)/(ratio*ratio);
+  const chartY = loss => 17 + 76*loss/Math.max(ratio*ratio,held?held.ratio**2:0);
+  const traceAt = lossAt => Array.from({length:601},(_,i)=>
+    (i?"L":"M")+i+" "+chartY(lossAt(i/600)).toFixed(3)).join("");
   function move(t) {
     t = Math.max(0,Math.min(1,t));
     position.value = Math.round(t*1000);
@@ -41,7 +83,7 @@ function start({worlds, sources, retrieved}) {
     id("tr-body").setAttribute("transform", "translate("+(300+radius*xAt(t))+" "+y+")");
     id("tr-cursor").setAttribute("transform","translate("+600*t+" 0)");
     id("tr-dot").setAttribute("cx",600*t);
-    id("tr-dot").setAttribute("cy",chartY(t));
+    id("tr-dot").setAttribute("cy",chartY(loss));
     const phase = impact>=1+ratio ? "Misses the star" : loss===0 ? (t<.5?"Before transit":"After transit") :
       Math.hypot(xAt(t),impact)<=1-ratio ? "Fully in front" : "Crossing the edge";
     id("tr-phase").textContent = phase;
@@ -77,7 +119,11 @@ function start({worlds, sources, retrieved}) {
     id("tr-disc").setAttribute("stroke-width",Math.min(.7,ratio*radius*.15));
     const gap = Math.max(15,ratio*radius+8);
     id("tr-locator").setAttribute("d",`M-7 ${-gap-5}l7 5 7 -5 M-7 ${gap+5}l7 -5 7 5`);
-    const trace = Array.from({length:601},(_,i)=>(i?"L":"M")+i+" "+chartY(i/600).toFixed(3)).join("");
+    const trace = traceAt(dip);
+    drawComparison();
+    for (const [key,value] of presets) {
+      id("transit-"+key).setAttribute("aria-pressed",String(offset.valueAsNumber===value));
+    }
     id("tr-trace").setAttribute("d",trace);
     id("tr-fill").setAttribute("d",trace+"V17H0Z");
     id("tr-depth").textContent = percent(dip(.5));
@@ -91,6 +137,7 @@ function start({worlds, sources, retrieved}) {
     resume=keepPosition;
     cancelAnimationFrame(frame);
     frame = 0;
+    run.classList.remove("playing");
     run.textContent = resume ? "Resume" : "Play crossing";
   }
   id("transit-panel").addEventListener("deactivate", () => pause(Boolean(frame)));
@@ -99,6 +146,7 @@ function start({worlds, sources, retrieved}) {
     const from = resume ? position.valueAsNumber/1000 : 0;
     const start = performance.now()-10500*from;
     run.textContent = "Pause";
+    run.classList.add("playing");
     move(from);
     function tick(now) {
       const t = (now-start)/10500;
@@ -115,7 +163,8 @@ function start({worlds, sources, retrieved}) {
     url.searchParams.set("transit",world.value);
     history.replaceState(null,"",url);
   };
-  for (const [key,value] of [["centre",0],["graze",100],["miss",145]]) {
+  const presets=[["centre",0],["graze",100],["miss",145]];
+  for (const [key,value] of presets) {
     id("transit-"+key).onclick = () => {
       pause(); position.value=500; offset.value=value; redraw();
     };
@@ -134,10 +183,14 @@ function start({worlds, sources, retrieved}) {
   }
   function reset() {
     pause();
+    held=null;
     world.value=initial;
     star.min=15; star.value=60; offset.value=18; position.value=425;
     redraw();
   }
+  const units=document.createElement("p");
+  units.textContent="Hold curve keeps a dashed copy in this tab. Both curves use the same brightness scale and run across the same distance in units of each star’s radius. We scale the graph to fit the larger full dip, so compare the percentages when the scale changes.";
+  id("transit-lab").querySelector("details p").after(units);
   id("transit-reset").onclick = () => { reset(); world.onchange(); };
   reset();
   id("transit-loading").hidden=true;

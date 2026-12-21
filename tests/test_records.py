@@ -87,3 +87,26 @@ class EstimateScaleTests(unittest.TestCase):
         self.assertIsNone(spread(items[1:]))
         self.assertIn('50.00000%', position([1.001,None,None,0], bounds, True))
         self.assertEqual(position(items[2][3], bounds, False), '')
+
+
+class DirectoryTests(unittest.TestCase):
+    def test_search_index_uses_qualifying_fields_and_reserved_slugs(self):
+        from records import search_directory
+        records = {"A b": [[], {0: True, 2: True}], "B c": [[], {3: True}]}
+        catalogue = {"hosts": {"A b": ["A pair", 1]}}
+        slugs = {"A b": "a-b--4321", "B c": "b-c", "Removed": "unavailable"}
+        self.assertEqual(search_directory(sorted(records), records, catalogue, slugs), [
+            ["A b", "a-b--4321", "A pair", ["mass", "orbital-period"]],
+            ["B c", "b-c", "", ["minimum-mass"]]])
+
+    def test_directory_assets_follow_the_page_depth_and_selected_measurement(self):
+        from records import html_page, search_controls
+        page = html_page("records/measurements/radius/page-2/", "Title", "About",
+                         "Heading", search_controls("radius"))
+        self.assertIn('href="../../../../records.css?v=1"', page)
+        self.assertIn('src="../../../../records.mjs?v=1"', page)
+        self.assertIn('<option value="radius" selected>', page)
+        self.assertEqual(page.count(" selected>"), 1)
+        profile = html_page("records/planets/b/", "Title", "About", "Heading", "", cited=True)
+        self.assertNotIn("records.mjs", profile)
+        self.assertIn('href="../../../records.css?v=1"', profile)

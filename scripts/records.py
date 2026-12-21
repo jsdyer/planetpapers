@@ -155,6 +155,26 @@ def related_planets(name, ref_ids, by_ref, refs, siblings):
     return found
 
 
+def search_directory(ordered, records, catalogue, slug_map):
+    """Use only the qualifying measurements and permanent names in this directory."""
+    return [[name, slug_map[name], (catalogue.get('hosts', {}).get(name) or [''])[0],
+             [METRICS[f][0] for f in records[name][1]]] for name in ordered]
+
+
+def search_controls(token=''):
+    options = ''.join(f'<option value="{key}"{" selected" if token == key else ""}>{escape(label)}</option>'
+                      for key, label, _ in METRICS)
+    return ('<div id="profile-search" hidden role="search" aria-label="Compare planetary studies">'
+            '<div class="record-query"><label>Planet or host star'
+            '<input id="find-record" type="search" autocomplete="off" spellcheck="false" '
+            'placeholder="Try TRAPPIST-1 or 55 Cnc e" aria-controls="record-results"></label>'
+            '<label>Measurement<select id="record-type" aria-controls="record-results">'
+            '<option value="">All measurements</option>'+options+'</select></label>'
+            '<button type="button" id="reset-records">Clear</button></div>'
+            '<div id="record-hits" role="status"></div><ul id="record-results"></ul>'
+            '<button type="button" id="more-records" hidden>Show more matches</button></div>')
+
+
 def html_page(path, title, description, heading, body, image_alt=None, cited=False, visual="", intro=None):
     prefix = '../' * len(path.rstrip('/').split('/'))
     metadata = (f'<meta property="og:site_name" content="CoolCode.ca"><meta property="og:type" content="website">'
@@ -167,15 +187,24 @@ def html_page(path, title, description, heading, body, image_alt=None, cited=Fal
                      f'<meta property="og:image:alt" content="{escape(image_alt, quote=True)}">'
                      '<meta name="robots" content="max-image-preview:large">'
                      '<meta name="twitter:card" content="summary_large_image">')
+    directory = link('#examples', 'Example planets') if path == 'records/' else link(prefix+'records/', 'Browse measurements')
+    project = ''
+    if path.startswith('records/'):
+        project = ' data-no-coolcode-discovery'
+        metadata += f'<link rel="stylesheet" href="{prefix}records.css?v=1">'
+        if not cited:
+            metadata += f'<script type="module" src="{prefix}records.mjs?v=1"></script>'
+        if not visual:
+            visual = '<div class="record-orbit" aria-hidden="true"><i></i></div>'
     if cited:
         metadata += f'<script defer src="{prefix}citation.js"></script>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{escape(title)} · Planet Papers</title><meta name="description" content="{escape(description, quote=True)}">'
             f'<link rel="canonical" href="{BASE}{path}"><link rel="icon" type="image/svg+xml" href="{prefix}orbit.svg"><meta name="theme-color" content="#171332"><link rel="stylesheet" href="{prefix}style.css">{metadata}'
             f'<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool="planetpapers" class="record">'
-            f'<a class="skip" href="#content">Skip to content</a><header><nav aria-label="Site"><span>{link("https://coolcode.ca/", "CoolCode.ca")} <span aria-hidden="true">›</span> {link(prefix, "Planet Papers")}</span> {link(prefix+"records/", "Browse measurements")}</nav>'
+            f'<a class="skip" href="#content">Skip to content</a><header><nav aria-label="Site"><span>{link("https://coolcode.ca/", "CoolCode.ca")} <span aria-hidden="true">›</span> {link(prefix, "Planet Papers")}</span> {directory}</nav>'
             f'<div class="hero"><div><h1>{escape(heading)}</h1><p>{escape(intro or description)}</p></div>{visual}</div></header>'
-            f'<main id="content">{body}<footer>{link(SOURCE, "NASA Planetary Systems column definitions")} · '
+            f'<main id="content"{project}>{body}<footer>{link(SOURCE, "NASA Planetary Systems column definitions")} · '
             f'{link("https://doi.org/10.26133/NEA12", "Archive citation")} · {link("https://coolcode.ca/skyarchive/", "Sky Archive Explorer")}</footer></main></body></html>')
 
 
@@ -203,8 +232,13 @@ def size_pair(name, ratio, rounded):
     """Both discs use the same linear scale and the full source radius."""
     scale = 48 / max(1, ratio)
     def disc(label, radius, colour, text):
+        token = 'earth-disc' if label == 'Earth' else 'planet-disc'
+        shadow = '#277c91' if token == 'earth-disc' else '#a05668'
         return (f'<div><svg viewBox="0 0 104 104" aria-hidden="true">'
-                f'<circle cx="52" cy="52" r="{radius}" fill="{colour}"/>'
+                f'<defs><radialGradient id="{token}" cx=".32" cy=".25" r="76%">'
+                f'<stop stop-color="#fff"/><stop offset=".5" stop-color="{colour}"/>'
+                f'<stop offset="1" stop-color="{shadow}"/></radialGradient></defs>'
+                f'<circle cx="52" cy="52" r="{radius}" fill="url(#{token})"/>'
                 f'<path d="M52 52h{radius}" stroke="#112733" stroke-width="1.3"/></svg>'
                 f'<strong>{escape(label)}</strong><small>{text}</small></div>')
     unit = 'Earth radius' if rounded == '1' else 'Earth radii'
@@ -319,7 +353,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, list
     if not overview and period_row and primary == 2:
         source_line = ('<p class="default-source">Default solution from '+link(refs[ref][1], refs[ref][0])
                        +' · '+link(archive_url, 'NASA archive record')+' · Snapshot '+escape(retrieved)+'</p>')
-    body = ('<p><a href="#orbit-clock">How many orbits fit in one Earth year?</a></p>' if period_row and not (overview and neighbour) else '') + source_line
+    body = ''
     if paired:
         comparison = '../../../?' + urlencode({'planet': name, 'metric': 'mass-radius'}) + '#measurements'
         body += '<p>' + link(comparison, 'Compare mass and radius together by study') + '</p>'
@@ -358,19 +392,24 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, list
         def method_link(method, label):
             return link('../../../?' + urlencode({'method': method, 'wobble': name}) + '#play', label)
         body += '<p>Model this planet’s pull on a star · ' + method_link('velocity', 'Radial velocity') + ' · ' + method_link('astrometry', 'Astrometry') + '</p>'
-    body += '<nav class="paper-jumps" aria-label="Compare published estimates"><strong>Compare papers</strong>' + ''.join(
-        link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs) + '</nav>'
-    body += f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
+    jumps = '<nav class="paper-jumps" aria-label="Compare published estimates"><strong>Compare papers</strong>'
+    jumps += ''.join(link('#'+METRICS[f][0], METRICS[f][1]) for f in pairs)
+    if period_row:
+        jumps += link('#orbit-clock', 'Orbit clock')
+    jumps += link('#profile-citation', 'Cite this profile') + '</nav>'
+    actions = f'<p class="actions">{link("../../../"+explorer(name, primary), "Open the interactive chart for "+name)}</p>'
     if siblings:
-        body += '<p>Other planets around the same host · ' + ', '.join(
-            link('../'+slug_map[other]+'/', other) for other in siblings) + '</p>'
+        actions += '<div class="same-star"><strong>Other planets around the same host</strong> ' + ' '.join(
+            link('../'+slug_map[other]+'/', other) for other in siblings) + '</div>'
+    body = (jumps + '<div class="profile-overview"><div>' + source_line + body +
+            '</div><div class="profile-tools">' + actions + '</div></div>')
     references_text = " · ".join(f"{refs[r][0]} ({refs[r][1]})" for r in references)
     quoted = (f"{caption} {references_text}. NASA Exoplanet Archive, Planetary Systems table, "
               f"snapshot {retrieved}. {archive_url} · Archive DOI 10.26133/NEA12. Planet Papers, CoolCode.ca: {BASE}{path}")
     if period_row:
         body += cited_clock(name, period_row, catalogue)
         body += '<script type="module" src="../../../orbit-clock.js"></script>'
-    body += citation(quoted, "planet measurement")
+    body += citation(quoted, "planet measurement", key="profile-citation")
     if has_chart:
         radius_unit = "Earth radius" if radius == "1" else "Earth radii"
         image_alt = f"Earth and {name} drawn to the same scale. The reported planet radius is {radius} {radius_unit}."
@@ -389,7 +428,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, list
             text = escape(value(m)) + (' ' + escape(suffix) if suffix != 'Unreported' else '') + ' ' + escape(unit)
             return f'<strong>{text}</strong> in {link(refs[ref][1], refs[ref][0])} ({escape(date)})'
         total = len({refs[r[0]][1] for r in items})
-        body += (f'<section id="{token}"><h2>{escape(label)} in {escape(unit)}</h2>'
+        body += (f'<section class="paper-table" id="{token}"><h2>{escape(label)} in {escape(unit)}</h2>'
                  f'<p>Reported values include {cited(first)} and {cited(later)}.</p>'
                  f'<p class="chart-note">{total} cited sources. Authors can use different observations, models and uncertainty conventions.</p>')
         bounds = spread(items)
@@ -419,7 +458,7 @@ def profile(name, slug_map, record, catalogue, by_ref, retrieved, siblings, list
             body += (f'<p>Compare the archive default {escape(metric_name)} estimates for '
                      f'{escape(name)} ({number(this_value)} {unit}) and {other_link} ({number(other_value)} {unit}).</p>')
         body += ('<p>'+link('../../../'+explorer(name, field), 'View the '+metric_name+' chart')+' · '
-                 + link('../../../'+listings[field], 'Find '+name+' in the '+metric_name+' index')+'</p></section>')
+                 + link('../../../'+listings[field], 'Find '+name+' in the '+metric_name+' index')+' · <a href="#content">Back to top</a></p></section>')
     related = related_planets(name, ref_ids, by_ref, refs, siblings)
     if related:
         body += '<section><h2>Other planets in the same papers</h2><ul>'
@@ -526,6 +565,9 @@ def publish(stage):
         target.write_text(content, encoding='utf-8')
         paths.append(path)
     ordered = sorted(records, key=lambda name: (name.casefold(), name))
+    (stage / 'records').mkdir(exist_ok=True)
+    (stage / 'records/search.json').write_text(json.dumps(
+        search_directory(ordered, records, catalogue, slug_map), separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
     preview_planets = set(json.loads((stage / 'preview-planets.json').read_text()))
     # Compare neighbours in radius order, choosing the closer of the two.
     sizes = ((records[n][4][4][0], n) for n in ordered if records[n][3])
@@ -550,7 +592,7 @@ def publish(stage):
             path = topic_path if i == 0 else topic_path+f'page-{i+1}/'
             pre = '' if i == 0 else '../'
             pages = [(pre+('./' if j==0 else f'page-{j+1}/'), f'{j+1}') for j in range(len(chunks))]
-            body = ('<p>'+link(('../../' if i==0 else '../../../'), 'All measurement types')+'</p>'
+            body = (search_controls(token) + '<p>'+link(('../../' if i==0 else '../../../'), 'All measurement types')+'</p>'
                     f'<h2>{escape(group[0])} through {escape(group[-1])}</h2><ul class="planet-list">')
             for name in group:
                 anchor = 'planet-'+slug_map[name]
@@ -558,6 +600,12 @@ def publish(stage):
                 body += f'<li id="{anchor}">'+link(pre+'../../planets/'+slug_map[name]+'/#'+token, name)+'</li>'
             body += '</ul>'
             if len(pages) > 1:
+                adjacent = ''
+                if i:
+                    adjacent += link(pages[i-1][0], '← Previous page')
+                if i+1 < len(pages):
+                    adjacent += link(pages[i+1][0], 'Next page →')
+                body = body.replace('<ul class="planet-list">', '<div class="page-step">'+adjacent+'</div><ul class="planet-list">')
                 body += '<nav class="pagination" aria-label="Result pages"><span>Pages</span>'+''.join(
                     f'<strong aria-current="page">{n}</strong>' if j == i else link(url,n) for j,(url,n) in enumerate(pages))+'</nav>'
             desc = f'{GUIDES[field]} {len(matches):,} planets have at least three dated sources and differing estimates.'
@@ -582,11 +630,12 @@ def publish(stage):
         siblings = sorted(other for other in system if other != name)
         write(*profile(name, slug_map, records[name], catalogue, by_ref, info['retrieved'], siblings,
                        listings[name], has_chart, neighbours.get(name), name in paired, peers.get(name)))
-    body = '<p class="ca-note"><a href="../canadian-discoveries/">Canadian discoveries · Follow three planets in the HR 8799 system</a></p><h2>Choose a measurement</h2><ul class="topic-list">'
+    body = search_controls() + '<h2>Choose a measurement</h2><ul class="topic-list">'
     for token, label, count in topics:
         body += '<li>'+link('measurements/'+token+'/', label)+f'<span>{count:,} planets</span></li>'
-    body += '</ul><h2>Start with a planet</h2><ul>'
-    for name in ['TRAPPIST-1 e','Kepler-1869 b','Kepler-542 b','HD 181433 c','Kepler-362 c','Kepler-344 c','Kepler-367 c','51 Peg b','55 Cnc e','HD 209458 b']:
+    body += ('</ul><p class="ca-note"><a href="../canadian-discoveries/">Canadian discoveries · Follow three planets in the HR 8799 system</a></p>'
+             '<h2 id="examples">Start with a planet</h2><ul class="example-records">')
+    for name in ['TRAPPIST-1 e','PDS 70 b','Kepler-14 b','Kepler-1869 b','Kepler-542 b','HD 181433 c','Kepler-362 c','Kepler-344 c','Kepler-367 c','51 Peg b','55 Cnc e','HD 209458 b']:
         if name in records:
             body += '<li>'+link('planets/'+slug_map[name]+'/', name)+'</li>'
     body += (f'</ul><p>Each profile compares at least three dated sources reporting the same measurement, including two different central values. '

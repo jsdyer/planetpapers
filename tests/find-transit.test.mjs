@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {crossings,pairs,predict,nearest,limit} from '../web/find-transit/model.mjs';
+import {crossings,pairs,predict,nearest,limit,windowOf,overlayPoints,pairCSV} from '../web/find-transit/model.mjs';
 const stars=JSON.parse(readFileSync(new URL('../web/find-transit/kepler.json',import.meta.url)));
 const anchors = {
   11446443:[51,162,270,387,503,613,728,832,944,1039,1151,1263,1363,1401],
@@ -54,4 +54,43 @@ test('isolated faint samples and long gaps cannot supply a crossing',()=>{
   assert.equal(crossings([[1,limit],[1.02,99]]).length,1);
   const star=stars[0];
   assert.equal(pairs({...star,period:star.period/2}).length,0);
+});
+
+test('magnified pairs remain aligned by the published orbit without hiding dim points',()=>{
+  for(const star of stars){
+    for(const round of pairs(star)){
+      const full=windowOf(round),close=windowOf(round,true);
+      assert.deepEqual(full.first,round.first);
+      assert.deepEqual(full.second,round.second);
+      assert.ok(close.first.length<full.first.length);
+      assert.ok(close.first.includes(star.points[round.a.i]));
+      assert.ok(close.second.includes(star.points[round.b.i]));
+      for(const point of round.first.filter(p=>p[1]<=limit)){
+        assert.ok(close.first.includes(point));
+        const prediction=predict(round,round.first.indexOf(point));
+        if(prediction.index>=0)assert.ok(close.second.includes(round.second[prediction.index]));
+      }
+      const overlay=overlayPoints(close.first,round.period);
+      assert.equal(overlay.length,close.first.length);
+      for(const [i,[t,f]] of overlay.entries()){
+        assert.equal(t,close.first[i][0]+star.period);
+        assert.equal(f,close.first[i][1]);
+      }
+    }
+  }
+});
+
+test('pair CSV retains original Kepler times, fluxes and window identities',()=>{
+  for(const star of stars){
+    for(const round of pairs(star)){
+      const [header,...rows]=pairCSV(star,round).trimEnd().split('\r\n');
+      assert.equal(header,'kic,pair,crossing,kepler_day_bkjd,brightness_percent,orbit_days');
+      for(const side of ['first','second']){
+        for(const [time,flux] of round[side]){
+          assert.equal(rows.shift(),[star.kic,round.number,side,time,flux,star.period].join(','));
+        }
+      }
+      assert.equal(rows.length,0);
+    }
+  }
 });

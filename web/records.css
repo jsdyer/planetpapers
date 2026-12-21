@@ -1,0 +1,163 @@
+/* Study profiles and the measurement directory use the same type and colours. */
+@font-face{font-family:"DM Sans";font-weight:400;src:url("fonts/DMSans_400Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:700;src:url("fonts/DMSans_700Bold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Jakarta;font-weight:800;src:url("fonts/jakarta.woff2") format("woff2");font-display:swap}
+:root {--ink:#162441;--muted:#495b77;--paper:#f5f8fc;--line:#cfdbea;--link:#006861;--tint:#e7f6f4;--hero:#101933}
+body {font-family:"DM Sans",system-ui,sans-serif;overflow-wrap:anywhere}
+.record nav,.record .hero,main {width:min(68rem,100% - 2.2rem)}
+.record h2,.record .hero h1 {font-family:Jakarta,system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+.record h2 {font-size:clamp(1.28rem,2.5vw,1.75rem);margin-block:1.6rem .8rem}
+a {font-weight:700}
+.record>header {
+  background:
+    radial-gradient(circle,#89b8da 0 .6px,transparent 1px) 11px 2px/101px 96px,
+    radial-gradient(circle,#b5b8ed 0 .8px,transparent 1.1px) 5px 13px/173px 104px,
+    radial-gradient(ellipse at 91% 108%,#244471,transparent 49%),
+    linear-gradient(123deg,#0c1730,#23224c);
+  color:#fff;border:0
+}
+.record header nav {padding-block:.5rem;border-color:#c7d6f533}
+.record header nav>a {color:#90edd9}
+.record header nav>span {background-size:1.85rem;padding-left:2.3rem}
+cc-finder:not([hidden]) ~ header nav>span>a:first-child,
+cc-finder:not([hidden]) ~ header nav>span>span {display:none}
+.record .hero {padding:clamp(1rem,3vw,2.2rem) 0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 16rem;gap:2rem}
+.record .hero h1 {font-size:clamp(2rem,4vw,3.25rem);line-height:1.1;text-wrap:balance}
+.record .hero p {font-size:clamp(.98rem,1.64vw,1.11rem);color:#e2eafa;max-width:61ch}
+.record-orbit {position:relative;display:grid;place-items:center;isolation:isolate;transform:rotate(-23deg)}
+.record-orbit i {width:7.5rem;aspect-ratio:1;border-radius:50%;box-shadow:0 0 2.5rem #92ace04a;
+  background:radial-gradient(circle at 23% 33%,#f1eaff,#c3acf6 29%,#8378dd 52%,#333363 72%,#161b3a 84%)}
+.record-orbit::before,.record-orbit::after {content:"";position:absolute;width:90%;height:43%;border:5px solid #9ee5e5;border-radius:50%}
+.record-orbit::before {z-index:-1}
+.record-orbit::after {clip-path:inset(50% 0 0)}
+.radius-pair {padding:.8rem;border:1px solid #bed9ff33;background:#06183344;border-radius:1rem}
+.radius-pair svg {width:min(100%,7rem)}
+.radius-pair figcaption {margin-top:.25rem;color:#d1deff}
+.radius-pair a {color:#99f3e0}
+
+/* Search spans every page. The static topic indexes also work without it. */
+.record main {padding-top:1.2rem}
+#profile-search,.paper-table,.profile-tools,.same-star a,.example-records a,.topic-list li,.planet-list,.size-source {
+  border:1px solid var(--line);border-radius:1rem;background:#fff
+}
+#profile-search {padding:1rem 1.2rem;box-shadow:0 4px 16px #162c5010}
+.record-query {display:grid;grid-template-columns:minmax(0,1fr) minmax(14rem,.46fr) auto;gap:.8rem;align-items:end}
+.record-query :is(input,select,button),#more-records {font-size:1rem;min-height:46px;border:1px solid #88a4bd;border-radius:.55rem}
+.record-query button,#more-records {background:var(--link);color:white;font-weight:700;padding-inline:1.15rem}
+.record-query button:disabled {color:#50617a;border-color:var(--line);background:#f2f6fb;cursor:auto}
+.record-query button:enabled:hover,#more-records:hover {background:#084753}
+#record-hits {font-size:.875rem;margin-top:.6rem;color:var(--muted)}
+#record-results,.example-records,.planet-list {list-style:none;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(min(14rem,100%),1fr))}
+#record-results:empty {margin:0}
+#record-results a,.example-records a,.planet-list a,.same-star a,.page-step a {
+  display:block;padding:.65rem .9rem;text-decoration:none;border-radius:.55rem
+}
+#record-results a {background:var(--tint);height:100%}
+#record-results small {display:block;color:#334764;margin-top:.2rem}
+.record .topic-list {margin-top:0;gap:.8rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+.topic-list li {position:relative;display:flex;flex-direction:column;padding:1rem 1.1rem}
+.topic-list li::before {content:"";display:block;width:2rem;height:2rem;margin-bottom:.75rem;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#c1fdff,#3bb3af 45%,#144868 82%)}
+.topic-list li:nth-child(2)::before {background:linear-gradient(#fff,#fff) right center/50% 2px no-repeat,
+  radial-gradient(circle at 35% 28%,#f0d3ff,#9e7be6 45%,#363f88 82%)}
+.topic-list li:nth-child(3)::before {background:radial-gradient(circle at 50% 50%,#ef9e36 0 20%,transparent 22%),
+  radial-gradient(circle at 83% 19%,#146976 0 10%,transparent 13%);border:2px solid #6886ab}
+.topic-list li:last-child::before {background:linear-gradient(-27deg,transparent 47%,white 48% 53%,transparent 54%),
+  radial-gradient(circle at 35% 28%,#ffe3af,#e98761 45%,#622d63 82%)}
+.topic-list li::after {position:absolute;right:1rem;top:.9rem;content:"↗";color:#376485}
+.topic-list a {text-decoration:none;font-size:1.06rem;line-height:1.32}
+.topic-list a::after {content:"";position:absolute;inset:0;border-radius:1rem}
+.topic-list span {font-size:.88rem;margin-top:.2rem}
+.record .ca-note {margin-block:1rem;border-color:#7862b0;background:#ece8fa;border-radius:.25rem .65rem .65rem .25rem}
+.planet-list {gap:.25rem;padding:.65rem;grid-template-columns:repeat(auto-fill,minmax(min(12rem,100%),1fr))}
+.planet-list li {padding:0;border-radius:.6rem}
+.planet-list li:target {outline-color:var(--link)}
+.page-step {display:flex;justify-content:space-between;gap:.6rem}
+.page-step a,.record .paper-jumps a {background:white;border:1px solid #a5bfd4}
+.record nav.pagination,.record .paper-jumps {width:100%;border-bottom:0;gap:.45rem}
+.record .pagination :is(a,strong) {text-align:center;min-width:2.5rem;padding:.55rem .7rem;border-radius:.5rem}
+.pagination strong {background:var(--hero);color:#fff}
+.record :is(.page-step,.paper-jumps,.pagination,.planet-list,.same-star,.example-records) a:hover,
+.topic-list li:has(a:is(:hover,:focus-visible)),#record-results a:hover {background:#dcf4f0;color:#07514c;text-decoration:underline}
+
+/* Each section links to its source tables, model and the relevant directory. */
+.record .paper-jumps {margin:0 0 1.2rem;font-size:.94rem}
+.paper-jumps strong {margin-right:.5rem}
+.record .paper-jumps a {color:#124461;border-radius:.6rem;min-height:40px}
+.profile-overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,30%);gap:1.3rem;align-items:start}
+.profile-overview>div:empty {display:none}
+.profile-overview:has(>div:empty) {grid-template-columns:1fr}
+.profile-overview .orbit-contrast {border-radius:.2rem .85rem .85rem .2rem;margin-top:1.2rem;border-left-color:#5c52a1}
+.profile-overview h2,.record .paper-table h2,.record .orbit-clock h2 {margin-top:0}
+.profile-overview h2 {font-size:1.3rem}
+.size-source {margin-bottom:.5rem;padding:.8rem 1rem}
+.default-source {font-size:.91rem;color:var(--muted)}
+.profile-tools {padding:1rem}
+.profile-tools .actions {margin:0}
+.actions a {text-decoration:none;border-radius:.55rem;display:block;text-align:center}
+.actions a:hover {background:#09484c;text-decoration:underline}
+.same-star {margin-top:.85rem;display:flex;gap:.45rem;flex-wrap:wrap}
+.same-star strong {flex-basis:100%;font-size:.92rem}
+.same-star a {font-size:.875rem;padding:.5rem .65rem}
+.record .orbit-clock {max-width:none;background:radial-gradient(ellipse at 82% 0%,#353665,transparent 68%),#101932}
+.record .orbit-clock h2 {margin-bottom:0;font-size:1.5rem}
+.record .citation {margin-block:1.1rem}
+.paper-table {padding:clamp(.8rem,2.7vw,1.65rem);margin-top:1.5rem}
+.paper-table,.citation,.orbit-clock {scroll-margin-top:1rem}
+.paper-table:target,.citation:target {outline:2px solid #7664c0;outline-offset:3px}
+.paper-table caption {font-size:1.1rem}
+.paper-table .scale-note {max-width:82ch;font-size:.93rem}
+.record .estimate-scale {background:#b7cadc;height:2px;color:#007278;opacity:1}
+.record .default-point {color:#6b48a5}
+.record tr:has(.default-point) {background:#f2f0ff}
+.record tr:hover {background:#f2f8fc}
+.record th small {margin-top:.25rem}
+@media(max-width:800px) {
+  .record .hero {grid-template-columns:minmax(0,1fr) 10rem;gap:.8rem}
+  .record-orbit i {width:5.5rem}
+  .record-orbit::before,.record-orbit::after {border-width:3px}
+  .record .topic-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-overview {grid-template-columns:1fr;gap:.6rem}
+  .record-query {grid-template-columns:1fr auto}
+  .record-query label:first-child {grid-column:1/-1}
+}
+@media(max-width:600px) {
+  .record nav,.record .hero,main {width:calc(100% - 1.45rem)}
+  .record header nav {font-size:.85rem;gap:.5rem}
+  .record header nav>span {padding-block:.2rem;background-size:1.35rem;padding-left:1.65rem}
+  .record .hero {grid-template-columns:1fr;position:relative}
+  .record .hero:has(.record-orbit) h1 {padding-right:5.1rem;font-size:clamp(1.55rem,6.3vw,2.1rem)}
+  .record-orbit {width:5rem;position:absolute;top:1.8rem;right:.2rem}
+  .record-orbit i {width:3rem}
+  .record-orbit::before,.record-orbit::after {border-width:2px}
+  .radius-pair {padding:.5rem .3rem;font-size:.9rem}
+  .radius-pair svg {width:min(100%,5rem)}
+  .radius-pair figcaption {font-size:.8rem;margin-top:0}
+  .record main {padding-top:.8rem}
+  #profile-search,.profile-tools {padding:.75rem}
+  .record-query {gap:.5rem}
+  .record-query :is(input,select,button) {padding:.5rem}
+  #record-hits {font-size:.8rem}
+  .record .topic-list,.example-records,.planet-list {gap:.4rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic-list li {padding:.8rem}
+  .topic-list a {font-size:1rem}
+  .topic-list li::before {width:1.4rem;height:1.4rem;margin-bottom:.55rem}
+  .example-records a,.planet-list a {padding:.6rem .45rem;font-size:.9rem}
+  .record .paper-jumps {font-size:.87rem;gap:.38rem;margin-bottom:.9rem}
+  .record .paper-jumps a {padding:.5rem .55rem}
+  .record .paper-jumps strong {flex-basis:100%}
+  .record .paper-table :is(th,td) {padding:.5rem .25rem}
+}
+@media(max-width:390px) {
+  .record .paper-table {padding:.8rem .45rem}
+  .record .paper-table :is(th,td) {font-size:.82rem}
+}
+@media print {
+  .record>header {background:white;color:black}
+  .record .hero p,.radius-pair :is(a,small,figcaption) {color:#171933}
+  .radius-pair {background:white}
+  .record .paper-jumps,.record header nav,.profile-tools,.page-step,.record-orbit,#profile-search {display:none}
+  .record .hero,.profile-overview {grid-template-columns:1fr}
+  tr {break-inside:avoid}
+  .estimate-scale,.orbit-clock {print-color-adjust:exact}
+}

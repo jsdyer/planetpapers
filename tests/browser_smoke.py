@@ -7,6 +7,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import tempfile
+from kepler_browser import check_kepler
+from methods_browser import check_methods
+from explorer_browser import check_explorer
 import threading
 from playwright.sync_api import sync_playwright
 
@@ -496,6 +499,9 @@ def main():
                     check_canada(page,home)
                     check_webb(page,home)
                 page.screenshot(path=str(screenshots/"webb.png"),full_page=True)
+                check_kepler(page, home)
+                check_methods(page, home)
+                check_explorer(page, home)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source records, filters and mobile layout")
