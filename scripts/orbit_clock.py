@@ -38,7 +38,7 @@ def render_clock(name, row, reference_link, period_text, error_text, host=None, 
 <span class="planet-key" data-clock-name>{escape(name)}</span><small data-clock-host>{escape(host_label)}</small>
 <div class="turns planet-key"><strong data-clock-planet data-clock-count>{digits}</strong> <span>{"orbit" if digits == "1" else "orbits"}</span></div></div></div>
 <div class="clock-readout"><h2 id="clock-title">Orbit clock</h2>
-<p class="clock-total" aria-live="polite" aria-atomic="true">Estimated orbits in <strong data-clock-days>365.25</strong> Earth days<span class="sr-only" data-clock-sentence> · Earth 1, {escape(name)} {digits}</span></p>
+<p class="clock-total" aria-live="polite" aria-atomic="true">Estimated orbits in <strong data-clock-days>365.25</strong> <span data-clock-unit>Earth days</span><span class="sr-only" data-clock-sentence> · Earth 1, {escape(name)} {digits}</span></p>
 <div class="clock-controls" hidden>
 <label class="day-entry">Earth days <input data-clock-entry type="number" min="0" step="any" aria-describedby="day-error" value="365.25" inputmode="decimal"></label>
 <label class="sr-only" for="clock-elapsed">Elapsed Earth days</label>

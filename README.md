@@ -3,6 +3,7 @@
 [Compare published exoplanet measurements](https://coolcode.ca/planetpapers/)
 
 <!-- coolcode:guide -->
+Play planet birthdays. Guess how many years K2-137 b finishes in 24 hours and drag the time slider to light a candle for each birthday. Try your age on six planets or choose Your age here beside any measured orbit. Compare a weekend or an Earth year, then open the orbit clock to see both worlds side by side.
 In Find this planet, mark a dip in real Kepler starlight or choose Find the lowest dot. Add one orbit and check what the telescope saw. Try Kepler-6 b, Kepler-7 b or TrES-2 b. Take the same two crossings to Science Arcade to predict a third. Gaps stay visible and never count as misses.
 Explore nine planets with Canadian ties. Start with the 2004 dots, predict where background stars would appear, then reveal what the team saw in 2008. See why two predictions missed, why d has no diamond and how astronomers estimated the companions’ masses. On a planet page, compare the length of its year with another planet of similar size. Search for Montréal, Mont-Mégantic, MOST or Webb in the planet finder and follow the Canadian link beside each featured measurement.
 How close is TRAPPIST-1 e to Earth? Choose Mass and radius by study. The three paired estimates agree closely on radius and differ more on mass. Pick a dot or choose its number to see the source, orbit and exact measurements. Show uncertainty bars to compare the reported ranges. Open all source rows to see why some studies have no dot. Explore other planets lists the worlds with at least two pairs.
@@ -12,6 +13,16 @@ Compare Canadian research grant ceilings by role and project type. Explore Webb 
 <!-- /coolcode:guide -->
 
 [Browse published measurements by planet](https://coolcode.ca/planetpapers/records/).
+
+## Planet birthdays
+
+[Play the first trip](https://coolcode.ca/planetpapers/#orbitgame=k2&view=play) or [see the answer](https://coolcode.ca/planetpapers/#orbitgame=k2&view=answer). Start with 24 hours on K2-137 b. The NASA archive’s default solution from [Adams et al. 2021](https://ui.adsabs.harvard.edu/abs/2021PSJ.....2..152A/abstract) gives a period of 0.179719 ± 0.000028 Earth days. One day divided by that period works out to 5.56424 orbits. That’s five whole birthdays, with about 56% of another orbit complete. Both quoted error bounds also give five whole birthdays.
+
+Use **Next planet** to change the world and time span. Use **Try your age** to set the same time span on several planets. A weekend lasts 48 hours and one Earth year here lasts 365.25 days. The calculator accepts ages from 1 to 120. It runs locally and keeps the age out of links. In age mode the clock opens a standard Earth year. **Your age here** in the main explorer opens the calculator for any planet with a measured archive default period.
+
+The game counts full turns using the central estimate. We show the published period and uncertainty in **How we count**. For long spans a small period error can move the total across a birthday. The illustration follows the elapsed fraction of a turn, with one flame for each of the first six birthdays and a counter for the full number. Long trips replay the final five crossings. In reduced motion mode, replay is manual.
+
+To change the six presets, edit the trip list in `web/birthday-model.mjs` and keep existing public IDs stable. Check the matching default row, period, error and reference before adding a trip. Test the choices in `tests/birthdays.test.mjs` and the linked game, calculator and clock in `tests/birthday_browser.py`. The existing archive refresh supplies the data. Invalid periods leave the other choices available.
 
 ## Compare two orbits
 

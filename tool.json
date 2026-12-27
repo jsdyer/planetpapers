@@ -1,7 +1,7 @@
 {
   "id": "planetpapers",
   "title": "Planet Papers",
-  "description": "Spot a real Kepler transit and predict its return. Explore Canadian discoveries, HR 8799, published measurements, orbital years, five discovery methods, Webb observing time and Canadian research grants.",
+  "description": "Guess how many birthdays fit into 24 hours on another planet. Find your age on other worlds, spot a real Kepler transit and explore Canadian discoveries.",
   "category": "field-kit",
   "tags": [
     "exoplanets",
@@ -32,7 +32,11 @@
     "Kepler light curves",
     "Kepler-6 b",
     "Kepler-7 b",
-    "TrES-2 b"
+    "TrES-2 b",
+    "planet birthdays",
+    "planet age",
+    "K2-137 b",
+    "orbit game"
   ],
   "icon": "telescope",
   "url": "/planetpapers/",

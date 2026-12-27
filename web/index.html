@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Planet Papers · Canadian discoveries and five ways to find exoplanets</title>
-  <meta name="description" content="Explore Canadian exoplanet discoveries, compare published measurements, try five ways to find a planet and see how long its year lasts.">
+  <meta name="description" content="Count birthdays on another world, explore Canadian discoveries, compare published exoplanet measurements and try five ways to find a planet.">
   <link rel="canonical" href="https://coolcode.ca/planetpapers/">
   <link rel="icon" type="image/svg+xml" href="./orbit.svg">
   <meta name="theme-color" content="#171332">
@@ -12,10 +12,11 @@
   <link rel="stylesheet" href="./pairs.css">
   <link rel="stylesheet" href="./transit.css?v=6">
   <link rel="stylesheet" href="./sky.css?v=1">
+  <link rel="stylesheet" href="./birthdays.css">
   <script>if(new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("transit-embed")</script>
   <script type="module" src="./transit.mjs?v=6"></script>
   <script type="module" src="./wobble.mjs?v=6"></script>
-  <script type="module" src="./app.mjs?v=sky1"></script>
+  <script type="module" src="./app.mjs?v=birthdays1"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool="{{TOOL_ID}}" class="planet-home" data-no-coolcode-discovery>
@@ -33,7 +34,120 @@
       <span class="pp-kicker">Exoplanet explorer</span>
       <h1><span aria-hidden="true"></span>{{TITLE}}</h1>
       <p>How long is a year on another world?</p>
+      <button type="button" id="birthday-launch" hidden aria-controls="birthdays">Play planet birthdays →</button>
     </div>
+    <section id="birthdays" hidden aria-labelledby="birthday-title">
+      <div id="birthday-stage">
+        <div id="birthday-heading">Planet birthdays</div>
+        <div id="birthday-scene">
+          <svg viewBox="0 0 400 302" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="bd-sun" cx=".42" cy=".35" r=".66">
+                <stop stop-color="#fffce2"/><stop offset=".48" stop-color="#ffe586"/><stop offset=".84" stop-color="#ffa341"/><stop offset="1" stop-color="#ef5a40"/>
+              </radialGradient>
+              <radialGradient id="bd-light"><stop stop-color="#ffb13c" stop-opacity=".94"/><stop offset=".5" stop-color="#ff8533" stop-opacity=".27"/><stop offset="1" stop-color="#bb4f50" stop-opacity="0"/></radialGradient>
+              <radialGradient id="bd-world" cx=".3" cy=".24" r=".76">
+                <stop stop-color="#b7fff4"/><stop offset=".35" stop-color="#3fdfca"/><stop offset=".74" stop-color="#1d97b3"/><stop offset="1" stop-color="#203573"/>
+              </radialGradient>
+              <linearGradient id="bd-filling"><stop stop-color="#7b3b75"/><stop offset=".3" stop-color="#dc695c"/><stop offset=".54" stop-color="#ef9162"/><stop offset=".76" stop-color="#c95967"/><stop offset="1" stop-color="#622e68"/></linearGradient>
+              <linearGradient id="bd-ice"><stop stop-color="#bc8be4"/><stop offset=".26" stop-color="#ffd0e1"/><stop offset=".55" stop-color="#fff4de"/><stop offset="1" stop-color="#c18aec"/></linearGradient>
+              <path id="bd-spark" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z"/>
+              <g id="bd-wick">
+                <path d="M0-4V-10" stroke="#ffeebd" stroke-width="1.5"/>
+                <rect x="-5" y="-6" width="10" height="43" rx="3" fill="currentColor"/>
+                <path d="m-5 4 10-5M-5 17l10-5M-5 30l10-5" stroke="#fff3da" stroke-width="4"/>
+                <ellipse cy="-5" rx="4.5" ry="1.3" fill="white"/>
+              </g>
+              <g id="bd-flame"><circle cy="-18" r="23" fill="url(#bd-light)"/>
+                <path d="M0-32Q-13-12 0-10Q12-10 0-32" fill="#ffab32"/>
+                <path d="M0-23Q-7-10 0-10Q7-10 0-23" fill="#fffbc9"/>
+              </g>
+            </defs>
+            <g id="bd-stars" fill="#fff4c9"></g>
+            <g fill="#ffdc97"><use href="#bd-spark" x="57" y="37"/><use href="#bd-spark" x="285" y="140"/><use href="#bd-spark" x="372" y="218"/><use href="#bd-spark" x="55" y="226"/></g>
+            <g transform="translate(200 84) rotate(-13)">
+              <ellipse rx="137" ry="50" stroke="#c1ceff" stroke-width="2" stroke-dasharray="3 4" opacity=".78"/>
+              <path id="bd-trail" stroke="#83ffe5" stroke-width="3.4" stroke-linecap="round"/>
+              <path stroke="#fff1b2" stroke-width="3" d="M125 0h24"/>
+              <circle r="86" fill="url(#bd-light)"/>
+              <path fill="#ffb14e" d="m-1-34 8-12 8 15 14-4-1 15 15 1-8 13 12 9-14 9 6 13-15 1v15l-16-7-10 12-9-13-16 6-1-16-15-2 8-13-13-10 14-8-7-14 18-1 1-15Z"/>
+              <circle r="33" fill="url(#bd-sun)" stroke="#fff3a4" stroke-width="1.5"/>
+              <path d="M-24-11q8-15 23-15" stroke="#fff8c5" stroke-width="3.5" stroke-linecap="round"/>
+              <g id="bd-runner" transform="translate(137 0)">
+                <circle r="23" stroke="#83ffe5" stroke-width="1.2" opacity=".45"/>
+                <circle r="18" fill="url(#bd-world)" stroke="#c9feef"/>
+                <path d="M-17-4Q-12-1-3-6L13-12M-15 9Q-7 10 0 6L17-2M-5 15Q6 14 14 9" stroke="#ebffee" stroke-opacity=".58" stroke-width="3"/>
+              </g>
+            </g>
+            <path d="M0 256q34-24 73 0t85 4l100-12q85 21 142-9v63H0" fill="#6b539a" opacity=".32"/>
+            <ellipse cx="199" cy="285" rx="166" ry="15" fill="#161633" opacity=".72"/>
+            <path d="M51 265h298l-16 12c-20 19-245 19-266 0Z" fill="#8057b0"/>
+            <ellipse cx="200" cy="265" rx="149" ry="19" fill="#c2bbff" stroke="#f5e8ff" stroke-width="3"/>
+            <path d="M81 216h238v48q-5 21-119 21T81 264Z" fill="url(#bd-filling)"/>
+            <path d="M81 243c10 23 228 23 238 0v11c-10 23-228 23-238 0Z" fill="#fbd0af"/>
+            <path d="M81 215h238v18q-3 10-10 3t-14 6q-5 16-12 1t-18 1q-3 6-11 1t-11 3q-7 12-17 0t-15 4q-9 14-15-1t-17-3q-10 11-14-2t-16 4q-11 10-15-7t-13 0q-5 10-17 0t-11-7q-10 9-12-3Z" fill="url(#bd-ice)"/>
+            <ellipse cx="200" cy="215" rx="119" ry="21" fill="#fff0cf" stroke="#fff5e6" stroke-width="2"/>
+            <g id="bd-candles"></g>
+            <g stroke-linecap="round" stroke-width="3">
+              <path stroke="#ea5064" d="m95 210 7 3m18 5 6-2m20 10 7-4m28-2 6 2m26-1 6 3m39-4 8 4m15-9 6 2m8-12 6 1"/>
+              <path stroke="#6a4ba3" d="m111 211 7-4m18 13 8-3m15-13 6 2m6 21 6-1m19-3 5 3m30-10 5 4m8 10 7-2m21-17 7 1m12 9 8-4"/>
+            </g>
+            <rect x="131" y="238" width="138" height="38" rx="19" fill="#281946" stroke="#ffdc9c" stroke-width="2"/>
+            <text id="birthday-score" x="200" y="264" text-anchor="middle" fill="#ffefbf" font-weight="bold" font-size="20">? years</text>
+          </svg>
+        </div>
+        <div id="birthday-readout" hidden></div>
+        <div id="birthday-elapsed" hidden>
+          <button id="birthday-replay" type="button">Replay</button>
+          <input id="birthday-scrub" type="range" min="0" max="10000" value="10000" aria-label="Elapsed time in the orbit replay">
+          <span id="birthday-time"></span>
+        </div>
+      </div>
+      <div id="birthday-console">
+        <div class="bd-row">
+          <label for="birthday-world">Planet</label>
+          <select id="birthday-world"></select>
+          <button id="birthday-close" type="button" aria-label="Close planet birthdays">×</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="birthday-title" tabindex="-1">Planet birthdays</h2>
+          <p id="birthday-result"></p>
+        </div>
+        <div id="birthday-picks"></div>
+        <div class="bd-row" id="birthday-more" hidden>
+          <button id="birthday-next">Next planet →</button>
+          <a id="birthday-clock" href="#orbit-clock">Orbit clock</a>
+        </div>
+        <div class="bd-row" id="birthday-links">
+          <button id="birthday-age">Try your age</button>
+          <button id="birthday-copy">Copy link</button>
+          <button id="birthday-retry">Play again</button>
+        </div>
+        <form id="birthday-calculator" hidden>
+          <div id="birthday-spans" class="bd-row">
+            <button type="button" data-span="1">24 hours</button>
+            <button type="button" data-span="2">Weekend</button>
+            <button type="button" data-span="365.25">Year</button>
+          </div>
+          <div class="bd-row">
+            <label for="birthday-number">Age on Earth</label>
+            <input id="birthday-number" type="number" min="1" max="120" step="1" required value="10" inputmode="numeric">
+            <button type="submit">Count</button>
+          </div>
+          <div class="bd-row"><span>Years stay on this device.</span><button type="button" id="birthday-back">Back to game</button></div>
+        </form>
+        <span id="birthday-alert" role="status"></span>
+        <input hidden id="birthday-address" readonly aria-label="Copy this link">
+      </div>
+      <div id="birthday-source">
+        <span id="birthday-origin"></span>
+        <details id="birthday-method"><summary>How we count</summary>
+          <p>Each birthday marks one full orbit around the planet’s star. We divide the time on Earth by the published period and count only complete turns. One Earth year here is 365.25 days. Your age stays in this tab.</p>
+          <p>Each flame marks a birthday up to six. For longer trips the counter keeps going and the replay shows only the final turns. The artwork illustrates time. Sizes, positions and colours are imaginary.</p>
+          <p id="birthday-work"></p>
+        </details>
+      </div>
+    </section>
     <div class="planet-dashboard">
       <div class="dashboard-finder">
         <div class="picker-heading">
@@ -67,6 +181,7 @@
         </div>
         <div class="planet-tools">
           <a href="#measurements" id="see-estimates">Compare studies <span aria-hidden="true">↓</span></a>
+          <button type="button" id="birthday-current" hidden>Your age here</button>
           <button type="button" id="share-clock" hidden>Copy link <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 14 4-4m-5 0 4-4a4 4 0 0 1 6 6l-3 3m-1-1-4 4a4 4 0 0 1-6-6l3-3"/></svg></button>
         </div>
         <div id="share-response" role="status"></div>

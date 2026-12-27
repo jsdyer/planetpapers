@@ -10,6 +10,7 @@ import tempfile
 from kepler_browser import check_kepler
 from methods_browser import check_methods
 from explorer_browser import check_explorer
+from birthday_browser import check_birthdays
 import threading
 from playwright.sync_api import sync_playwright
 
@@ -191,6 +192,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_birthdays(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_pairs(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.get_by_text("0.692 ± 0.022", exact=True).wait_for()

@@ -1,0 +1,121 @@
+/* Give the birthday game a place beside the original finder and orbit dials. */
+.sky-banner { position:relative }
+#birthday-launch {
+  position:absolute; right:1.8rem; bottom:1.35rem;
+  border-radius:2rem; background:#ffde96; color:#281946; border:2px solid #fff2c4;
+  padding:.65rem 1.05rem; font:700 1rem/1.2 var(--pp-body); min-height:44px;
+  box-shadow:0 3px 0 #692f57,0 5px 18px #0b163287
+}
+#birthday-launch:hover { background:#fff0c5 }
+#birthday-launch:focus-visible { outline:3px solid white }
+#birthdays {
+  --bd-cream:#fff6e2; --bd-ink:#271d42; --bd-mint:#99f4e3;
+  background:var(--bd-cream); color:var(--bd-ink); border-radius:var(--radius);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); margin-top:1rem;
+  overflow:hidden; border:2px solid #261f43; box-shadow:0 4px 0 #261f43;
+  scroll-margin-block:1rem; font-size:1rem; line-height:1.38
+}
+#birthdays :is(button,input,select,a) { font:700 1rem/1.2 var(--pp-body) }
+#birthdays :is(button,a,select):focus-visible,#birthday-scrub:focus-visible { outline:3px solid #e46823; outline-offset:3px }
+#birthdays button,#birthdays select,#birthday-clock {
+  padding:.58rem .85rem; min-height:44px; border-radius:.7rem; cursor:pointer; color:var(--bd-ink);
+  background:white; border:2px solid var(--bd-ink); text-align:center; text-decoration:none;
+}
+#birthdays a { color:#34267b }
+#birthdays button:hover,#birthday-clock:hover { filter:brightness(.95) }
+#birthday-stage {
+  background:radial-gradient(ellipse at 51% 89%,#703e78,#352155 42%,#181a43 74%,#13152f);
+  color:white; display:flex; flex-direction:column; justify-content:center; min-width:0;
+}
+#birthday-scene { position:relative; min-width:0 }
+#birthday-scene svg { display:block; width:100%; max-height:25rem; margin:auto }
+#birthday-readout {
+  text-align:center; font-size:.96rem; font-weight:700; background:#201936; color:#eadfff;
+  padding:.6rem .4rem .06rem; font-variant-numeric:tabular-nums
+}
+#birthday-elapsed {
+  display:flex; gap:.75rem; align-items:center; background:#201936; padding:.6rem .95rem;
+}
+#birthdays #birthday-replay {
+  color:var(--bd-mint); background:transparent; border:1px solid #90dccf; min-width:4.7rem;
+  font-size:.94rem; padding:.44rem .6rem; min-height:40px
+}
+#birthday-scrub { flex:1; width:100%; min-width:0; height:41px; cursor:pointer; padding:0; accent-color:var(--bd-mint) }
+#birthday-time { font-variant-numeric:tabular-nums; min-width:5ch; text-align:right; white-space:nowrap; font-weight:700 }
+#birthday-console { min-width:0; align-self:center; padding:clamp(1.1rem,2.5vw,2.2rem) }
+#birthday-console label { font-size:.94rem; display:block; color:#5a3859; font-weight:700; margin:0 }
+.bd-row { display:flex; gap:.65rem; align-items:center }
+#birthdays #birthday-world { flex:1; min-width:0; text-align:left; padding-inline:.65rem; border:1px solid #89799b }
+#birthdays #birthday-close { font-size:1.7rem; padding:0; border:0; background:none; min-width:36px }
+#birthdays #birthday-close:hover { background:#f4e6e1 }
+#birthday-title {
+  font:800 clamp(1.48rem,2.7vw,2.15rem)/1.14 var(--pp-display);
+  margin:1rem 0 .54rem; text-wrap:pretty; overflow-wrap:anywhere; outline:none
+}
+#birthday-result { margin:0 0 1.15rem; font-size:clamp(1rem,1.51vw,1.16rem); line-height:1.43; text-wrap:pretty }
+#birthday-picks { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem }
+#birthday-picks button,#birthday-more :is(button,a),#birthday-calculator button[type=submit] {
+  background:var(--bd-mint); box-shadow:0 3px 0 var(--bd-ink); min-height:47px
+}
+#birthday-picks button { font:800 1.38rem/1 var(--pp-display) }
+#birthday-picks button:nth-child(2) { background:#ead3ff }
+#birthday-picks button:last-child { background:#ffda99 }
+#birthday-picks button:active, #birthday-more :is(a,button):active { transform:translateY(3px); box-shadow:none }
+#birthday-more :is(button,a) { display:grid; flex:1; place-items:center; align-self:stretch; padding-inline:.4rem }
+#birthday-more #birthday-clock { background:#e7d7ff; color:var(--bd-ink) }
+#birthday-links { justify-content:space-between; margin-top:.78rem; gap:.3rem; flex-wrap:wrap }
+#birthday-links button,#birthdays #birthday-back { color:#49257a; padding:.24rem 0; background:transparent; text-decoration:underline; text-underline-offset:.18em; border:none; font-size:.94rem }
+#birthday-address { width:100%; margin-block:.5rem }
+#birthday-alert { display:block; color:#6f3359; font-weight:700; font-size:.9rem }
+#birthday-calculator { margin-top:1rem }
+#birthday-spans { margin-bottom:.85rem }
+#birthday-spans button { flex:1; padding-inline:.25rem; font-size:.94rem }
+#birthday-spans [aria-pressed=true] { background:var(--bd-mint) }
+#birthday-calculator .bd-row { justify-content:space-between }
+#birthday-calculator .bd-row:last-child { font-size:.85rem }
+#birthday-number { flex:1; min-width:3.8rem; width:6rem; background:white; border:1px solid #89799b; min-height:44px; padding:.52rem }
+#birthday-source { grid-column:1/-1; display:flex; align-items:baseline; gap:.6rem 1rem; flex-wrap:wrap; padding:.82rem 1.1rem; background:#e4ddff; font-size:.88rem; border-top:1px solid var(--bd-ink) }
+#birthday-source a { font-size:inherit }
+#birthday-method { margin:0 0 0 auto; border:none; padding:0; background:none }
+#birthday-method[open] { width:100% }
+#birthday-method summary { font-weight:700 }
+#birthday-method p { max-width:75ch; margin:.65rem 0 0; overflow-wrap:anywhere }
+@media(max-width:850px) {
+  #birthday-console { padding:1rem }
+  #birthday-source { padding:.7rem .9rem }
+  #birthday-links button { font-size:.87rem }
+  #birthday-elapsed { gap:.65rem; padding:.4rem .75rem }
+}
+@media(max-width:740px) {
+  #birthdays { grid-template-columns:minmax(0,1fr) }
+  #birthday-scene svg { max-height:clamp(13rem,61vw,18rem) }
+  #birthday-title { margin:.72rem 0 .48rem; font-size:clamp(1.32rem,6.15vw,1.8rem) }
+  #birthday-result { margin-bottom:.9rem }
+  #birthday-method { margin:0 }
+  #birthday-launch { right:1rem; bottom:.85rem; font-size:.87rem; padding:.52rem .7rem }
+}
+@media(max-width:600px) {
+  .sky-banner:has(#birthday-launch:not([hidden])) p { display:none }
+  #birthday-launch { position:static; min-height:36px; padding:.27rem .78rem; font-size:.89rem }
+  .sky-banner:has(#birthday-launch:not([hidden])) { padding-block:.61rem .82rem }
+}
+@media(max-width:380px) {
+  #birthday-console { padding:.75rem }
+  #birthdays #birthday-world { padding-inline:.32rem }
+  #birthdays .bd-row { gap:.38rem }
+  #birthday-elapsed { font-size:.87rem }
+  #birthday-source { font-size:.82rem }
+  #birthday-links button { font-size:.83rem }
+  #birthday-number { padding:.34rem }
+}
+#birthday-heading {
+  color:#ffdf9d; text-align:center; font:800 .79rem/1.3 var(--pp-display);
+  letter-spacing:.15em; text-transform:uppercase; margin:.94rem .25rem .27rem
+}
+@media(min-width:741px) {
+  #birthdays { margin-block:1.75rem }
+}
+@media(max-width:740px) {
+  #birthday-heading { margin-top:.57rem; font-size:.68rem; margin-bottom:0 }
+  #birthday-scene svg { max-height:clamp(11.5rem,55vw,17rem) }
+}

@@ -1,7 +1,8 @@
 import {planetIndex, solutionCSV} from "./explorer-model.mjs";
+import {birthdays} from "./birthdays.mjs";
 import {duet} from "./duet.mjs";
 import {renderPairs} from "./pair-view.mjs";
-import {connectClock} from "./orbit-clock.js?v=2";
+import {connectClock} from "./orbit-clock.js?v=3";
 import {defaultPeriod, describe, formatNumber, groupSolutions, metrics, planetQuery, range} from "./model.mjs";
 
 const el = id => document.getElementById(id);
@@ -109,6 +110,7 @@ async function start() {
     const name = planet.value, field = Number(metric.value);
     const paired = field === 4;
     orbits.select(name);
+    el("birthday-current").hidden=true;
     const card=el("pair-preview");
     card.hidden=true;
     el("load-state").hidden=true;
@@ -172,6 +174,7 @@ async function start() {
       if (current !== revision) return;
       const periodRow = defaultPeriod(rows);
       if (periodRow) {
+        el("birthday-current").hidden=false;
         const measurement = periodRow[5];
         const periodText = measurement[1] === null && measurement[2] === null
           ? formatNumber(measurement[0]) : describe(measurement);
@@ -323,6 +326,7 @@ async function start() {
   };
   metric.addEventListener("change", () => render());
   el("stamp").textContent = "NASA Exoplanet Archive data retrieved " + info.retrieved + " · " + info.count.toLocaleString("en") + " solutions across " + info.planets.toLocaleString("en") + " planets with multiple sources.";
+  birthdays({catalogue,info,read});
   populate(selected || (filter.checked ? "HR 8799 b" : "TRAPPIST-1 e"), initialMetric < 0);
 }
 if (!document.documentElement.classList.contains("transit-embed")) start().catch(()=>{

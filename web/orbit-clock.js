@@ -7,6 +7,7 @@ export function connectClock(clock) {
   const planet = clock.querySelector('[data-clock-planet]');
   const earth = clock.querySelector('[data-clock-earth]');
   const elapsed = clock.querySelector('[data-clock-days]');
+  const unit = clock.querySelector('[data-clock-unit]');
   const display = clock.querySelector('.orbit-display');
   const buttons = clock.querySelectorAll('[data-days]');
   const play = clock.querySelector('[data-clock-play]');
@@ -37,6 +38,8 @@ export function connectClock(clock) {
     planet.textContent = numbers.format(planetTurns);
     earth.textContent = numbers.format(earthTurns);
     elapsed.textContent = daysFormat.format(days);
+    const label=elapsed.textContent === '1' ? 'Earth day' : 'Earth days';
+    if(unit)unit.textContent=label;
     planet.nextElementSibling.textContent = planet.textContent === '1' ? 'orbit' : 'orbits';
     earth.nextElementSibling.textContent = earth.textContent === '1' ? 'orbit' : 'orbits';
     sentence.textContent = ' · ' + referenceName.textContent + ' ' + earth.textContent + ', ' + clock.dataset.name + ' ' + planet.textContent;
@@ -45,7 +48,7 @@ export function connectClock(clock) {
     for (const button of buttons) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.days) === days));
     }
-    slider.setAttribute('aria-valuetext', elapsed.textContent + ' Earth days, ' + earth.textContent + ' orbits for ' + referenceName.textContent + ', ' + planet.textContent + ' for ' + clock.dataset.name);
+    slider.setAttribute('aria-valuetext', elapsed.textContent + ' ' + label + ', ' + earth.textContent + ' ' + earth.nextElementSibling.textContent + ' for ' + referenceName.textContent + ', ' + planet.textContent + ' for ' + clock.dataset.name);
     display.style.setProperty('--planet-angle', (planetTurns % 1) * 360 + 'deg');
     display.style.setProperty('--earth-angle', (earthTurns % 1) * 360 + 'deg');
   }
